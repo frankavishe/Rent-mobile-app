@@ -24,6 +24,19 @@ The API is versioned under `/api/v1/`, and its contract lives in each phase's `c
 - **Favourites**: server-side saved rooms for logged-in tenants.
 - **Staff admin**: create listings, upload media, verify, mark as rented, or unpublish at `/admin/`.
 
+Phase 2 adds landlord requests and Scout Mode:
+
+- **Landlord request**: any logged-in user taps **Nina Chumba / Nyumba** on the feed, drops a pin and leaves a phone
+  number. They follow the request under **Settings → My requests**.
+- **Scout Mode**: users with the scout role get a **Scout** tab with their assignments. Scouts collect the landlord's
+  consent by SMS code, or with a photographed paper slip when SMS isn't possible. They record a walkthrough with
+  the live camera only, GPS-locked to the request pin, and fill in a checklist. Visits recorded offline wait in a
+  queue and upload later.
+- **Review**: staff approve or reject visits in the admin. Approval publishes the listing with the scout, the capture
+  location and the capture time recorded.
+- **Payouts**: each approved listing creates one payout entry at a flat rate. Staff mark entries paid, and scouts
+  see their earnings in the app.
+
 ## Running it
 
 Backend (Docker Desktop required):
@@ -32,7 +45,7 @@ Backend (Docker Desktop required):
 cp .env.example .env
 docker compose up -d --build                       # PostGIS + API on http://localhost:8000
 docker compose exec api python manage.py migrate
-docker compose exec api python manage.py seed_demo # demo neighborhoods and listings
+docker compose exec api python manage.py seed_demo # demo listings, scout +255711000002, landlord requests
 docker compose exec api python manage.py createsuperuser --phone +255700000001
 docker compose run --rm api pytest                 # backend tests
 docker compose logs -f api                         # dev OTP codes appear as "[SMS to +255…]"

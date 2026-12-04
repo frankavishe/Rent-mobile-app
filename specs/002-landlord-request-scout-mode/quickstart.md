@@ -30,7 +30,10 @@ Expected: all green, `flutter analyze` reports no issues.
 
 ## 3. Scout role and assignment (Story 2, part 1)
 
-1. Log in in the app as `0711 000 002` (creates the user). Expected: no **Scout** tab.
+`seed_demo` already creates the demo scout `0711 000 002`, with one demo request assigned to them. To test the role
+change, use a fresh number:
+
+1. Log in in the app as `0711 000 003` (creates the user). Expected: no **Scout** tab.
 2. Admin → Users → set that user's role to *Scout*. Pull to refresh / reopen the app.
    Expected: **Scout** tab appears.
 3. Admin → Landlord requests → assign the request from step 2 to the scout.
@@ -83,3 +86,20 @@ Expected: all green, `flutter analyze` reports no issues.
 
 Admin → set the scout's role back to *Tenant*. Expected: the Scout tab disappears after refresh; their open
 assignments return to *New*; payout entries remain.
+
+## Notes: run of 2026-12-04
+
+- §1 Automated: `pytest` (backend) all green, including the updated `test_seed_demo.py`. In `mobile/`,
+  `flutter gen-l10n` ran, `flutter analyze` reported no issues, and `flutter test` passed (81 tests, including
+  the `l10n_test.dart` ARB parity check).
+- Stack: `migrate` had nothing to apply, `check` found no issues, and `seed_demo --reset` seeded 3 landlord requests,
+  1 of them assigned to the demo scout `+255711000002`.
+- API checks with curl (§2.4, §2.5, §3.4, §4.1–4.2):
+  - Requests 1–5 returned 201 and the 6th returned 429 `request_rate_limited`. My requests listed only the user's
+    own requests, with no scout fields.
+  - The requester got 403 `not_scout` on `/scout/assignments/`. The demo scout saw their assignment with area,
+    phone and pin.
+  - Sending a consent code logged the bilingual consent SMS. A wrong code returned 400 `invalid_code`.
+  - `GET /listings/` contained no request, visit, consent, scout or exact-location keys.
+  - The test data was removed afterwards and the demo data reseeded.
+- Still to do (emulator and admin): §2.1–2.3, §3.1–3.3, §4.2 entering the correct code, §5–§8.

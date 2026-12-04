@@ -1,4 +1,5 @@
-"""Demo data for local development (T033): neighborhoods, landlords and listings with placeholder photos."""
+"""Demo data for local development (T033, T057): neighborhoods, landlords, listings with placeholder photos,
+and Phase 2 scouting data (a demo scout, landlord requests, the payout settings row)."""
 import random
 from io import BytesIO
 
@@ -6,13 +7,18 @@ from django.contrib.gis.geos import Point
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from accounts.models import User
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
+from scouting.models import LandlordRequest, ScoutSettings
 
 SEED_TAG = "seed_demo"
 SEED_STAFF_PHONE = "+255700000099"
+SEED_SCOUT_PHONE = "+255711000002"
+# Own number so demo requests never use up a real user's daily request limit.
+SEED_REQUESTER_PHONE = "+255700000098"
 
 NEIGHBORHOODS = [
     # name, slug, ward, district, lng, lat, landmarks
@@ -42,6 +48,13 @@ TYPES = [
     (Listing.ListingType.HOUSE, "Whole house", (450_000, 1_200_000)),
 ]
 
+REQUESTS = [
+    # lng, lat, listing type, note, assign to the demo scout
+    (39.2190, -6.7722, Listing.ListingType.SINGLE_ROOM, "Vyumba viwili vipya, karibu na stendi.", True),
+    (39.2300, -6.7818, Listing.ListingType.SELF_CONTAINED, "Self-contained with parking.", False),
+    (39.2607, -6.7795, Listing.ListingType.HOUSE, "", False),
+]
+
 COLORS = [(11, 122, 85), (196, 120, 60), (60, 110, 180), (150, 80, 140), (200, 170, 60)]
 
 
@@ -56,7 +69,7 @@ def placeholder_photo(label: str, color) -> ContentFile:
 
 
 class Command(BaseCommand):
-    help = "Create demo neighborhoods and listings (~20 verified, 3 draft, 1 rented)."
+    help = "Create demo neighborhoods, listings (20 verified, 3 draft, 1 rented), a demo scout and 3 landlord requests."
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true", help="Delete earlier demo data first.")
@@ -66,10 +79,15 @@ class Command(BaseCommand):
     def handle(self, *args, reset=False, seed=7, **options):
         rng = random.Random(seed)
         demo_landlords = Landlord.objects.filter(notes=SEED_TAG)
-        if demo_landlords.exists():
+        # Requests that already have a scout visit own a listing (PROTECT); they were made by hand, so keep them.
+        demo_requests = LandlordRequest.objects.filter(
+            requester__phone=SEED_REQUESTER_PHONE, visit__isnull=True
+        )
+        if demo_landlords.exists() or demo_requests.exists():
             if not reset:
                 self.stdout.write(self.style.WARNING("Demo data already exists. Use --reset to recreate it."))
                 return
+            demo_requests.delete()
             Listing.objects.filter(landlord__in=demo_landlords).delete()
             demo_landlords.delete()
 
@@ -131,8 +149,40 @@ class Command(BaseCommand):
                 listing.mark_verified(staff)
                 listing.mark_rented()
 
+        assigned = self.seed_scouting()
+
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
             f"{plan.count(Listing.Status.VERIFIED)} verified / {plan.count(Listing.Status.DRAFT)} draft / "
-            f"{plan.count(Listing.Status.RENTED)} rented listings."
+            f"{plan.count(Listing.Status.RENTED)} rented listings, "
+            f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE})."
         ))
+
+    def seed_scouting(self) -> int:
+        """Demo scout, demo requester, the payout settings row and landlord requests. Returns the assigned count."""
+        scout = User.objects.filter(phone=SEED_SCOUT_PHONE).first() or User.objects.create_user(
+            SEED_SCOUT_PHONE, full_name="Demo Scout", role=User.Role.SCOUT
+        )
+        if scout.role != User.Role.SCOUT:
+            scout.role = User.Role.SCOUT
+            scout.save(update_fields=["role"])
+        requester = User.objects.filter(phone=SEED_REQUESTER_PHONE).first() or User.objects.create_user(
+            SEED_REQUESTER_PHONE, full_name="Demo Landlord"
+        )
+        ScoutSettings.current()
+
+        now = timezone.now()
+        assigned = 0
+        for lng, lat, listing_type, note, assign in REQUESTS:
+            LandlordRequest.objects.create(
+                requester=requester,
+                contact_phone=requester.phone,
+                pin=Point(lng, lat, srid=4326),
+                listing_type=listing_type,
+                note=note,
+                status=LandlordRequest.Status.ASSIGNED if assign else LandlordRequest.Status.NEW,
+                assigned_scout=scout if assign else None,
+                assigned_at=now if assign else None,
+            )
+            assigned += assign
+        return assigned

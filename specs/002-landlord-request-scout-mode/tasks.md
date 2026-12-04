@@ -155,9 +155,9 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T057 [P] Extend `backend/listings/management/commands/seed_demo.py`: demo scout `+255711000002`, 3 landlord requests (one assigned), a `ScoutSettings` row; update `backend/tests/test_seed_demo.py`
-- [ ] T058 [P] Update `README.md` and root `CLAUDE.md` (scouting app, new mobile features, new test fakes in `mobile/test/helpers.dart`)
-- [ ] T059 Run `flutter gen-l10n` and `flutter analyze` (clean) in `mobile/`; `mobile/test/l10n_test.dart` ARB parity passes
+- [X] T057 [P] Extend `backend/listings/management/commands/seed_demo.py`: demo scout `+255711000002`, 3 landlord requests (one assigned), a `ScoutSettings` row; update `backend/tests/test_seed_demo.py`
+- [X] T058 [P] Update `README.md` and root `CLAUDE.md` (scouting app, new mobile features, new test fakes in `mobile/test/helpers.dart`)
+- [X] T059 Run `flutter gen-l10n` and `flutter analyze` (clean) in `mobile/`; `mobile/test/l10n_test.dart` ARB parity passes
 - [ ] T060 Run `specs/002-landlord-request-scout-mode/quickstart.md` end to end, including the emulator steps, and record results in its notes
 
 ---
