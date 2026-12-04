@@ -32,10 +32,30 @@ class Neighborhood(models.Model):
 class Landlord(models.Model):
     """Private contact record — never exposed to tenants (Constitution II)."""
 
+    class Channel(models.TextChoices):
+        SMS = "sms", "SMS"
+        WHATSAPP = "whatsapp", "WhatsApp"
+
+    class Language(models.TextChoices):
+        SWAHILI = "sw", "Kiswahili"
+        ENGLISH = "en", "English"
+
     full_name = models.CharField(max_length=120)
     phone = models.CharField(max_length=16)
+    channel = models.CharField(
+        max_length=10, choices=Channel.choices, default=Channel.SMS,
+        help_text="How viewing alerts reach the landlord.",
+    )
+    language = models.CharField(max_length=2, choices=Language.choices, default=Language.SWAHILI)
     caretaker_name = models.CharField(max_length=120, blank=True)
-    caretaker_phone = models.CharField(max_length=16, blank=True)
+    caretaker_phone = models.CharField(
+        max_length=16, blank=True,
+        help_text="If set, viewing alerts go to the caretaker/mlinzi instead of the landlord.",
+    )
+    caretaker_channel = models.CharField(max_length=10, choices=Channel.choices, default=Channel.SMS)
+    caretaker_language = models.CharField(
+        max_length=2, choices=Language.choices, default=Language.SWAHILI
+    )
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

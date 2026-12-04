@@ -27,6 +27,17 @@ services:
       db:
         condition: service_healthy
 
+  scheduler:
+    build: ./backend
+    env_file: .env
+    command: sh -c "while true; do python manage.py send_viewing_reminders; sleep 300; done"
+    volumes:
+      - ./backend:/app
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
   media:

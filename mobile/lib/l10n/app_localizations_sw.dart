@@ -635,4 +635,127 @@ class AppLocalizationsSw extends AppLocalizations {
   String earningsPaidOn(String date) {
     return 'Imelipwa $date';
   }
+
+  @override
+  String get viewingBook => 'Panga kuangalia';
+
+  @override
+  String get viewingPickTitle => 'Chagua muda wa kuangalia';
+
+  @override
+  String get viewingTimesNote => 'Muda ni wa Dar es Salaam. Kuangalia ni bure.';
+
+  @override
+  String get viewingNoSlots =>
+      'Hakuna muda wa kuangalia kwa sasa. Jaribu tena baadaye.';
+
+  @override
+  String get viewingPickSlot => 'Chagua muda';
+
+  @override
+  String viewingConfirm(String when) {
+    return 'Panga $when';
+  }
+
+  @override
+  String get viewingBookedTitle => 'Umepanga kuangalia';
+
+  @override
+  String viewingBookedBody(String when) {
+    return 'Tumemjulisha mwenye nyumba akutarajie $when. Utapata SMS ya kukukumbusha kabla ya miadi.';
+  }
+
+  @override
+  String get myViewingsTitle => 'Miadi yangu ya kuangalia';
+
+  @override
+  String get myViewingsUpcoming => 'Inayokuja';
+
+  @override
+  String get myViewingsPast => 'Iliyopita';
+
+  @override
+  String get myViewingsEmpty =>
+      'Bado huna miadi. Fungua chumba kisha bonyeza “Panga kuangalia”.';
+
+  @override
+  String get viewingStatusConfirmed => 'Imethibitishwa';
+
+  @override
+  String get viewingStatusCancelled => 'Imeghairiwa';
+
+  @override
+  String get viewingStatusCancelledStaff => 'Imeghairiwa na Dalali';
+
+  @override
+  String get viewingStatusAttended => 'Ulihudhuria';
+
+  @override
+  String get viewingStatusNoShow => 'Hukufika';
+
+  @override
+  String get viewingCancel => 'Ghairi miadi';
+
+  @override
+  String get viewingCancelConfirm =>
+      'Ughairi miadi hii? Mwenye nyumba atajulishwa.';
+
+  @override
+  String get viewingKeep => 'Iache';
+
+  @override
+  String get viewingCancelled => 'Miadi imeghairiwa.';
+
+  @override
+  String get viewingLateChange =>
+      'Muda umekaribia mno kughairi kwenye app. Tafadhali wasiliana na huduma kwa wateja.';
+
+  @override
+  String get viewingExactLocation => 'Mahali halisi';
+
+  @override
+  String get viewingLocationLater =>
+      'Mahali halisi patatokea hapa siku ya miadi yako.';
+
+  @override
+  String get viewingOpenListing => 'Angalia chumba';
+
+  @override
+  String get viewingNameTitle => 'Jina lako';
+
+  @override
+  String get viewingNameBody =>
+      'Mwenye nyumba ataona jina lako ili ajue nani anakuja. Namba yako ya simu inabaki siri.';
+
+  @override
+  String get viewingNameLabel => 'Jina kamili';
+
+  @override
+  String get viewingNameSave => 'Endelea';
+
+  @override
+  String get viewingNameRequired =>
+      'Andika jina lako kamili ili upange kuangalia.';
+
+  @override
+  String get errorSlotTaken =>
+      'Mtu mwingine amechukua muda huo sasa hivi. Chagua mwingine.';
+
+  @override
+  String get errorSlotUnavailable =>
+      'Muda huo haupatikani tena. Chagua mwingine.';
+
+  @override
+  String get errorOverlappingBooking => 'Tayari una miadi muda huo.';
+
+  @override
+  String get errorListingAlreadyBooked =>
+      'Tayari una miadi inayokuja kwa chumba hiki.';
+
+  @override
+  String get errorTooManyBookings =>
+      'Una miadi mingi inayokuja. Ghairi mmoja kwanza.';
+
+  @override
+  String get errorNotCancellable => 'Miadi hii haiwezi kughairiwa tena.';
 }

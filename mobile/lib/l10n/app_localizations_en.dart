@@ -633,4 +633,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String earningsPaidOn(String date) {
     return 'Paid $date';
   }
+
+  @override
+  String get viewingBook => 'Book a viewing';
+
+  @override
+  String get viewingPickTitle => 'Choose a viewing time';
+
+  @override
+  String get viewingTimesNote =>
+      'Times are Dar es Salaam time. Viewing is free.';
+
+  @override
+  String get viewingNoSlots =>
+      'No viewing times are available right now. Check again later.';
+
+  @override
+  String get viewingPickSlot => 'Pick a time';
+
+  @override
+  String viewingConfirm(String when) {
+    return 'Book $when';
+  }
+
+  @override
+  String get viewingBookedTitle => 'Viewing booked';
+
+  @override
+  String viewingBookedBody(String when) {
+    return 'We\'ve told the landlord to expect you on $when. You\'ll get an SMS reminder before the viewing.';
+  }
+
+  @override
+  String get myViewingsTitle => 'My viewings';
+
+  @override
+  String get myViewingsUpcoming => 'Upcoming';
+
+  @override
+  String get myViewingsPast => 'Past';
+
+  @override
+  String get myViewingsEmpty =>
+      'No viewings yet. Open a room and tap “Book a viewing”.';
+
+  @override
+  String get viewingStatusConfirmed => 'Confirmed';
+
+  @override
+  String get viewingStatusCancelled => 'Cancelled';
+
+  @override
+  String get viewingStatusCancelledStaff => 'Cancelled by Dalali';
+
+  @override
+  String get viewingStatusAttended => 'Attended';
+
+  @override
+  String get viewingStatusNoShow => 'Missed';
+
+  @override
+  String get viewingCancel => 'Cancel viewing';
+
+  @override
+  String get viewingCancelConfirm =>
+      'Cancel this viewing? The landlord will be told.';
+
+  @override
+  String get viewingKeep => 'Keep it';
+
+  @override
+  String get viewingCancelled => 'Viewing cancelled.';
+
+  @override
+  String get viewingLateChange =>
+      'It\'s too close to the viewing to cancel in the app. Please contact support.';
+
+  @override
+  String get viewingExactLocation => 'Exact location';
+
+  @override
+  String get viewingLocationLater =>
+      'The exact location appears here on the day of your viewing.';
+
+  @override
+  String get viewingOpenListing => 'View room';
+
+  @override
+  String get viewingNameTitle => 'Your name';
+
+  @override
+  String get viewingNameBody =>
+      'The landlord sees your name so they know who is coming. Your phone number stays private.';
+
+  @override
+  String get viewingNameLabel => 'Full name';
+
+  @override
+  String get viewingNameSave => 'Continue';
+
+  @override
+  String get viewingNameRequired => 'Enter your full name to book a viewing.';
+
+  @override
+  String get errorSlotTaken =>
+      'Someone just booked that time. Pick another one.';
+
+  @override
+  String get errorSlotUnavailable =>
+      'That time is no longer available. Pick another one.';
+
+  @override
+  String get errorOverlappingBooking =>
+      'You already have a viewing at that time.';
+
+  @override
+  String get errorListingAlreadyBooked =>
+      'You already have an upcoming viewing for this room.';
+
+  @override
+  String get errorTooManyBookings =>
+      'You have too many upcoming viewings. Cancel one first.';
+
+  @override
+  String get errorNotCancellable => 'This viewing can no longer be cancelled.';
 }

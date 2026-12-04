@@ -10,14 +10,17 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from accounts.sms import LocmemSmsBackend
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
+from viewings.messaging import LocmemWhatsAppBackend
 
 
 @pytest.fixture(autouse=True)
 def _test_settings(settings, tmp_path):
     settings.SMS_BACKEND = "accounts.sms.LocmemSmsBackend"
+    settings.WHATSAPP_BACKEND = "viewings.messaging.LocmemWhatsAppBackend"
     settings.MEDIA_ROOT = tmp_path / "media"
     settings.PRIVATE_MEDIA_ROOT = tmp_path / "private"
     LocmemSmsBackend.outbox.clear()
+    LocmemWhatsAppBackend.outbox.clear()
 
 
 @pytest.fixture
@@ -202,3 +205,52 @@ def visit_payload(videos=1, photos=1, capture=None, **overrides):
     }
     data.update(overrides)
     return data
+
+
+# --- Phase 3: viewings ---
+
+
+@pytest.fixture
+def named_tenant(tenant):
+    tenant.full_name = "Asha Mwinyi"
+    tenant.save(update_fields=["full_name"])
+    return tenant
+
+
+@pytest.fixture
+def named_client(api_client, named_tenant):
+    api_client.force_authenticate(named_tenant)
+    return api_client
+
+
+@pytest.fixture
+def make_window(db):
+    from datetime import time
+
+    from viewings.models import VisitingWindow
+
+    def _make(listing, weekday, start=time(9), end=time(12)):
+        return VisitingWindow.objects.create(
+            listing=listing, weekday=weekday, start_time=start, end_time=end
+        )
+
+    return _make
+
+
+@pytest.fixture
+def bookable_listing(make_listing, make_window):
+    """Verified listing open for viewings every day 08:00–20:00 (Dar es Salaam time)."""
+    from datetime import time
+
+    listing = make_listing(title="Master room near Shekilango")
+    for weekday in range(7):
+        make_window(listing, weekday, time(8), time(20))
+    return listing
+
+
+def local_at(days_ahead, hour, minute=0):
+    """Aware datetime ``days_ahead`` days from today at hour:minute, Dar es Salaam time."""
+    from datetime import datetime, timedelta
+
+    day = timezone.localdate() + timedelta(days=days_ahead)
+    return timezone.make_aware(datetime(day.year, day.month, day.day, hour, minute))

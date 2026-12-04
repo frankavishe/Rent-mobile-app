@@ -1,4 +1,5 @@
-"""SMS provider abstraction (Constitution VI). Real providers arrive in Phase 3."""
+"""SMS provider abstraction (Constitution VI). Used for login/consent codes and, through
+``viewings.messaging``, for viewing alerts. A real provider plugs in as a new backend class."""
 import logging
 
 from django.conf import settings

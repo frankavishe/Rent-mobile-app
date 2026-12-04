@@ -1,6 +1,8 @@
 """Demo data for local development (T033, T057): neighborhoods, landlords, listings with placeholder photos,
-and Phase 2 scouting data (a demo scout, landlord requests, the payout settings row)."""
+and Phase 2 scouting data (a demo scout, landlord requests, the payout settings row), and Phase 3
+viewing windows on every verified listing."""
 import random
+from datetime import time
 from io import BytesIO
 
 from django.contrib.gis.geos import Point
@@ -13,6 +15,7 @@ from PIL import Image, ImageDraw
 from accounts.models import User
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
 from scouting.models import LandlordRequest, ScoutSettings
+from viewings.models import ViewingBooking, ViewingSettings, VisitingWindow
 
 SEED_TAG = "seed_demo"
 SEED_STAFF_PHONE = "+255700000099"
@@ -47,6 +50,9 @@ TYPES = [
     (Listing.ListingType.SELF_CONTAINED, "Self-contained", (200_000, 450_000)),
     (Listing.ListingType.HOUSE, "Whole house", (450_000, 1_200_000)),
 ]
+
+# Viewing windows of every verified demo listing, Monday–Saturday (Dar es Salaam time).
+VIEWING_WINDOWS = [(time(9), time(12)), (time(15), time(18))]
 
 REQUESTS = [
     # lng, lat, listing type, note, assign to the demo scout
@@ -88,6 +94,7 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING("Demo data already exists. Use --reset to recreate it."))
                 return
             demo_requests.delete()
+            ViewingBooking.objects.filter(listing__landlord__in=demo_landlords).delete()
             Listing.objects.filter(landlord__in=demo_landlords).delete()
             demo_landlords.delete()
 
@@ -110,6 +117,11 @@ class Command(BaseCommand):
             )
             for n, p, cn, cp in LANDLORDS
         ]
+        # Viewing alerts (Phase 3): one caretaker on WhatsApp, one landlord who reads English.
+        landlords[0].caretaker_channel = Landlord.Channel.WHATSAPP
+        landlords[0].save(update_fields=["caretaker_channel"])
+        landlords[1].language = Landlord.Language.ENGLISH
+        landlords[1].save(update_fields=["language"])
 
         plan = [Listing.Status.VERIFIED] * 20 + [Listing.Status.DRAFT] * 3 + [Listing.Status.RENTED]
         amenities = [a for a, _ in Listing.Amenity.choices]
@@ -145,17 +157,24 @@ class Command(BaseCommand):
                 media.save()
             if status == Listing.Status.VERIFIED:
                 listing.mark_verified(staff)
+                VisitingWindow.objects.bulk_create([
+                    VisitingWindow(listing=listing, weekday=day, start_time=start, end_time=end)
+                    for day in range(6)  # Monday–Saturday
+                    for start, end in VIEWING_WINDOWS
+                ])
             elif status == Listing.Status.RENTED:
                 listing.mark_verified(staff)
                 listing.mark_rented()
 
+        ViewingSettings.current()
         assigned = self.seed_scouting()
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
             f"{plan.count(Listing.Status.VERIFIED)} verified / {plan.count(Listing.Status.DRAFT)} draft / "
             f"{plan.count(Listing.Status.RENTED)} rented listings, "
-            f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE})."
+            f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE}); "
+            f"viewing windows Mon–Sat 09:00–12:00 and 15:00–18:00."
         ))
 
     def seed_scouting(self) -> int:

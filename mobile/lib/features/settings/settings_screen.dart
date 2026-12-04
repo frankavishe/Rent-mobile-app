@@ -52,6 +52,13 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(t.loggedInAs(user.phone)),
             ),
             ListTile(
+              key: const ValueKey('settings-my-viewings'),
+              leading: const Icon(Icons.event_outlined),
+              title: Text(t.myViewingsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/my-viewings'),
+            ),
+            ListTile(
               key: const ValueKey('settings-my-requests'),
               leading: const Icon(Icons.home_work_outlined),
               title: Text(t.myRequestsTitle),

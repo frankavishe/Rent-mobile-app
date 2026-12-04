@@ -10,6 +10,8 @@ FORBIDDEN_KEYS = {
     # Phase 2: verification metadata and scouting data stay private.
     "verified_location", "verified_scout", "verified_captured_at", "pin", "contact_phone",
     "consent", "visit", "scout_visit", "assigned_scout", "requester",
+    # Phase 3: booking back-office data stays private.
+    "tenant", "cancel_reason", "cancelled_by", "marked_by", "notifications", "phone",
 }
 
 
@@ -87,3 +89,35 @@ def test_scouting_data_never_reaches_tenants(
         assert scout.phone not in body
         assert "6.776422" not in body and "39.224911" not in body
         assert "6.7766" not in body  # request pin never echoed
+
+
+def test_viewing_endpoints_are_private(named_client, named_tenant, make_listing, landlord, django_capture_on_commit_callbacks):
+    """Phase 3: slots and bookings expose no landlord/caretaker data, no exact pin before the day."""
+    from datetime import time
+
+    from tests.conftest import local_at
+    from viewings.models import VisitingWindow
+
+    landlord.caretaker_name = "Baraka Mlinzi"
+    landlord.caretaker_phone = "+255765333444"
+    landlord.save()
+    listing = make_listing()
+    for weekday in range(7):
+        VisitingWindow.objects.create(listing=listing, weekday=weekday, start_time=time(8), end_time=time(20))
+
+    with django_capture_on_commit_callbacks(execute=True):
+        created = named_client.post(
+            "/api/v1/viewings/", {"listing": listing.pk, "starts_at": local_at(1, 10).isoformat()}, format="json"
+        ).data
+    responses = [
+        named_client.get(f"/api/v1/listings/{listing.pk}/viewing-slots/").data,
+        created,
+        named_client.get("/api/v1/me/viewings/").data,
+        named_client.get(f"/api/v1/me/viewings/{created['id']}/").data,
+        named_client.post(f"/api/v1/me/viewings/{created['id']}/cancel/").data,
+    ]
+    for payload in responses:
+        assert_private(json.loads(json.dumps(payload, default=str)), landlord)
+        body = json.dumps(payload, default=str)
+        assert "Baraka" not in body and "765333444" not in body
+        assert named_tenant.phone not in body

@@ -1219,6 +1219,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {date}'**
   String earningsPaidOn(String date);
+
+  /// No description provided for @viewingBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a viewing'**
+  String get viewingBook;
+
+  /// No description provided for @viewingPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a viewing time'**
+  String get viewingPickTitle;
+
+  /// No description provided for @viewingTimesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are Dar es Salaam time. Viewing is free.'**
+  String get viewingTimesNote;
+
+  /// No description provided for @viewingNoSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewing times are available right now. Check again later.'**
+  String get viewingNoSlots;
+
+  /// No description provided for @viewingPickSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get viewingPickSlot;
+
+  /// No description provided for @viewingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {when}'**
+  String viewingConfirm(String when);
+
+  /// No description provided for @viewingBookedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing booked'**
+  String get viewingBookedTitle;
+
+  /// No description provided for @viewingBookedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve told the landlord to expect you on {when}. You\'ll get an SMS reminder before the viewing.'**
+  String viewingBookedBody(String when);
+
+  /// No description provided for @myViewingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My viewings'**
+  String get myViewingsTitle;
+
+  /// No description provided for @myViewingsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get myViewingsUpcoming;
+
+  /// No description provided for @myViewingsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get myViewingsPast;
+
+  /// No description provided for @myViewingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewings yet. Open a room and tap “Book a viewing”.'**
+  String get myViewingsEmpty;
+
+  /// No description provided for @viewingStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get viewingStatusConfirmed;
+
+  /// No description provided for @viewingStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get viewingStatusCancelled;
+
+  /// No description provided for @viewingStatusCancelledStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by Dalali'**
+  String get viewingStatusCancelledStaff;
+
+  /// No description provided for @viewingStatusAttended.
+  ///
+  /// In en, this message translates to:
+  /// **'Attended'**
+  String get viewingStatusAttended;
+
+  /// No description provided for @viewingStatusNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get viewingStatusNoShow;
+
+  /// No description provided for @viewingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel viewing'**
+  String get viewingCancel;
+
+  /// No description provided for @viewingCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this viewing? The landlord will be told.'**
+  String get viewingCancelConfirm;
+
+  /// No description provided for @viewingKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get viewingKeep;
+
+  /// No description provided for @viewingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing cancelled.'**
+  String get viewingCancelled;
+
+  /// No description provided for @viewingLateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s too close to the viewing to cancel in the app. Please contact support.'**
+  String get viewingLateChange;
+
+  /// No description provided for @viewingExactLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact location'**
+  String get viewingExactLocation;
+
+  /// No description provided for @viewingLocationLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The exact location appears here on the day of your viewing.'**
+  String get viewingLocationLater;
+
+  /// No description provided for @viewingOpenListing.
+  ///
+  /// In en, this message translates to:
+  /// **'View room'**
+  String get viewingOpenListing;
+
+  /// No description provided for @viewingNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get viewingNameTitle;
+
+  /// No description provided for @viewingNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The landlord sees your name so they know who is coming. Your phone number stays private.'**
+  String get viewingNameBody;
+
+  /// No description provided for @viewingNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get viewingNameLabel;
+
+  /// No description provided for @viewingNameSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get viewingNameSave;
+
+  /// No description provided for @viewingNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name to book a viewing.'**
+  String get viewingNameRequired;
+
+  /// No description provided for @errorSlotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone just booked that time. Pick another one.'**
+  String get errorSlotTaken;
+
+  /// No description provided for @errorSlotUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is no longer available. Pick another one.'**
+  String get errorSlotUnavailable;
+
+  /// No description provided for @errorOverlappingBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a viewing at that time.'**
+  String get errorOverlappingBooking;
+
+  /// No description provided for @errorListingAlreadyBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an upcoming viewing for this room.'**
+  String get errorListingAlreadyBooked;
+
+  /// No description provided for @errorTooManyBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many upcoming viewings. Cancel one first.'**
+  String get errorTooManyBookings;
+
+  /// No description provided for @errorNotCancellable.
+  ///
+  /// In en, this message translates to:
+  /// **'This viewing can no longer be cancelled.'**
+  String get errorNotCancellable;
 }
 
 class _AppLocalizationsDelegate

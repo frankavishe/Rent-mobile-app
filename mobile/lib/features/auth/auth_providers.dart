@@ -54,6 +54,13 @@ class AuthNotifier extends AsyncNotifier<AppUser?> {
     }
   }
 
+  /// Saves the user's full name (needed before booking a viewing). Throws [ApiException].
+  Future<void> updateFullName(String fullName) async {
+    final user = await ref.read(authRepositoryProvider).updateMe(fullName: fullName.trim());
+    await ref.read(tokenStorageProvider).writeUserJson(jsonEncode(user.toJson()));
+    state = AsyncData(user);
+  }
+
   /// Saves the language choice on the server; best effort (local choice wins).
   Future<void> syncLanguage(String code) async {
     if (state.value == null) return;

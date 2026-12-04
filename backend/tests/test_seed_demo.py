@@ -4,6 +4,7 @@ from django.core.management import call_command
 from accounts.models import User
 from listings.models import Landlord, Listing, Neighborhood
 from scouting.models import LandlordRequest, ScoutSettings
+from viewings.models import ViewingBooking, VisitingWindow
 
 pytestmark = pytest.mark.django_db
 
@@ -46,3 +47,18 @@ def test_seed_demo_reset_restores_scout_role():
     User.objects.filter(phone="+255711000002").update(role=User.Role.TENANT)
     call_command("seed_demo", reset=True)
     assert User.objects.get(phone="+255711000002").role == User.Role.SCOUT
+
+
+def test_seed_demo_viewing_windows_and_reset_with_bookings():
+    from tests.conftest import local_at
+
+    call_command("seed_demo")
+    verified = Listing.objects.filter(status="verified")
+    assert VisitingWindow.objects.count() == verified.count() * 12
+    assert Landlord.objects.filter(caretaker_channel="whatsapp").count() == 1
+    tenant = User.objects.create_user("+255713111111", full_name="Demo")
+    start = local_at(1, 9)
+    ViewingBooking.objects.create(tenant=tenant, listing=verified.first(), starts_at=start, ends_at=start)
+    call_command("seed_demo", reset=True)
+    assert ViewingBooking.objects.count() == 0
+    assert counts() == {"verified": 20, "draft": 3, "rented": 1}

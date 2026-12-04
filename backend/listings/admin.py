@@ -3,6 +3,10 @@ from django.contrib import admin, messages
 from django.contrib.gis.admin import GISModelAdmin
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
+from django.utils import timezone
+
+from viewings import services as viewing_services
+from viewings.inlines import BlockedDateInline, VisitingWindowInline
 
 from .models import Favourite, Landlord, Listing, ListingMedia, Neighborhood
 
@@ -30,6 +34,13 @@ class NeighborhoodAdmin(GISModelAdmin):
 class LandlordAdmin(admin.ModelAdmin):
     list_display = ["full_name", "phone", "caretaker_name", "caretaker_phone", "created_at"]
     search_fields = ["full_name", "phone", "caretaker_name", "caretaker_phone"]
+    fieldsets = [
+        (None, {"fields": ["full_name", "phone", "channel", "language"]}),
+        ("Caretaker / mlinzi (gets viewing alerts instead of the landlord)", {
+            "fields": ["caretaker_name", "caretaker_phone", "caretaker_channel", "caretaker_language"],
+        }),
+        ("Notes", {"fields": ["notes"]}),
+    ]
 
 
 class ListingMediaInline(admin.TabularInline):
@@ -51,7 +62,7 @@ class ListingAdmin(GISModelAdmin):
         "status", "verified_by", "verified_at", "verified_scout", "verified_location",
         "verified_captured_at", "created_at", "updated_at",
     ]
-    inlines = [ListingMediaInline]
+    inlines = [ListingMediaInline, VisitingWindowInline, BlockedDateInline]
     actions = ["action_mark_verified", "action_mark_rented", "action_unpublish"]
     gis_widget_kwargs = {"attrs": DAR_MAP}
     fieldsets = [
@@ -68,6 +79,27 @@ class ListingAdmin(GISModelAdmin):
     @admin.display(description="Media", ordering="_media")
     def media_count(self, obj):
         return obj._media
+
+    def _warn_bookings(self, request, listing, bookings, why):
+        if not bookings:
+            return
+        times = ", ".join(
+            f"#{b.pk} {timezone.localtime(b.starts_at):%a %d %b %H:%M}" for b in bookings
+        )
+        self.message_user(request, (
+            f"“{listing.title}” {why} but still has {len(bookings)} upcoming viewing(s): {times}. "
+            "Cancel them in Viewing bookings to notify the tenants."
+        ), messages.WARNING)
+
+    def save_formset(self, request, form, formset, change):
+        super().save_formset(request, form, formset, change)
+        if formset.model is BlockedDateInline.model:
+            dates = [obj.date for obj in formset.instance.blocked_dates.all()]
+            self._warn_bookings(
+                request, formset.instance,
+                viewing_services.upcoming_for_listing(formset.instance, dates),
+                "has blocked dates",
+            )
 
     @admin.action(description="Mark verified (publish)")
     def action_mark_verified(self, request, queryset):
@@ -97,12 +129,18 @@ class ListingAdmin(GISModelAdmin):
     def action_mark_rented(self, request, queryset):
         for listing in queryset:
             listing.mark_rented()
+            self._warn_bookings(
+                request, listing, viewing_services.upcoming_for_listing(listing), "is rented"
+            )
         self.message_user(request, f"{queryset.count()} listing(s) marked rented.", messages.SUCCESS)
 
     @admin.action(description="Unpublish (back to draft)")
     def action_unpublish(self, request, queryset):
         for listing in queryset:
             listing.unpublish()
+            self._warn_bookings(
+                request, listing, viewing_services.upcoming_for_listing(listing), "is unpublished"
+            )
         self.message_user(request, f"{queryset.count()} listing(s) unpublished.", messages.SUCCESS)
 
 

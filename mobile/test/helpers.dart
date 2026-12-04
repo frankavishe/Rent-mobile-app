@@ -12,6 +12,8 @@ import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
 import 'package:dalali/features/scout/models.dart';
 import 'package:dalali/features/scout/scout_repository.dart';
+import 'package:dalali/features/viewings/models.dart';
+import 'package:dalali/features/viewings/viewings_repository.dart';
 import 'package:dalali/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -109,6 +111,7 @@ class FakeAuthRepository extends AuthRepository {
   final ApiException? meError;
   final List<String> requestedPhones = [];
   final List<String> updatedLanguages = [];
+  final List<String> updatedNames = [];
 
   @override
   Future<OtpRequestResult> requestOtp(String phone) async {
@@ -132,6 +135,17 @@ class FakeAuthRepository extends AuthRepository {
   @override
   Future<AppUser> updateMe({String? fullName, String? preferredLanguage}) async {
     if (preferredLanguage != null) updatedLanguages.add(preferredLanguage);
+    if (fullName != null) {
+      updatedNames.add(fullName);
+      user = AppUser(
+        id: user.id,
+        phone: user.phone,
+        fullName: fullName,
+        role: user.role,
+        preferredLanguage: user.preferredLanguage,
+      );
+      return user;
+    }
     return testUser;
   }
 }
@@ -416,3 +430,147 @@ VisitDraft recordedDraft({int assignmentId = 1, DraftState state = DraftState.ed
       rentTsh: 180000,
       state: state,
     );
+
+// --- Phase 3: viewings ---
+
+const namedUser = AppUser(
+  id: 1,
+  phone: '+255712345678',
+  fullName: 'Asha Mwinyi',
+  role: 'tenant',
+  preferredLanguage: 'en',
+);
+
+Map<String, dynamic> slotJson(String day, String time) => {
+  'starts_at': '${day}T$time:00+03:00',
+  'ends_at': '${day}T$time:30+03:00',
+};
+
+/// Two days of free slots (Dar es Salaam time).
+List<SlotDay> sampleSlots() => [
+  SlotDay.fromJson({
+    'date': '2026-12-07',
+    'slots': [slotJson('2026-12-07', '09:00'), slotJson('2026-12-07', '10:00')],
+  }),
+  SlotDay.fromJson({
+    'date': '2026-12-08',
+    'slots': [slotJson('2026-12-08', '15:00')],
+  }),
+];
+
+/// A booking; [startsAt] defaults to 3 days from now so it is always upcoming.
+Map<String, dynamic> viewingJson({
+  int id = 31,
+  String status = 'confirmed',
+  String? startsAt,
+  bool canCancel = true,
+  bool revealed = false,
+  int listingId = 1,
+}) {
+  final start = startsAt != null
+      ? DateTime.parse(startsAt)
+      : DateTime.now().toUtc().add(const Duration(days: 3));
+  return {
+    'id': id,
+    'status': status,
+    'starts_at': startsAt ?? start.toIso8601String(),
+    'ends_at': start.add(const Duration(minutes: 30)).toIso8601String(),
+    'listing': {
+      'id': listingId,
+      'title': 'Room $listingId',
+      'neighborhood': {'slug': 'sinza-mori', 'name': 'Sinza Mori'},
+      'landmark': '3 mins from Shekilango Rd',
+      'thumbnail_url': null,
+    },
+    'can_cancel': canCancel,
+    'location_revealed': revealed,
+    'exact_lat': revealed ? -6.776543 : null,
+    'exact_lng': revealed ? 39.224987 : null,
+    'created_at': '2026-12-04T09:00:00+03:00',
+  };
+}
+
+/// In-memory viewings API. [bookError]/[cancelError] make those calls fail.
+class FakeViewingsRepository extends ViewingsRepository {
+  FakeViewingsRepository({
+    List<SlotDay>? days,
+    List<MyViewing>? upcoming,
+    List<MyViewing>? past,
+  }) : days = days ?? sampleSlots(),
+       upcoming = upcoming ?? [],
+       past = past ?? [],
+       super(Dio());
+
+  List<SlotDay> days;
+  final List<MyViewing> upcoming;
+  final List<MyViewing> past;
+  ApiException? bookError;
+  ApiException? cancelError;
+  final List<(int, String)> booked = [];
+  final List<int> cancelled = [];
+  int slotCalls = 0;
+
+  @override
+  Future<List<SlotDay>> slots(int listingId) async {
+    slotCalls++;
+    return days;
+  }
+
+  @override
+  Future<MyViewing> book({
+    required int listingId,
+    required String startsAt,
+  }) async {
+    final error = bookError;
+    if (error != null) {
+      bookError = null;
+      throw error;
+    }
+    booked.add((listingId, startsAt));
+    final v = MyViewing.fromJson(
+      viewingJson(
+        id: 100 + booked.length,
+        startsAt: startsAt,
+        listingId: listingId,
+      ),
+    );
+    upcoming.add(v);
+    return v;
+  }
+
+  @override
+  Future<PageResult<MyViewing>> mine({
+    required String scope,
+    int page = 1,
+  }) async {
+    final items = scope == 'past' ? past : upcoming;
+    return PageResult(
+      items: List.of(items),
+      hasNext: false,
+      count: items.length,
+    );
+  }
+
+  @override
+  Future<MyViewing> viewing(int id) async => [...upcoming, ...past].firstWhere(
+    (v) => v.id == id,
+    orElse: () => throw ApiException('not_found', null, 404),
+  );
+
+  @override
+  Future<MyViewing> cancel(int id) async {
+    if (cancelError != null) throw cancelError!;
+    cancelled.add(id);
+    final current = upcoming.firstWhere((v) => v.id == id);
+    upcoming.remove(current);
+    final json = viewingJson(
+      id: id,
+      status: 'cancelled_tenant',
+      startsAt: current.startsAt.toIso8601String(),
+      canCancel: false,
+    );
+    final cancelledViewing = MyViewing.fromJson(json);
+    past.insert(0, cancelledViewing);
+    return cancelledViewing;
+  }
+}

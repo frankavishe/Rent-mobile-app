@@ -8,6 +8,7 @@ import 'features/favourites/favourite_heart.dart';
 import 'features/landlord_request/request_fab.dart';
 import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
+import 'features/viewings/book_button.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,8 @@ Future<void> main() async {
             .overrideWithValue((listing) => FavouriteHeart(listing: listing, onImage: false)),
         // Landlord requests plug their "Nina Chumba / Nyumba" button into the feed.
         feedFabBuilderProvider.overrideWithValue(() => const RequestFab()),
+        // Viewings plug their "Book a viewing" bar into listing detail.
+        detailBottomActionProvider.overrideWithValue((listing) => BookViewingButton(listing: listing)),
       ],
       child: const DalaliApp(),
     ),

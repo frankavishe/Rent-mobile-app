@@ -16,6 +16,10 @@ import 'video_player_widget.dart';
 final detailFavouriteActionProvider =
     Provider<Widget Function(ListingCard listing)?>((ref) => null);
 
+/// Optional bar under the details, e.g. "Book a viewing" (provided by the viewings feature).
+final detailBottomActionProvider =
+    Provider<Widget Function(ListingDetail listing)?>((ref) => null);
+
 class ListingDetailScreen extends ConsumerWidget {
   const ListingDetailScreen({super.key, required this.listingId, this.showMap = true});
 
@@ -27,12 +31,15 @@ class ListingDetailScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final detail = ref.watch(listingDetailProvider(listingId));
     final favouriteAction = ref.watch(detailFavouriteActionProvider);
+    final bottomAction = ref.watch(detailBottomActionProvider);
     return Scaffold(
       appBar: AppBar(
         actions: [
           if (detail.hasValue && favouriteAction != null) favouriteAction(detail.requireValue.card),
         ],
       ),
+      bottomNavigationBar:
+          detail.hasValue && bottomAction != null ? bottomAction(detail.requireValue) : null,
       body: detail.when(
         data: (d) => _DetailBody(detail: d, showMap: showMap),
         loading: () => const Center(child: CircularProgressIndicator()),
