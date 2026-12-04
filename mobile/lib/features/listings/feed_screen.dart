@@ -15,6 +15,12 @@ typedef CardTrailingBuilder = Widget Function(ListingCard listing);
 
 final cardTrailingBuilderProvider = Provider<CardTrailingBuilder?>((ref) => null);
 
+/// Optional floating button on the feed (the landlord-request feature plugs its
+/// "Nina Chumba / Nyumba" button in here, so listings doesn't depend on it).
+typedef FeedFabBuilder = Widget Function();
+
+final feedFabBuilderProvider = Provider<FeedFabBuilder?>((ref) => null);
+
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
 
@@ -23,7 +29,9 @@ class FeedScreen extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final filter = ref.watch(listingFilterProvider);
     final feed = ref.watch(feedProvider);
+    final fab = ref.watch(feedFabBuilderProvider);
     return Scaffold(
+      floatingActionButton: fab?.call(),
       appBar: AppBar(
         title: Text(t.feedTitle),
         actions: [
@@ -81,7 +89,8 @@ class _FeedList extends ConsumerWidget {
       },
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        // Bottom room so the floating button never hides the last card.
+        padding: const EdgeInsets.only(top: 6, bottom: 88),
         itemCount: state.items.length + (state.hasNext ? 1 : 0),
         itemBuilder: (context, i) {
           if (i >= state.items.length) {

@@ -283,4 +283,69 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get offlineBanner => 'Hauna mtandao. Unaona taarifa zilizohifadhiwa.';
+
+  @override
+  String get requestFab => 'Nina Chumba / Nyumba';
+
+  @override
+  String get requestTitle => 'Tangaza chumba au nyumba yako';
+
+  @override
+  String get requestIntro =>
+      'Sogeza ramani ili pini ikae juu ya nyumba. Skauti wa Dalali atakupigia simu na kuja kuitembelea.';
+
+  @override
+  String get requestUseMyLocation => 'Tumia mahali nilipo';
+
+  @override
+  String get requestLocationUnavailable =>
+      'Imeshindikana kupata mahali ulipo. Sogeza ramani hadi kwenye nyumba.';
+
+  @override
+  String get requestContactPhone => 'Namba ambayo skauti atapiga';
+
+  @override
+  String get requestType => 'Aina (si lazima)';
+
+  @override
+  String get requestNote => 'Ujumbe kwa skauti (si lazima)';
+
+  @override
+  String get requestNoteHint =>
+      'mf. Karibu na Barabara ya Shekilango, geti la bluu';
+
+  @override
+  String get requestSubmit => 'Tuma ombi';
+
+  @override
+  String get requestSentTitle => 'Ombi limetumwa';
+
+  @override
+  String get requestSentBody =>
+      'Asante! Skauti wa Dalali atakupigia simu hivi karibuni. Unaweza kufuatilia ombi lako kwenye Mipangilio → Maombi yangu.';
+
+  @override
+  String get ok => 'Sawa';
+
+  @override
+  String get myRequestsTitle => 'Maombi yangu';
+
+  @override
+  String get myRequestsEmpty =>
+      'Bado hujatuma ombi lolote. Gusa \"Nina Chumba / Nyumba\" kwenye ukurasa wa mwanzo kutangaza nyumba.';
+
+  @override
+  String requestSentOn(String date) {
+    return 'Limetumwa $date';
+  }
+
+  @override
+  String requestRejectionReason(String reason) {
+    return 'Sababu: $reason';
+  }
+
+  @override
+  String requestNumber(int id) {
+    return 'Ombi #$id';
+  }
 }

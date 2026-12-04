@@ -282,4 +282,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineBanner => 'You\'re offline. Showing saved data.';
+
+  @override
+  String get requestFab => 'Nina Chumba / Nyumba';
+
+  @override
+  String get requestTitle => 'List your room or house';
+
+  @override
+  String get requestIntro =>
+      'Move the map so the pin sits on the property. A Dalali scout will call you and visit.';
+
+  @override
+  String get requestUseMyLocation => 'Use my location';
+
+  @override
+  String get requestLocationUnavailable =>
+      'Couldn\'t get your location. Move the map to the property.';
+
+  @override
+  String get requestContactPhone => 'Phone the scout should call';
+
+  @override
+  String get requestType => 'Type (optional)';
+
+  @override
+  String get requestNote => 'Note for the scout (optional)';
+
+  @override
+  String get requestNoteHint => 'e.g. Near Shekilango Rd, blue gate';
+
+  @override
+  String get requestSubmit => 'Send request';
+
+  @override
+  String get requestSentTitle => 'Request sent';
+
+  @override
+  String get requestSentBody =>
+      'Thank you! A Dalali scout will call you soon. You can follow your request under Settings → My requests.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get myRequestsTitle => 'My requests';
+
+  @override
+  String get myRequestsEmpty =>
+      'You haven\'t sent any requests yet. Tap \"Nina Chumba / Nyumba\" on the home screen to list a property.';
+
+  @override
+  String requestSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String requestRejectionReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String requestNumber(int id) {
+    return 'Request #$id';
+  }
 }

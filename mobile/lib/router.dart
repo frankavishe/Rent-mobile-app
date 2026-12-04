@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
 import 'features/favourites/favourites_screen.dart';
+import 'features/landlord_request/my_requests_screen.dart';
+import 'features/landlord_request/request_screen.dart';
 import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -33,6 +35,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ListingDetailScreen(listingId: int.parse(state.pathParameters['id']!)),
       ),
+      GoRoute(path: '/landlord-request', builder: (_, _) => const RequestScreen()),
+      GoRoute(path: '/my-requests', builder: (_, _) => const MyRequestsScreen()),
       GoRoute(path: '/login', builder: (_, _) => const PhoneScreen()),
       GoRoute(
         path: '/login/otp',

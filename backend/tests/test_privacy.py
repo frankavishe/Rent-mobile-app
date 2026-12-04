@@ -5,7 +5,12 @@ import pytest
 
 pytestmark = pytest.mark.django_db
 
-FORBIDDEN_KEYS = {"landlord", "location", "caretaker_name", "caretaker_phone"}
+FORBIDDEN_KEYS = {
+    "landlord", "location", "caretaker_name", "caretaker_phone",
+    # Phase 2: verification metadata and scouting data stay private.
+    "verified_location", "verified_scout", "verified_captured_at", "pin", "contact_phone",
+    "consent", "visit", "scout_visit", "assigned_scout", "requester",
+}
 
 
 def walk_keys(obj):
@@ -50,3 +55,35 @@ def test_favourites_are_private(tenant_client, tenant, make_listing, landlord):
     Favourite.objects.create(user=tenant, listing=make_listing())
     Favourite.objects.create(user=tenant, listing=make_listing(status="rented"))
     assert_private(tenant_client.get("/api/v1/me/favourites/").data, landlord)
+
+
+def test_scouting_data_never_reaches_tenants(
+    tenant_client, tenant, make_listing, make_request, landlord, scout
+):
+    """Constitution II: a scouted listing and an open request leak nothing to tenant endpoints."""
+    from django.contrib.gis.geos import Point
+    from django.utils import timezone
+
+    from listings.models import Favourite
+
+    listing = make_listing(
+        verified_scout=scout,
+        verified_location=Point(39.224911, -6.776422),
+        verified_captured_at=timezone.now(),
+    )
+    make_request(requester=tenant, scout=scout, contact_phone="+255765432109")
+    Favourite.objects.create(user=tenant, listing=listing)
+
+    responses = [
+        tenant_client.get("/api/v1/listings/").data,
+        tenant_client.get(f"/api/v1/listings/{listing.id}/").data,
+        tenant_client.get("/api/v1/me/favourites/").data,
+        tenant_client.get("/api/v1/neighborhoods/").data,
+    ]
+    for payload in responses:
+        assert_private(payload, landlord)
+        body = json.dumps(payload, default=str)
+        assert "+255765432109" not in body and "765432109" not in body
+        assert scout.phone not in body
+        assert "6.776422" not in body and "39.224911" not in body
+        assert "6.7766" not in body  # request pin never echoed

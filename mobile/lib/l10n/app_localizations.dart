@@ -607,6 +607,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re offline. Showing saved data.'**
   String get offlineBanner;
+
+  /// No description provided for @requestFab.
+  ///
+  /// In en, this message translates to:
+  /// **'Nina Chumba / Nyumba'**
+  String get requestFab;
+
+  /// No description provided for @requestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List your room or house'**
+  String get requestTitle;
+
+  /// No description provided for @requestIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map so the pin sits on the property. A Dalali scout will call you and visit.'**
+  String get requestIntro;
+
+  /// No description provided for @requestUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get requestUseMyLocation;
+
+  /// No description provided for @requestLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Move the map to the property.'**
+  String get requestLocationUnavailable;
+
+  /// No description provided for @requestContactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone the scout should call'**
+  String get requestContactPhone;
+
+  /// No description provided for @requestType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type (optional)'**
+  String get requestType;
+
+  /// No description provided for @requestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the scout (optional)'**
+  String get requestNote;
+
+  /// No description provided for @requestNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Near Shekilango Rd, blue gate'**
+  String get requestNoteHint;
+
+  /// No description provided for @requestSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get requestSubmit;
+
+  /// No description provided for @requestSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get requestSentTitle;
+
+  /// No description provided for @requestSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! A Dalali scout will call you soon. You can follow your request under Settings → My requests.'**
+  String get requestSentBody;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @myRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t sent any requests yet. Tap \"Nina Chumba / Nyumba\" on the home screen to list a property.'**
+  String get myRequestsEmpty;
+
+  /// No description provided for @requestSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String requestSentOn(String date);
+
+  /// No description provided for @requestRejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String requestRejectionReason(String reason);
+
+  /// No description provided for @requestNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Request #{id}'**
+  String requestNumber(int id);
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,8 @@ import 'package:dalali/core/location_service.dart';
 import 'package:dalali/features/auth/auth_repository.dart';
 import 'package:dalali/features/auth/models.dart';
 import 'package:dalali/features/favourites/favourites_repository.dart';
+import 'package:dalali/features/landlord_request/landlord_request_repository.dart';
+import 'package:dalali/features/landlord_request/models.dart';
 import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
 import 'package:dalali/l10n/app_localizations.dart';
@@ -156,6 +158,57 @@ class FakeFavouritesRepository extends FavouritesRepository {
     removed.add(listingId);
     items.removeWhere((f) => f.listing.id == listingId);
   }
+}
+
+Map<String, dynamic> myRequestJson({
+  int id = 1,
+  String status = 'new',
+  String type = 'master',
+  String note = '',
+  String rejectionReason = '',
+}) =>
+    {
+      'id': id,
+      'status': status,
+      'listing_type': type,
+      'note': note,
+      'contact_phone': '+255712345678',
+      'lat': -6.7766,
+      'lng': 39.225,
+      'created_at': '2026-12-04T09:00:00+03:00',
+      'rejection_reason': rejectionReason,
+    };
+
+/// Records created requests; [createError] makes `create` fail with that error.
+class FakeLandlordRequestRepository extends LandlordRequestRepository {
+  FakeLandlordRequestRepository({List<MyRequest>? items, this.createError})
+      : items = items ?? [],
+        super(Dio());
+
+  final List<MyRequest> items;
+  ApiException? createError;
+  final List<Map<String, dynamic>> created = [];
+
+  @override
+  Future<MyRequest> create({
+    required double lat,
+    required double lng,
+    String? contactPhone,
+    String? listingType,
+    String? note,
+  }) async {
+    if (createError != null) throw createError!;
+    created.add({'lat': lat, 'lng': lng, 'contact_phone': contactPhone, 'listing_type': listingType, 'note': note});
+    final request = MyRequest.fromJson(
+      myRequestJson(id: 100 + created.length, type: listingType ?? '', note: note ?? ''),
+    );
+    items.insert(0, request);
+    return request;
+  }
+
+  @override
+  Future<PageResult<MyRequest>> listMine({int page = 1}) async =>
+      PageResult(items: List.of(items), hasNext: false, count: items.length);
 }
 
 /// Fix at the default request pin used by the backend fixtures (Sinza Mori).

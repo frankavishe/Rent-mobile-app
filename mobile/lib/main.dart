@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/preferences.dart';
 import 'features/favourites/favourite_heart.dart';
+import 'features/landlord_request/request_fab.dart';
 import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
 
@@ -19,6 +20,8 @@ Future<void> main() async {
         cardTrailingBuilderProvider.overrideWithValue((listing) => FavouriteHeart(listing: listing)),
         detailFavouriteActionProvider
             .overrideWithValue((listing) => FavouriteHeart(listing: listing, onImage: false)),
+        // Landlord requests plug their "Nina Chumba / Nyumba" button into the feed.
+        feedFabBuilderProvider.overrideWithValue(() => const RequestFab()),
       ],
       child: const DalaliApp(),
     ),
