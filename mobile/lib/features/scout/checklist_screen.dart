@@ -87,6 +87,12 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.scoutNeedVideo)));
       return;
     }
+    // FR-020 on the phone too: no upload without SMS consent or a slip photo.
+    final assignment = ref.read(assignmentsProvider).value?.byId(widget.assignmentId);
+    if (assignment?.consent == null && draft.consentSlipPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errorConsentRequired)));
+      return;
+    }
     draft
       ..title = _title.text.trim()
       ..description = _description.text.trim()

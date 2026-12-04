@@ -9,6 +9,7 @@ import '../landlord_request/my_requests_screen.dart';
 import '../landlord_request/request_screen.dart' show requestMapTileLayerProvider;
 import '../listings/labels.dart';
 import 'assignments_screen.dart';
+import 'consent_panel.dart';
 import 'models.dart';
 import 'scout_providers.dart';
 import 'visit_queue.dart';
@@ -107,8 +108,8 @@ class AssignmentScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             _Step(
               title: t.scoutStepConsent,
-              done: a.consent != null,
-              subtitle: a.consent != null ? t.scoutConsentRecorded : t.scoutConsentMissing,
+              done: a.consent != null || draft?.consentSlipPath != null,
+              action: ConsentPanel(assignment: a, draft: draft),
             ),
             _Step(
               title: t.scoutStepRecord,

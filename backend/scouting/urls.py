@@ -8,6 +8,16 @@ urlpatterns = [
     path("scout/assignments/", views.AssignmentListView.as_view(), name="scout-assignments"),
     path("scout/assignments/<int:pk>/", views.AssignmentDetailView.as_view(), name="scout-assignment"),
     path(
+        "scout/assignments/<int:pk>/consent/sms/",
+        views.ConsentSmsSendView.as_view(),
+        name="scout-consent-sms",
+    ),
+    path(
+        "scout/assignments/<int:pk>/consent/sms/verify/",
+        views.ConsentSmsVerifyView.as_view(),
+        name="scout-consent-sms-verify",
+    ),
+    path(
         "scout/assignments/<int:pk>/visit/", views.VisitSubmitView.as_view(), name="scout-visit-submit"
     ),
 ]

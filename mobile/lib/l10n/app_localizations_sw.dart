@@ -398,9 +398,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get scoutStepConsent => '1. Ridhaa ya mwenye nyumba';
 
   @override
-  String get scoutConsentRecorded => 'Ridhaa imerekodiwa';
-
-  @override
   String get scoutConsentMissing => 'Ridhaa bado haijarekodiwa';
 
   @override
@@ -554,4 +551,59 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorVideoRequired => 'Rekodi angalau video moja ya kuzunguka.';
+
+  @override
+  String get scoutConsentExplain =>
+      'Omba ridhaa ya mwenye nyumba. Atapokea SMS yenye msimbo. Akikusomea msimbo huo, anakubali chumba kitangazwe kwenye Digital Dalali. Namba yake ya simu na anwani kamili hubaki siri.';
+
+  @override
+  String get scoutConsentSendCode => 'Tuma msimbo wa ridhaa';
+
+  @override
+  String scoutConsentCodeSent(String phone) {
+    return 'Msimbo umetumwa kwa $phone. Mwombe mwenye nyumba akusomee.';
+  }
+
+  @override
+  String get scoutConsentCodeLabel => 'Msimbo wa ridhaa';
+
+  @override
+  String get scoutConsentReceived => 'Ridhaa imepokelewa';
+
+  @override
+  String get scoutConsentReceivedSms => 'Imethibitishwa kwa msimbo wa SMS';
+
+  @override
+  String get scoutConsentManualPending =>
+      'Ridhaa ya karatasi: picha ya fomu iliyosainiwa imepigwa. Wafanyakazi wataikagua.';
+
+  @override
+  String get scoutConsentManual => 'Ridhaa ya karatasi';
+
+  @override
+  String get scoutConsentManualHint =>
+      'Tumia hii tu kama simu ya mwenye nyumba haipokei SMS: piga picha ya fomu ya ridhaa iliyosainiwa.';
+
+  @override
+  String get scoutConsentNeedsConnection =>
+      'Kutuma msimbo kunahitaji mtandao. Bila data, tumia ridhaa ya karatasi.';
+
+  @override
+  String get scoutSlipTitle => 'Fomu ya ridhaa';
+
+  @override
+  String get scoutSlipInstructions =>
+      'Weka fomu iliyosainiwa mahali tambarare penye mwanga ili jina na sahihi visomeke.';
+
+  @override
+  String get scoutSlipPhotograph => 'Piga picha ya fomu';
+
+  @override
+  String get scoutSlipRetake => 'Piga upya';
+
+  @override
+  String get scoutSlipRemove => 'Ondoa';
+
+  @override
+  String get errorConsentRecorded => 'Ridhaa ya ombi hili tayari imerekodiwa.';
 }

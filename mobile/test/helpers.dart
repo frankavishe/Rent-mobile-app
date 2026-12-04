@@ -344,6 +344,8 @@ Map<String, dynamic> assignmentJson({
       'assigned_at': '2026-12-04T08:00:00+03:00',
     };
 
+const fakeConsentCode = '123456';
+
 /// Serves [items]; records every uploaded draft. Set [listError] / [submitError] to fail.
 class FakeScoutRepository extends ScoutRepository {
   FakeScoutRepository({List<Assignment>? items, this.listError, this.submitError})
@@ -363,6 +365,29 @@ class FakeScoutRepository extends ScoutRepository {
 
   @override
   Future<Assignment> detail(int id) async => items.firstWhere((a) => a.id == id);
+
+  /// Set to fail "send consent code" (e.g. `network`, `otp_rate_limited`).
+  ApiException? sendError;
+  final List<int> consentSends = [];
+  final List<String> consentCodes = [];
+
+  /// Accepts [fakeConsentCode] like the real server accepts the SMS'd code; marks the
+  /// assignment as consented so a refresh shows it.
+  @override
+  Future<ConsentCodeSent> sendConsentCode(int assignmentId) async {
+    if (sendError != null) throw sendError!;
+    consentSends.add(assignmentId);
+    return const ConsentCodeSent(phone: '+255754111222', expiresIn: 300, resendIn: 60);
+  }
+
+  @override
+  Future<AssignmentConsent> verifyConsentCode(int assignmentId, String code) async {
+    consentCodes.add(code);
+    if (code != fakeConsentCode) throw ApiException('invalid_code', 'wrong', 400);
+    final consent = AssignmentConsent(method: 'sms', collectedAt: DateTime.utc(2026, 12, 4, 7));
+    items = [for (final a in items) a.id == assignmentId ? a.withConsent(consent) : a];
+    return consent;
+  }
 
   @override
   Future<VisitResult> submitVisit(VisitDraft draft) async {

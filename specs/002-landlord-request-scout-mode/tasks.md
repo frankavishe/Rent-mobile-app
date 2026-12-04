@@ -113,14 +113,14 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Send a code (visible in the SMS log), enter it, consent recorded; wrong code refused; manual slip lets an offline visit submit, flagged for staff.
 
-- [ ] T038 [P] [US3] Tests `backend/tests/test_scouting_consent.py`: send code puts a bilingual consent SMS in `LocmemSmsBackend` for the contact phone and moves `assigned → visited`; rate limit → 429 `otp_rate_limited`; wrong / expired / too many attempts → 400 with the matching code; correct code creates `LandlordConsent(method=sms)`; a code for request A can't confirm request B; `consent_slip` on submit creates `method=manual` with the file under `PRIVATE_MEDIA_ROOT` and not reachable under `/media/`
-- [ ] T039 [US3] `send_consent_code(scout, request)` and `verify_consent_code(scout, request, code)` in `backend/scouting/services.py`, using `issue_code`/`check_code` with `purpose="consent"`, `subject_id=request.id` and a bilingual message (version `CONSENT_TEXT_VERSION`)
-- [ ] T040 [US3] Views and routes `POST /scout/assignments/{id}/consent/sms/` and `POST /scout/assignments/{id}/consent/sms/verify/` in `backend/scouting/views.py` and `backend/scouting/urls.py`
-- [ ] T041 [US3] Manual consent in `submit_visit` in `backend/scouting/services.py`: accept `consent_slip` when no SMS consent exists and create `LandlordConsent(method=manual, slip_photo=...)`
-- [ ] T042 [US3] Staff-only slip view (admin `admin_view`, streams the private file) and its link in `backend/scouting/admin.py`
-- [ ] T043 [US3] `mobile/lib/features/scout/consent_panel.dart` plus repository methods in `scout_repository.dart`: send code with resend countdown, code entry, error messages; "Manual consent" takes a slip photo with `CaptureService.takePhoto()` into the draft and works offline; en/sw strings including the consent explanation
-- [ ] T044 [P] [US3] `mobile/test/scout_consent_test.dart` (send/verify with fake repository; wrong-code message; manual slip enables submit offline)
-- [ ] T045 [US3] Checkpoint: `docker compose run --rm api pytest` (backend/tests) and `flutter test` (mobile/test) green
+- [X] T038 [P] [US3] Tests `backend/tests/test_scouting_consent.py`: send code puts a bilingual consent SMS in `LocmemSmsBackend` for the contact phone and moves `assigned → visited`; rate limit → 429 `otp_rate_limited`; wrong / expired / too many attempts → 400 with the matching code; correct code creates `LandlordConsent(method=sms)`; a code for request A can't confirm request B; `consent_slip` on submit creates `method=manual` with the file under `PRIVATE_MEDIA_ROOT` and not reachable under `/media/`
+- [X] T039 [US3] `send_consent_code(scout, request)` and `verify_consent_code(scout, request, code)` in `backend/scouting/services.py`, using `issue_code`/`check_code` with `purpose="consent"`, `subject_id=request.id` and a bilingual message (version `CONSENT_TEXT_VERSION`)
+- [X] T040 [US3] Views and routes `POST /scout/assignments/{id}/consent/sms/` and `POST /scout/assignments/{id}/consent/sms/verify/` in `backend/scouting/views.py` and `backend/scouting/urls.py`
+- [X] T041 [US3] Manual consent in `submit_visit` in `backend/scouting/services.py`: accept `consent_slip` when no SMS consent exists and create `LandlordConsent(method=manual, slip_photo=...)`
+- [X] T042 [US3] Staff-only slip view (admin `admin_view`, streams the private file) and its link in `backend/scouting/admin.py`
+- [X] T043 [US3] `mobile/lib/features/scout/consent_panel.dart` plus repository methods in `scout_repository.dart`: send code with resend countdown, code entry, error messages; "Manual consent" takes a slip photo with `CaptureService.takePhoto()` into the draft and works offline; en/sw strings including the consent explanation
+- [X] T044 [P] [US3] `mobile/test/scout_consent_test.dart` (send/verify with fake repository; wrong-code message; manual slip enables submit offline)
+- [X] T045 [US3] Checkpoint: `docker compose run --rm api pytest` (backend/tests) and `flutter test` (mobile/test) green
 
 ---
 

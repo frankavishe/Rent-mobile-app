@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import generics, status
 from rest_framework.exceptions import APIException, NotFound, ValidationError
@@ -6,13 +7,15 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.views import InvalidPhoneError
+from accounts import otp
+from accounts.views import InvalidPhoneError, OtpRateLimitedError, OtpVerifyError
 
 from . import services
 from .models import LandlordRequest
 from .permissions import IsScout
 from .serializers import (
     AssignmentSerializer,
+    ConsentVerifySerializer,
     LandlordRequestCreateSerializer,
     MyRequestSerializer,
     VisitSubmitSerializer,
@@ -108,6 +111,7 @@ class VisitSubmitView(APIView):
                 videos=request.FILES.getlist("video"),
                 posters=request.FILES.getlist("video_poster"),
                 photos=request.FILES.getlist("photo"),
+                consent_slip=request.FILES.get("consent_slip"),
             )
         except services.NotAssigned as exc:
             raise NotFound() from exc
@@ -125,3 +129,54 @@ class VisitSubmitView(APIView):
             services.visit_result(visit),
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+# --- Landlord consent by SMS code (US3) ---
+
+
+class ConsentRecordedError(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "Consent for this request is already recorded."
+    default_code = "consent_recorded"
+
+
+def _consent_body(consent):
+    return {"method": consent.method, "collected_at": consent.collected_at}
+
+
+class ConsentSmsSendView(APIView):
+    permission_classes = [IsScout]
+
+    def post(self, request, pk):
+        try:
+            phone = services.send_consent_code(request.user, pk)
+        except services.NotAssigned as exc:
+            raise NotFound() from exc
+        except services.RequestClosed as exc:
+            raise RequestClosedError() from exc
+        except services.ConsentAlreadyRecorded as exc:
+            raise ConsentRecordedError() from exc
+        except otp.OtpRateLimited as exc:
+            raise OtpRateLimitedError() from exc
+        return Response({
+            "phone": phone,
+            "expires_in": settings.OTP_TTL_SECONDS,
+            "resend_in": settings.OTP_RESEND_SECONDS,
+        })
+
+
+class ConsentSmsVerifyView(APIView):
+    permission_classes = [IsScout]
+
+    def post(self, request, pk):
+        serializer = ConsentVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            consent = services.verify_consent_code(request.user, pk, serializer.validated_data["code"])
+        except services.NotAssigned as exc:
+            raise NotFound() from exc
+        except services.RequestClosed as exc:
+            raise RequestClosedError() from exc
+        except otp.OtpError as exc:
+            raise OtpVerifyError(exc.code) from exc
+        return Response(_consent_body(consent))

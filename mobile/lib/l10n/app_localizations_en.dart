@@ -396,9 +396,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scoutStepConsent => '1. Landlord consent';
 
   @override
-  String get scoutConsentRecorded => 'Consent recorded';
-
-  @override
   String get scoutConsentMissing => 'Consent not recorded yet';
 
   @override
@@ -551,4 +548,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorVideoRequired => 'Record at least one walkthrough video.';
+
+  @override
+  String get scoutConsentExplain =>
+      'Ask the landlord to agree to the listing. They get an SMS with a code. By reading the code to you, they agree that the room is listed on Digital Dalali. Their phone number and exact address stay private.';
+
+  @override
+  String get scoutConsentSendCode => 'Send consent code';
+
+  @override
+  String scoutConsentCodeSent(String phone) {
+    return 'Code sent to $phone. Ask the landlord to read it to you.';
+  }
+
+  @override
+  String get scoutConsentCodeLabel => 'Consent code';
+
+  @override
+  String get scoutConsentReceived => 'Consent received';
+
+  @override
+  String get scoutConsentReceivedSms => 'Confirmed by SMS code';
+
+  @override
+  String get scoutConsentManualPending =>
+      'Manual consent: signed slip photographed. Staff will check it.';
+
+  @override
+  String get scoutConsentManual => 'Manual consent (paper slip)';
+
+  @override
+  String get scoutConsentManualHint =>
+      'Only when the landlord\'s phone can\'t get the SMS: photograph the signed consent slip.';
+
+  @override
+  String get scoutConsentNeedsConnection =>
+      'Sending a code needs a connection. Without data, use manual consent.';
+
+  @override
+  String get scoutSlipTitle => 'Consent slip';
+
+  @override
+  String get scoutSlipInstructions =>
+      'Lay the signed slip flat in good light so the name and signature can be read.';
+
+  @override
+  String get scoutSlipPhotograph => 'Photograph slip';
+
+  @override
+  String get scoutSlipRetake => 'Retake';
+
+  @override
+  String get scoutSlipRemove => 'Remove';
+
+  @override
+  String get errorConsentRecorded =>
+      'Consent for this request is already recorded.';
 }

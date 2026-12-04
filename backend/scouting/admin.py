@@ -2,13 +2,17 @@
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.gis.admin import GISModelAdmin
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
+from django.urls import path, reverse
 from django.utils import timezone
+from django.utils.html import format_html
 
 from listings.admin import DAR_MAP
 
 from . import services
-from .models import LandlordRequest
+from .models import LandlordConsent, LandlordRequest
 
 
 class ReasonForm(forms.Form):
@@ -81,3 +85,64 @@ class LandlordRequestAdmin(GISModelAdmin):
             submit_label="Close as rejected",
             apply=apply,
         )
+
+
+def slip_url(consent):
+    """Staff-only URL of a manual consent slip (T042); reused by the visit admin (T048)."""
+    return reverse("admin:scouting_landlordconsent_slip", args=[consent.pk])
+
+
+@admin.register(LandlordConsent)
+class LandlordConsentAdmin(admin.ModelAdmin):
+    """Read-only consent records. Slips are private files streamed only to staff (R4)."""
+
+    list_display = ["request", "method", "phone", "collected_by", "collected_at", "confirmed"]
+    list_filter = ["method"]
+    search_fields = ["phone", "request__contact_phone"]
+    fields = [
+        "request", "method", "phone", "collected_by", "collected_at", "consent_text_version",
+        "slip_link", "confirmed_by", "confirmed_at",
+    ]
+    readonly_fields = fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(boolean=True, description="Confirmed")
+    def confirmed(self, obj):
+        if obj.method != LandlordConsent.Method.MANUAL:
+            return None
+        return obj.confirmed_at is not None
+
+    @admin.display(description="Slip photo")
+    def slip_link(self, obj):
+        if not obj.slip_photo:
+            return "—"
+        return format_html('<a href="{}" target="_blank" rel="noopener">View slip</a>', slip_url(obj))
+
+    def get_urls(self):
+        return [
+            path(
+                "<int:pk>/slip/",
+                self.admin_site.admin_view(self.slip_view),
+                name="scouting_landlordconsent_slip",
+            ),
+            *super().get_urls(),
+        ]
+
+    def slip_view(self, request, pk):
+        # admin_view already requires an active staff user; keep the model permission too.
+        if not self.has_view_permission(request):
+            raise Http404
+        consent = get_object_or_404(LandlordConsent, pk=pk)
+        if not consent.slip_photo:
+            raise Http404
+        response = FileResponse(consent.slip_photo.open("rb"))
+        response["Cache-Control"] = "private, no-store"
+        return response

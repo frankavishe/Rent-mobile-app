@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AssignmentScreen), findsOneWidget);
     expect(find.text('+255754111222'), findsOneWidget);
-    expect(find.text('Consent recorded'), findsOneWidget);
+    expect(find.text('Consent received'), findsOneWidget);
 
     // Settings is still the last tab.
     await tester.tap(find.text('Settings'));

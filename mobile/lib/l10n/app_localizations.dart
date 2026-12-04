@@ -794,12 +794,6 @@ abstract class AppLocalizations {
   /// **'1. Landlord consent'**
   String get scoutStepConsent;
 
-  /// No description provided for @scoutConsentRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Consent recorded'**
-  String get scoutConsentRecorded;
-
   /// No description provided for @scoutConsentMissing.
   ///
   /// In en, this message translates to:
@@ -1081,6 +1075,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record at least one walkthrough video.'**
   String get errorVideoRequired;
+
+  /// No description provided for @scoutConsentExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the landlord to agree to the listing. They get an SMS with a code. By reading the code to you, they agree that the room is listed on Digital Dalali. Their phone number and exact address stay private.'**
+  String get scoutConsentExplain;
+
+  /// No description provided for @scoutConsentSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send consent code'**
+  String get scoutConsentSendCode;
+
+  /// No description provided for @scoutConsentCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to {phone}. Ask the landlord to read it to you.'**
+  String scoutConsentCodeSent(String phone);
+
+  /// No description provided for @scoutConsentCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent code'**
+  String get scoutConsentCodeLabel;
+
+  /// No description provided for @scoutConsentReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent received'**
+  String get scoutConsentReceived;
+
+  /// No description provided for @scoutConsentReceivedSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by SMS code'**
+  String get scoutConsentReceivedSms;
+
+  /// No description provided for @scoutConsentManualPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual consent: signed slip photographed. Staff will check it.'**
+  String get scoutConsentManualPending;
+
+  /// No description provided for @scoutConsentManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual consent (paper slip)'**
+  String get scoutConsentManual;
+
+  /// No description provided for @scoutConsentManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when the landlord\'s phone can\'t get the SMS: photograph the signed consent slip.'**
+  String get scoutConsentManualHint;
+
+  /// No description provided for @scoutConsentNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending a code needs a connection. Without data, use manual consent.'**
+  String get scoutConsentNeedsConnection;
+
+  /// No description provided for @scoutSlipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent slip'**
+  String get scoutSlipTitle;
+
+  /// No description provided for @scoutSlipInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Lay the signed slip flat in good light so the name and signature can be read.'**
+  String get scoutSlipInstructions;
+
+  /// No description provided for @scoutSlipPhotograph.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph slip'**
+  String get scoutSlipPhotograph;
+
+  /// No description provided for @scoutSlipRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get scoutSlipRetake;
+
+  /// No description provided for @scoutSlipRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get scoutSlipRemove;
+
+  /// No description provided for @errorConsentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent for this request is already recorded.'**
+  String get errorConsentRecorded;
 }
 
 class _AppLocalizationsDelegate

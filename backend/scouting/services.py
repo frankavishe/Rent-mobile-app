@@ -107,17 +107,18 @@ def visit_result(visit):
     }
 
 
-def submit_visit(scout, request_id, data, *, videos, posters, photos):
+def submit_visit(scout, request_id, data, *, videos, posters, photos, consent_slip=None):
     """Create or update the visit and its draft listing in one transaction (FR-016, R7, R8).
 
-    `data` is validated `VisitSubmitSerializer` data. Returns `(visit, created)`; `created` is False for an
-    idempotent retry with an already processed `client_visit_id`.
+    `data` is validated `VisitSubmitSerializer` data. `consent_slip` is an optional photo of a signed
+    paper slip, used only when no SMS consent exists (FR-020a). Returns `(visit, created)`; `created` is
+    False for an idempotent retry with an already processed `client_visit_id`.
     """
     from django.db import transaction
 
     from listings.models import Landlord, Listing, ListingMedia
 
-    from .models import ScoutVisit
+    from .models import LandlordConsent, ScoutVisit
 
     with transaction.atomic():
         landlord_request = (
@@ -140,8 +141,15 @@ def submit_visit(scout, request_id, data, *, videos, posters, photos):
         if visit is not None and visit.status == ScoutVisit.Status.APPROVED:
             raise AlreadyApproved()
 
-        if not hasattr(landlord_request, "consent"):
+        consent = LandlordConsent.objects.filter(request=landlord_request).first()
+        if consent is None and consent_slip is None:
             raise VisitRejected("consent_required", "Record the landlord's consent before submitting.")
+        if consent_slip is not None and (consent is None or consent.method == LandlordConsent.Method.MANUAL):
+            _check_extensions(
+                [consent_slip], IMAGE_EXTENSIONS, "consent_slip", "The consent slip must be a JPG or PNG photo."
+            )
+        else:
+            consent_slip = None  # SMS consent exists: a slip adds nothing.
 
         if not videos:
             raise VisitRejected("video_required", "Record at least one walkthrough video.")
@@ -201,6 +209,9 @@ def submit_visit(scout, request_id, data, *, videos, posters, photos):
                     media.thumbnail.delete(save=False)
                 media.delete()
 
+        if consent_slip is not None:
+            _record_manual_consent(scout, landlord_request, consent, consent_slip)
+
         order = 0
         for video, poster in zip(videos, posters):
             media = ListingMedia(listing=listing, kind=ListingMedia.Kind.VIDEO, order=order)
@@ -241,6 +252,110 @@ def submit_visit(scout, request_id, data, *, videos, posters, photos):
         landlord_request.rejection_reason = ""
         landlord_request.save(update_fields=["status", "rejection_reason", "updated_at"])
         return visit, True
+
+
+def _record_manual_consent(scout, landlord_request, consent, slip):
+    """Store the slip privately; staff must confirm it before approval (FR-020a, R4)."""
+    from django.db import transaction
+
+    from .models import LandlordConsent
+
+    if consent is None:
+        consent = LandlordConsent(
+            request=landlord_request, method=LandlordConsent.Method.MANUAL,
+            collected_by=scout, phone=landlord_request.contact_phone,
+        )
+    elif consent.slip_photo:
+        # Remove the replaced slip only once the new one is committed.
+        old_name, storage = consent.slip_photo.name, consent.slip_photo.storage
+        transaction.on_commit(lambda: storage.delete(old_name))
+    consent.collected_by = scout
+    consent.collected_at = timezone.now()
+    consent.consent_text_version = settings.CONSENT_TEXT_VERSION
+    # A new slip needs a fresh staff check.
+    consent.confirmed_by = None
+    consent.confirmed_at = None
+    consent.slip_photo.save(slip.name, slip, save=False)
+    consent.save()
+    return consent
+
+
+# --- US3: landlord consent by SMS code (T039) ---
+
+CONSENT_MESSAGE = (
+    "Digital Dalali: msimbo wa ridhaa ni {code}. Ukiutoa, unakubali chumba chako kitangazwe; "
+    "simu na anwani kamili hubaki siri. / Consent code {code}: sharing it lets Digital Dalali "
+    "list your room; your phone and exact address stay private."
+)
+
+
+class ConsentAlreadyRecorded(Exception):
+    """The request already has a consent record (409)."""
+
+
+def _assigned_open_request(scout, request_id):
+    landlord_request = LandlordRequest.objects.filter(pk=request_id, assigned_scout=scout).first()
+    if landlord_request is None:
+        raise NotAssigned()
+    if landlord_request.closed:
+        raise RequestClosed()
+    return landlord_request
+
+
+def send_consent_code(scout, request_id):
+    """SMS a consent code to the request's contact phone; `assigned → visited` (FR-018, FR-003).
+
+    Raises NotAssigned, RequestClosed, ConsentAlreadyRecorded or accounts.otp.OtpRateLimited.
+    """
+    from accounts.models import OTPCode
+    from accounts.otp import issue_code
+
+    from .models import LandlordConsent
+
+    landlord_request = _assigned_open_request(scout, request_id)
+    if LandlordConsent.objects.filter(request=landlord_request).exists():
+        raise ConsentAlreadyRecorded()
+    issue_code(
+        landlord_request.contact_phone,
+        purpose=OTPCode.Purpose.CONSENT,
+        subject_id=landlord_request.pk,
+        message=CONSENT_MESSAGE,
+    )
+    if landlord_request.status == LandlordRequest.Status.ASSIGNED:
+        landlord_request.status = LandlordRequest.Status.VISITED
+        landlord_request.save(update_fields=["status", "updated_at"])
+    return landlord_request.contact_phone
+
+
+def verify_consent_code(scout, request_id, code):
+    """Check the code and record SMS consent (FR-019, FR-020). Idempotent once recorded.
+
+    Raises NotAssigned, RequestClosed or an accounts.otp.OtpError.
+    """
+    from accounts.models import OTPCode
+    from accounts.otp import check_code
+
+    from .models import LandlordConsent
+
+    landlord_request = _assigned_open_request(scout, request_id)
+    existing = LandlordConsent.objects.filter(request=landlord_request).first()
+    if existing is not None:
+        return existing
+    # Not inside a transaction: a wrong code must keep its attempt count when we raise.
+    check_code(
+        landlord_request.contact_phone, code, OTPCode.Purpose.CONSENT, subject_id=landlord_request.pk
+    )
+    consent, _ = LandlordConsent.objects.get_or_create(
+        request=landlord_request,
+        defaults={
+            "method": LandlordConsent.Method.SMS,
+            "phone": landlord_request.contact_phone,
+            "collected_by": scout,
+            "collected_at": timezone.now(),
+            "consent_text_version": settings.CONSENT_TEXT_VERSION,
+        },
+    )
+    return consent
 
 
 def release_assignments(user):

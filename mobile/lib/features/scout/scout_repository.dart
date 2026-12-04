@@ -26,6 +26,23 @@ class ScoutRepository {
     return Assignment.fromJson(res.data!);
   });
 
+  /// Sends a consent code by SMS to the landlord (FR-018).
+  ///
+  /// Throws [ApiException]: 429 `otp_rate_limited`, 404, 409 `request_closed` / `consent_recorded`.
+  Future<ConsentCodeSent> sendConsentCode(int assignmentId) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>('scout/assignments/$assignmentId/consent/sms/');
+    return ConsentCodeSent.fromJson(res.data!);
+  });
+
+  /// Throws [ApiException]: 400 `invalid_code` / `code_expired` / `too_many_attempts`.
+  Future<AssignmentConsent> verifyConsentCode(int assignmentId, String code) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      'scout/assignments/$assignmentId/consent/sms/verify/',
+      data: {'code': code},
+    );
+    return AssignmentConsent.fromJson(res.data!);
+  });
+
   /// One multipart request with the checklist, capture metadata and media (research R7).
   ///
   /// Throws [ApiException]: 400 `consent_required` / `mismatch_explanation_required` /
@@ -65,6 +82,10 @@ class ScoutRepository {
     }
     for (final p in draft.photos) {
       form.files.add(MapEntry('photo', await MultipartFile.fromFile(p, filename: _name(p, 'jpg'))));
+    }
+    final slip = draft.consentSlipPath;
+    if (slip != null) {
+      form.files.add(MapEntry('consent_slip', await MultipartFile.fromFile(slip, filename: _name(slip, 'jpg'))));
     }
     final res = await _dio.post<Map<String, dynamic>>(
       'scout/assignments/${draft.assignmentId}/visit/',

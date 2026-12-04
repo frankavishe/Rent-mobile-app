@@ -66,6 +66,9 @@ class Assignment {
     assignedAt: DateTime.tryParse((json['assigned_at'] ?? '') as String),
   );
 
+  Assignment withConsent(AssignmentConsent value) =>
+      Assignment.fromJson({...toJson(), 'consent': value.toJson()});
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'status': status.api,
@@ -121,6 +124,7 @@ class VisitDraft {
     this.waterTank = false,
     List<String>? amenities,
     this.landmark = '',
+    this.consentSlipPath,
     this.state = DraftState.editing,
     this.lastError,
   }) : videos = videos ?? [],
@@ -151,6 +155,9 @@ class VisitDraft {
   bool waterTank;
   final List<String> amenities;
   String landmark;
+
+  /// Photo of a signed paper consent slip, when SMS consent isn't possible (FR-020a).
+  String? consentSlipPath;
   DraftState state;
 
   /// API error code of the last failed upload (e.g. `network`, `consent_required`).
@@ -181,6 +188,7 @@ class VisitDraft {
     waterTank: (json['water_tank'] ?? false) as bool,
     amenities: [for (final a in (json['amenities'] ?? const []) as List) a as String],
     landmark: (json['landmark'] ?? '') as String,
+    consentSlipPath: json['consent_slip_path'] as String?,
     state: DraftState.values.byName((json['state'] ?? 'editing') as String),
     lastError: json['last_error'] as String?,
   );
@@ -204,9 +212,27 @@ class VisitDraft {
     'water_tank': waterTank,
     'amenities': amenities,
     'landmark': landmark,
+    'consent_slip_path': consentSlipPath,
     'state': state.name,
     'last_error': lastError,
   };
+}
+
+/// Server answer to "send consent code" (contracts/api.md).
+class ConsentCodeSent {
+  const ConsentCodeSent({required this.phone, required this.expiresIn, required this.resendIn});
+
+  final String phone;
+  final int expiresIn;
+
+  /// Seconds before another code may be sent.
+  final int resendIn;
+
+  factory ConsentCodeSent.fromJson(Map<String, dynamic> json) => ConsentCodeSent(
+    phone: json['phone'] as String,
+    expiresIn: json['expires_in'] as int,
+    resendIn: json['resend_in'] as int,
+  );
 }
 
 /// Server answer to a visit upload.

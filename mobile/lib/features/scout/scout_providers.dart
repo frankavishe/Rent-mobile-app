@@ -71,6 +71,22 @@ class AssignmentsNotifier extends AsyncNotifier<AssignmentsState> {
     }
   }
 
+  /// SMS consent was confirmed: show it at once and keep it in the offline cache. A slip
+  /// photographed earlier is no longer needed (the server would ignore it anyway).
+  Future<void> recordConsent(int assignmentId, AssignmentConsent consent) async {
+    final current = state.value;
+    if (current == null) return;
+    final items = [
+      for (final a in current.items) a.id == assignmentId ? a.withConsent(consent) : a,
+    ];
+    state = AsyncData(AssignmentsState(items: items, offline: current.offline));
+    await ref.read(queueStoreProvider).writeAssignments(items);
+    final draft = (await ref.read(visitQueueProvider.future))[assignmentId];
+    if (draft != null && draft.consentSlipPath != null) {
+      await ref.read(visitQueueProvider.notifier).save(draft.copy()..consentSlipPath = null);
+    }
+  }
+
   /// Reloads without dropping the list that is on screen.
   Future<void> refresh() async {
     if (!ref.read(isScoutProvider)) return;

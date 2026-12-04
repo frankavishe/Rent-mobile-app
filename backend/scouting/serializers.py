@@ -110,3 +110,7 @@ class VisitSubmitSerializer(serializers.Serializer):
         child=serializers.ChoiceField(choices=Listing.Amenity.choices), required=False, default=list
     )
     landmark = serializers.CharField(max_length=160, required=False, allow_blank=True, default="")
+
+
+class ConsentVerifySerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=6, trim_whitespace=True)

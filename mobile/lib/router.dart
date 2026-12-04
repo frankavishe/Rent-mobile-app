@@ -14,6 +14,7 @@ import 'features/scout/assignments_screen.dart';
 import 'features/scout/capture_screen.dart';
 import 'features/scout/checklist_screen.dart';
 import 'features/scout/scout_providers.dart';
+import 'features/scout/slip_capture_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'l10n/app_localizations.dart';
 
@@ -63,6 +64,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                       path: 'checklist',
                       parentNavigatorKey: _rootNavigatorKey,
                       builder: (_, state) => ChecklistScreen(assignmentId: _id(state)),
+                    ),
+                    GoRoute(
+                      path: 'slip',
+                      parentNavigatorKey: _rootNavigatorKey,
+                      builder: (_, state) => SlipCaptureScreen(assignmentId: _id(state)),
                     ),
                   ],
                 ),
