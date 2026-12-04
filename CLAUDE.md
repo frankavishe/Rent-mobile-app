@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Git rules (no commits/pushes, no attribution) live in `.claude/CLAUDE.md`.
+
+## What this is
+
+**Digital Dalali**: an Android app that acts as the only digital broker between landlords and tenants in Dar es Salaam. The repo has two parts:
+
+- `backend/`: Django 5 + DRF + GeoDjango API on PostgreSQL 16/PostGIS, managed with `uv`, Python 3.13
+- `mobile/`: Flutter app (package `dalali`, Android first) using Riverpod, dio, go_router, and ARB localization (en, sw)
+
+Product intent is in `docs/source-of-truth.md` and the phase order is in `docs/roadmap.md`. The binding rules are in `.specify/memory/constitution.md`. Read it before you change behaviour.
+
+## Commands
+
+Backend: Docker Compose runs `db` (PostGIS) and `api` on :8000. `./backend` is bind-mounted, so code edits apply live.
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec api python manage.py migrate
+docker compose exec api python manage.py makemigrations
+docker compose run --rm api pytest                                   # all backend tests
+docker compose run --rm api pytest tests/test_privacy.py             # one file
+docker compose run --rm api pytest tests/test_listings.py -k "filter" # one test by name
+docker compose logs api        # dev OTP codes show up here as "[SMS to +255...]"
+```
+`pytest.ini` sets `DJANGO_SETTINGS_MODULE=config.settings` and `testpaths = tests`. Tests need PostGIS, so run them in the container, or locally with `DATABASE_URL` pointing at the compose db on `localhost:5432`.
+
+Mobile (run from `mobile/`):
+```bash
+flutter pub get
+flutter gen-l10n                          # regenerate lib/l10n/app_localizations*.dart after editing ARB files
+flutter analyze                           # must be clean
+flutter test                              # all
+flutter test test/feed_screen_test.dart   # one file
+flutter test --plain-name "filter"        # tests matching a name
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000   # 10.0.2.2 is the emulator's alias for the host
+```
+
+## Architecture
+
+### Backend (`backend/`)
+- `config/`: settings come from the root `.env` through django-environ. All API routes are under `/api/v1/` (`accounts.urls` and `listings.urls`). DRF defaults: JWT auth (simplejwt), `AllowAny`, DjangoFilterBackend, page-number pagination with 20 per page. `config/exceptions.py` adds a machine-readable `code` next to `detail` in error responses, and the mobile `ApiException.fromDio` relies on that shape.
+- `accounts/`: a custom `User` keyed by phone number (E.164 `+255…`, normalized in `phone.py`). End users log in with phone + OTP and have no passwords. SMS goes through a backend abstraction in `sms.py`, selected by the `SMS_BACKEND` setting: `ConsoleSmsBackend` in dev, `LocmemSmsBackend` in tests (autouse fixture in `tests/conftest.py`).
+- `listings/`: `Neighborhood`, the private `Landlord`, `Listing` (status draft → verified → rented; exact `location` PointField), `ListingMedia` (photo thumbnails generated on save; videos need an uploaded poster), and `Favourite`.
+  - Tenant-facing querysets must use `Listing.verified` (the manager that filters to `status=verified`), never `Listing.objects`. Drafts and rented listings return 404.
+  - Serializers must never expose `landlord` or exact `location`. They expose only `approx_lat`/`approx_lng`, rounded to 3 decimals. `tests/test_privacy.py` checks this for every listing serializer.
+  - Status changes go through `mark_verified(user)` (requires media; stamps `verified_by` and `verified_at`), `mark_rented()`, and `unpublish()`.
+- Rent is an integer number of TSh (`rent_tsh`); never use floats for money. The timezone is `Africa/Dar_es_Salaam`.
+- Staff create and verify listings in the Django admin at `/admin/`.
+
+### Mobile (`mobile/lib/`)
+- `core/`: `AppConfig.apiBaseUrl` comes from `--dart-define`. `buildDio()` adds the `/api/v1/` prefix. `ApiException` is the error type that repositories throw.
+- `features/<name>/`: each feature has `*_repository.dart` (dio calls, wrapped in a Riverpod provider), `*_providers.dart` (Notifier/AsyncNotifier state), `models.dart`, and screens. `FeedNotifier` watches `listingFilterProvider`, rebuilds from page 1 when the filter changes, and pages with `loadMore()`.
+- `router.dart`: go_router with a `StatefulShellRoute` bottom-nav shell (feed, favourites, settings) and a top-level `/listing/:id` route.
+- Every user-facing string goes in both `l10n/app_en.arb` (the template) and `l10n/app_sw.arb`. The `app_localizations*.dart` files are generated, so don't hand-edit them.
+- Widget tests use `test/helpers.dart`: `testApp()` wraps the widget in a ProviderScope with localizations, `FakeListingsRepository` replaces the API through provider overrides, and `cardJson`/`detailJson` build fixtures.
+
+## Workflow (Spec Kit)
+
+The work is split into numbered phases in `specs/NNN-*/` (`spec.md`, `plan.md`, `tasks.md`, `data-model.md`, `contracts/api.md`, `quickstart.md`). Each phase is a vertical slice: model, API, mobile UI, and tests. The `/speckit-*` skills drive the cycle: specify → clarify → plan → tasks → implement. Rules from the constitution:
+- Keep `contracts/api.md` in sync with endpoint changes.
+- Defer anything that belongs to a later roadmap phase. Don't stub it into the UI.
+- External providers (SMS, payments, storage, maps) go behind an interface with a console or in-memory fake.
+- A phase is done only when the steps in its `quickstart.md` pass.
+
+Phase 1 (`specs/001-foundation-listing-browse`) is still in progress. The unchecked tasks in its `tasks.md` cover the auth/OTP API, favourites, `admin.py`, and the `seed_demo` command. So `accounts/urls.py` is still empty, and some `quickstart.md` steps won't work yet.
