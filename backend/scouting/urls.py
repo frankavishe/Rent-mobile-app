@@ -20,4 +20,5 @@ urlpatterns = [
     path(
         "scout/assignments/<int:pk>/visit/", views.VisitSubmitView.as_view(), name="scout-visit-submit"
     ),
+    path("scout/earnings/", views.EarningsView.as_view(), name="scout-earnings"),
 ]

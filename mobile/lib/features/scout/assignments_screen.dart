@@ -67,7 +67,17 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
 
     return ScoutNoticeListener(
       child: Scaffold(
-        appBar: AppBar(title: Text(t.scoutAssignmentsTitle)),
+        appBar: AppBar(
+          title: Text(t.scoutAssignmentsTitle),
+          actions: [
+            IconButton(
+              key: const ValueKey('scout-earnings'),
+              icon: const Icon(Icons.payments_outlined),
+              tooltip: t.earningsTitle,
+              onPressed: () => context.push('/scout/earnings'),
+            ),
+          ],
+        ),
         body: RefreshIndicator(
           onRefresh: () async {
             await ref.read(assignmentsProvider.notifier).refresh();

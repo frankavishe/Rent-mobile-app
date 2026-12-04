@@ -366,6 +366,12 @@ class FakeScoutRepository extends ScoutRepository {
   @override
   Future<Assignment> detail(int id) async => items.firstWhere((a) => a.id == id);
 
+  /// Earnings returned by [earnings] (US5); empty by default.
+  EarningsPage earningsPage = const EarningsPage(items: [], hasNext: false, pendingTotalTsh: 0, paidTotalTsh: 0);
+
+  @override
+  Future<EarningsPage> earnings({int page = 1}) async => earningsPage;
+
   /// Set to fail "send consent code" (e.g. `network`, `otp_rate_limited`).
   ApiException? sendError;
   final List<int> consentSends = [];

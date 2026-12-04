@@ -96,6 +96,12 @@ class ScoutRepository {
     return VisitResult.fromJson(res.data!);
   });
 
+  /// My payout entries and totals (US5). Throws [ApiException].
+  Future<EarningsPage> earnings({int page = 1}) => _guard(() async {
+    final res = await _dio.get<Map<String, dynamic>>('scout/earnings/', queryParameters: {'page': page});
+    return EarningsPage.fromJson(res.data!);
+  });
+
   static String _name(String path, String fallbackExt) {
     final name = path.split(RegExp(r'[/\\]')).last;
     return name.contains('.') ? name : '$name.$fallbackExt';

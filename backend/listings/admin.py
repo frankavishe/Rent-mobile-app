@@ -71,8 +71,20 @@ class ListingAdmin(GISModelAdmin):
 
     @admin.action(description="Mark verified (publish)")
     def action_mark_verified(self, request, queryset):
+        from django.urls import reverse
+        from django.utils.html import format_html
+
         done = 0
         for listing in queryset:
+            visit = getattr(listing, "scout_visit", None)
+            if visit is not None:
+                # Scouted listings are published only through the visit review (consent, video checks).
+                url = reverse("admin:scouting_scoutvisit_change", args=[visit.pk])
+                self.message_user(request, format_html(
+                    "“{}” comes from a scout visit: approve it on <a href=\"{}\">the visit</a>.",
+                    listing.title, url,
+                ), messages.ERROR)
+                continue
             try:
                 listing.mark_verified(request.user)
                 done += 1

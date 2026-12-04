@@ -196,5 +196,15 @@
   "scoutSlipPhotograph": "Photograph slip",
   "scoutSlipRetake": "Retake",
   "scoutSlipRemove": "Remove",
-  "errorConsentRecorded": "Consent for this request is already recorded."
+  "errorConsentRecorded": "Consent for this request is already recorded.",
+  "earningsTitle": "My earnings",
+  "earningsPendingTotal": "Pending",
+  "earningsPaidTotal": "Paid",
+  "earningsEmpty": "No earnings yet. You earn a payment for every listing staff approve from your visits.",
+  "payoutStatusPending": "Pending",
+  "payoutStatusPaid": "Paid",
+  "earningsApprovedOn": "Approved {date}",
+  "@earningsApprovedOn": {"placeholders": {"date": {"type": "String"}}},
+  "earningsPaidOn": "Paid {date}",
+  "@earningsPaidOn": {"placeholders": {"date": {"type": "String"}}}
 }

@@ -261,3 +261,55 @@ class VisitResult {
 const scoutMatchRadiusM = 150;
 const scoutMaxVideos = 2;
 const scoutMaxPhotos = 10;
+
+enum PayoutStatus { pending, paid }
+
+/// One payout ledger line (`GET /scout/earnings/`).
+class EarningsEntry {
+  const EarningsEntry({
+    required this.id,
+    required this.listingTitle,
+    required this.amountTsh,
+    required this.status,
+    this.createdAt,
+    this.paidAt,
+  });
+
+  factory EarningsEntry.fromJson(Map<String, dynamic> json) => EarningsEntry(
+    id: json['id'] as int,
+    listingTitle: (json['listing_title'] ?? '') as String,
+    amountTsh: json['amount_tsh'] as int,
+    status: json['status'] == 'paid' ? PayoutStatus.paid : PayoutStatus.pending,
+    createdAt: DateTime.tryParse((json['created_at'] ?? '') as String),
+    paidAt: DateTime.tryParse((json['paid_at'] ?? '') as String),
+  );
+
+  final int id;
+  final String listingTitle;
+  final int amountTsh;
+  final PayoutStatus status;
+  final DateTime? createdAt;
+  final DateTime? paidAt;
+}
+
+/// A page of earnings plus totals over all of the scout's entries.
+class EarningsPage {
+  const EarningsPage({
+    required this.items,
+    required this.hasNext,
+    required this.pendingTotalTsh,
+    required this.paidTotalTsh,
+  });
+
+  factory EarningsPage.fromJson(Map<String, dynamic> json) => EarningsPage(
+    items: [for (final e in json['results'] as List) EarningsEntry.fromJson(e as Map<String, dynamic>)],
+    hasNext: json['next'] != null,
+    pendingTotalTsh: (json['pending_total_tsh'] ?? 0) as int,
+    paidTotalTsh: (json['paid_total_tsh'] ?? 0) as int,
+  );
+
+  final List<EarningsEntry> items;
+  final bool hasNext;
+  final int pendingTotalTsh;
+  final int paidTotalTsh;
+}

@@ -13,6 +13,7 @@ import 'features/scout/assignment_screen.dart';
 import 'features/scout/assignments_screen.dart';
 import 'features/scout/capture_screen.dart';
 import 'features/scout/checklist_screen.dart';
+import 'features/scout/earnings_screen.dart';
 import 'features/scout/scout_providers.dart';
 import 'features/scout/slip_capture_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -51,6 +52,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/scout',
               builder: (_, _) => const AssignmentsScreen(),
               routes: [
+                // Before ':id' so "earnings" isn't parsed as an assignment id.
+                GoRoute(path: 'earnings', builder: (_, _) => const EarningsScreen()),
                 GoRoute(
                   path: ':id',
                   builder: (_, state) => AssignmentScreen(assignmentId: _id(state)),

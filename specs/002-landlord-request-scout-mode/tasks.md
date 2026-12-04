@@ -130,11 +130,11 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Approve a visit → listing in the tenant feed with approximate location only; reject another → scout sees the reason, listing hidden.
 
-- [ ] T046 [P] [US4] Tests `backend/tests/test_scouting_approval.py`: approve verifies the listing with `verified_by` = staff, `verified_scout`, `verified_location` = capture point, `verified_captured_at`, request and visit `approved`, tenant API shows it with 3-decimal coordinates only; refused without consent, without video, and for manual consent until the slip is confirmed; reject requires a reason, keeps the listing hidden and exposes the reason on the scout's assignment; resubmission after reject → `submitted`; non-staff can't reach the admin actions; the listing admin "Mark verified" action refuses a listing linked to a `ScoutVisit`; an approved visit whose listing was unpublished can be approved again (listing verified again, checks re-run)
-- [ ] T047 [US4] `approve_visit(visit, staff)`, `reject_visit(visit, staff, reason)`, `confirm_manual_consent(consent, staff)` in `backend/scouting/services.py` (transactions; reuse `Listing.mark_verified`); `approve_visit` accepts visits in `submitted`, or `approved` with the listing back in `draft` (re-approval)
-- [ ] T048 [US4] `ScoutVisitAdmin` in `backend/scouting/admin.py` (read-only review: video link, photos, map with pin and capture point, distance, mismatch + explanation, is_mocked, captured_at vs received_at, consent record and slip link; actions Approve, Reject with an intermediate reason form, Confirm consent slip) and in `backend/listings/admin.py` read-only verification metadata plus `action_mark_verified` refusing listings linked to a `ScoutVisit` with a message pointing to the visit admin
-- [ ] T049 [US4] Withdrawn requests in `backend/scouting/services.py` and `backend/scouting/admin.py`: "Close as rejected" sets `closed=True`, keeps any draft listing as draft and blocks further submissions
-- [ ] T050 [US4] Checkpoint: `docker compose run --rm api pytest` (backend/tests) green
+- [X] T046 [P] [US4] Tests `backend/tests/test_scouting_approval.py`: approve verifies the listing with `verified_by` = staff, `verified_scout`, `verified_location` = capture point, `verified_captured_at`, request and visit `approved`, tenant API shows it with 3-decimal coordinates only; refused without consent, without video, and for manual consent until the slip is confirmed; reject requires a reason, keeps the listing hidden and exposes the reason on the scout's assignment; resubmission after reject → `submitted`; non-staff can't reach the admin actions; the listing admin "Mark verified" action refuses a listing linked to a `ScoutVisit`; an approved visit whose listing was unpublished can be approved again (listing verified again, checks re-run)
+- [X] T047 [US4] `approve_visit(visit, staff)`, `reject_visit(visit, staff, reason)`, `confirm_manual_consent(consent, staff)` in `backend/scouting/services.py` (transactions; reuse `Listing.mark_verified`); `approve_visit` accepts visits in `submitted`, or `approved` with the listing back in `draft` (re-approval)
+- [X] T048 [US4] `ScoutVisitAdmin` in `backend/scouting/admin.py` (read-only review: video link, photos, map with pin and capture point, distance, mismatch + explanation, is_mocked, captured_at vs received_at, consent record and slip link; actions Approve, Reject with an intermediate reason form, Confirm consent slip) and in `backend/listings/admin.py` read-only verification metadata plus `action_mark_verified` refusing listings linked to a `ScoutVisit` with a message pointing to the visit admin
+- [X] T049 [US4] Withdrawn requests in `backend/scouting/services.py` and `backend/scouting/admin.py`: "Close as rejected" sets `closed=True`, keeps any draft listing as draft and blocks further submissions
+- [X] T050 [US4] Checkpoint: `docker compose run --rm api pytest` (backend/tests) green
 
 ---
 
@@ -144,12 +144,12 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Approve a visit → pending TSh 4,000 entry; mark paid in the admin → earnings totals update.
 
-- [ ] T051 [P] [US5] Tests `backend/tests/test_scouting_payouts.py`: approval creates one pending entry at the current rate; unpublish + re-approval of the visit keeps one entry; rate change affects only new entries; mark paid sets `paid_at`/`paid_by`; paid → pending requires `reverted_reason`; `GET /scout/earnings/` shows only my entries with totals across all pages; non-scouts get 403
-- [ ] T052 [US5] Payout creation in `approve_visit` (`ScoutPayout.objects.get_or_create(listing=...)` with `ScoutSettings.current().payout_rate_tsh`), `mark_paid(entries, staff)`, `revert_payout(entry, staff, reason)` in `backend/scouting/services.py`
-- [ ] T053 [US5] `ScoutPayoutAdmin` (filters by status and scout; actions "Mark paid", "Revert to pending" with reason) and single-row `ScoutSettingsAdmin` in `backend/scouting/admin.py`
-- [ ] T054 [US5] `EarningsSerializer` and `GET /scout/earnings/` (paginated, plus `pending_total_tsh` and `paid_total_tsh` aggregates) in `backend/scouting/serializers.py`, `backend/scouting/views.py`, `backend/scouting/urls.py`
-- [ ] T055 [US5] `mobile/lib/features/scout/earnings_screen.dart` (totals using `core/formatters.dart`, entry list, empty state) reachable from the Scout tab; repository method and provider in `mobile/lib/features/scout/`; en/sw strings
-- [ ] T056 [P] [US5] `mobile/test/earnings_test.dart` (totals and entries render; empty state)
+- [X] T051 [P] [US5] Tests `backend/tests/test_scouting_payouts.py`: approval creates one pending entry at the current rate; unpublish + re-approval of the visit keeps one entry; rate change affects only new entries; mark paid sets `paid_at`/`paid_by`; paid → pending requires `reverted_reason`; `GET /scout/earnings/` shows only my entries with totals across all pages; non-scouts get 403
+- [X] T052 [US5] Payout creation in `approve_visit` (`ScoutPayout.objects.get_or_create(listing=...)` with `ScoutSettings.current().payout_rate_tsh`), `mark_paid(entries, staff)`, `revert_payout(entry, staff, reason)` in `backend/scouting/services.py`
+- [X] T053 [US5] `ScoutPayoutAdmin` (filters by status and scout; actions "Mark paid", "Revert to pending" with reason) and single-row `ScoutSettingsAdmin` in `backend/scouting/admin.py`
+- [X] T054 [US5] `EarningsSerializer` and `GET /scout/earnings/` (paginated, plus `pending_total_tsh` and `paid_total_tsh` aggregates) in `backend/scouting/serializers.py`, `backend/scouting/views.py`, `backend/scouting/urls.py`
+- [X] T055 [US5] `mobile/lib/features/scout/earnings_screen.dart` (totals using `core/formatters.dart`, entry list, empty state) reachable from the Scout tab; repository method and provider in `mobile/lib/features/scout/`; en/sw strings
+- [X] T056 [P] [US5] `mobile/test/earnings_test.dart` (totals and entries render; empty state)
 
 ---
 

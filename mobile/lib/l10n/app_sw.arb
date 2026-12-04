@@ -178,5 +178,13 @@
   "scoutSlipPhotograph": "Piga picha ya fomu",
   "scoutSlipRetake": "Piga upya",
   "scoutSlipRemove": "Ondoa",
-  "errorConsentRecorded": "Ridhaa ya ombi hili tayari imerekodiwa."
+  "errorConsentRecorded": "Ridhaa ya ombi hili tayari imerekodiwa.",
+  "earningsTitle": "Mapato yangu",
+  "earningsPendingTotal": "Yanasubiri",
+  "earningsPaidTotal": "Yamelipwa",
+  "earningsEmpty": "Bado huna mapato. Unalipwa kwa kila tangazo ambalo wafanyakazi wanaidhinisha kutoka kwenye ziara zako.",
+  "payoutStatusPending": "Inasubiri",
+  "payoutStatusPaid": "Imelipwa",
+  "earningsApprovedOn": "Imeidhinishwa {date}",
+  "earningsPaidOn": "Imelipwa {date}"
 }

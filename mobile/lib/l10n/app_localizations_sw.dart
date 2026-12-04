@@ -606,4 +606,33 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorConsentRecorded => 'Ridhaa ya ombi hili tayari imerekodiwa.';
+
+  @override
+  String get earningsTitle => 'Mapato yangu';
+
+  @override
+  String get earningsPendingTotal => 'Yanasubiri';
+
+  @override
+  String get earningsPaidTotal => 'Yamelipwa';
+
+  @override
+  String get earningsEmpty =>
+      'Bado huna mapato. Unalipwa kwa kila tangazo ambalo wafanyakazi wanaidhinisha kutoka kwenye ziara zako.';
+
+  @override
+  String get payoutStatusPending => 'Inasubiri';
+
+  @override
+  String get payoutStatusPaid => 'Imelipwa';
+
+  @override
+  String earningsApprovedOn(String date) {
+    return 'Imeidhinishwa $date';
+  }
+
+  @override
+  String earningsPaidOn(String date) {
+    return 'Imelipwa $date';
+  }
 }

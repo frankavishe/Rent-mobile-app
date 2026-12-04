@@ -1171,6 +1171,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Consent for this request is already recorded.'**
   String get errorConsentRecorded;
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My earnings'**
+  String get earningsTitle;
+
+  /// No description provided for @earningsPendingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get earningsPendingTotal;
+
+  /// No description provided for @earningsPaidTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get earningsPaidTotal;
+
+  /// No description provided for @earningsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No earnings yet. You earn a payment for every listing staff approve from your visits.'**
+  String get earningsEmpty;
+
+  /// No description provided for @payoutStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get payoutStatusPending;
+
+  /// No description provided for @payoutStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get payoutStatusPaid;
+
+  /// No description provided for @earningsApprovedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved {date}'**
+  String earningsApprovedOn(String date);
+
+  /// No description provided for @earningsPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String earningsPaidOn(String date);
 }
 
 class _AppLocalizationsDelegate

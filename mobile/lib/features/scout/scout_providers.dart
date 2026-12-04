@@ -129,3 +129,70 @@ final scoutCacheGuardProvider = Provider<void>((ref) {
     ref.read(visitQueueProvider.notifier).clearAll();
   }, fireImmediately: true);
 });
+
+class EarningsState {
+  const EarningsState({
+    required this.items,
+    required this.page,
+    required this.hasNext,
+    required this.pendingTotalTsh,
+    required this.paidTotalTsh,
+    this.loadingMore = false,
+  });
+
+  final List<EarningsEntry> items;
+  final int page;
+  final bool hasNext;
+  final int pendingTotalTsh;
+  final int paidTotalTsh;
+  final bool loadingMore;
+
+  EarningsState copyWith({List<EarningsEntry>? items, int? page, bool? hasNext, bool? loadingMore}) =>
+      EarningsState(
+        items: items ?? this.items,
+        page: page ?? this.page,
+        hasNext: hasNext ?? this.hasNext,
+        pendingTotalTsh: pendingTotalTsh,
+        paidTotalTsh: paidTotalTsh,
+        loadingMore: loadingMore ?? this.loadingMore,
+      );
+}
+
+/// The scout's payout ledger, newest first; totals cover every entry (US5).
+class EarningsNotifier extends AsyncNotifier<EarningsState> {
+  @override
+  Future<EarningsState> build() async {
+    if (!ref.watch(isScoutProvider)) {
+      return const EarningsState(items: [], page: 1, hasNext: false, pendingTotalTsh: 0, paidTotalTsh: 0);
+    }
+    final page = await ref.read(scoutRepositoryProvider).earnings();
+    return EarningsState(
+      items: page.items,
+      page: 1,
+      hasNext: page.hasNext,
+      pendingTotalTsh: page.pendingTotalTsh,
+      paidTotalTsh: page.paidTotalTsh,
+    );
+  }
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (current == null || !current.hasNext || current.loadingMore) return;
+    state = AsyncData(current.copyWith(loadingMore: true));
+    try {
+      final next = await ref.read(scoutRepositoryProvider).earnings(page: current.page + 1);
+      state = AsyncData(
+        current.copyWith(
+          items: [...current.items, ...next.items],
+          page: current.page + 1,
+          hasNext: next.hasNext,
+          loadingMore: false,
+        ),
+      );
+    } catch (_) {
+      state = AsyncData(current.copyWith(loadingMore: false));
+    }
+  }
+}
+
+final earningsProvider = AsyncNotifierProvider<EarningsNotifier, EarningsState>(EarningsNotifier.new);

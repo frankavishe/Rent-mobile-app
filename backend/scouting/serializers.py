@@ -4,7 +4,7 @@ from rest_framework import serializers
 from accounts.serializers import PhoneField
 from listings.models import Listing, Neighborhood
 
-from .models import LandlordRequest
+from .models import LandlordRequest, ScoutPayout
 
 
 class LandlordRequestCreateSerializer(serializers.Serializer):
@@ -114,3 +114,13 @@ class VisitSubmitSerializer(serializers.Serializer):
 
 class ConsentVerifySerializer(serializers.Serializer):
     code = serializers.CharField(max_length=6, trim_whitespace=True)
+
+
+class EarningsEntrySerializer(serializers.ModelSerializer):
+    """One payout ledger line for the scout's own earnings screen (US5)."""
+
+    listing_title = serializers.CharField(source="listing.title", read_only=True)
+
+    class Meta:
+        model = ScoutPayout
+        fields = ["id", "listing_title", "amount_tsh", "status", "created_at", "paid_at"]

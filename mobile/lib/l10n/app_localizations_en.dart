@@ -604,4 +604,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorConsentRecorded =>
       'Consent for this request is already recorded.';
+
+  @override
+  String get earningsTitle => 'My earnings';
+
+  @override
+  String get earningsPendingTotal => 'Pending';
+
+  @override
+  String get earningsPaidTotal => 'Paid';
+
+  @override
+  String get earningsEmpty =>
+      'No earnings yet. You earn a payment for every listing staff approve from your visits.';
+
+  @override
+  String get payoutStatusPending => 'Pending';
+
+  @override
+  String get payoutStatusPaid => 'Paid';
+
+  @override
+  String earningsApprovedOn(String date) {
+    return 'Approved $date';
+  }
+
+  @override
+  String earningsPaidOn(String date) {
+    return 'Paid $date';
+  }
 }

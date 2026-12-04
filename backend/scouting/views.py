@@ -11,11 +11,12 @@ from accounts import otp
 from accounts.views import InvalidPhoneError, OtpRateLimitedError, OtpVerifyError
 
 from . import services
-from .models import LandlordRequest
+from .models import LandlordRequest, ScoutPayout
 from .permissions import IsScout
 from .serializers import (
     AssignmentSerializer,
     ConsentVerifySerializer,
+    EarningsEntrySerializer,
     LandlordRequestCreateSerializer,
     MyRequestSerializer,
     VisitSubmitSerializer,
@@ -180,3 +181,36 @@ class ConsentSmsVerifyView(APIView):
         except otp.OtpError as exc:
             raise OtpVerifyError(exc.code) from exc
         return Response(_consent_body(consent))
+
+
+# --- Scout earnings (US5) ---
+
+
+class EarningsView(generics.ListAPIView):
+    """My payout entries, paginated, with totals over all of them (contracts/api.md)."""
+
+    serializer_class = EarningsEntrySerializer
+    permission_classes = [IsScout]
+
+    def get_queryset(self):
+        return (
+            ScoutPayout.objects.filter(scout=self.request.user)
+            .select_related("listing")
+            .order_by("-created_at", "-id")
+        )
+
+    def list(self, request, *args, **kwargs):
+        from django.db.models import Q, Sum, Value
+        from django.db.models.functions import Coalesce
+
+        response = super().list(request, *args, **kwargs)
+        totals = self.get_queryset().aggregate(
+            pending=Coalesce(Sum("amount_tsh", filter=Q(status=ScoutPayout.Status.PENDING)), Value(0)),
+            paid=Coalesce(Sum("amount_tsh", filter=Q(status=ScoutPayout.Status.PAID)), Value(0)),
+        )
+        response.data = {
+            "pending_total_tsh": totals["pending"],
+            "paid_total_tsh": totals["paid"],
+            **response.data,
+        }
+        return response

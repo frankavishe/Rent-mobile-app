@@ -43,11 +43,17 @@ def create_request(user, *, lat, lng, contact_phone=None, listing_type="", note=
 
 
 def close_as_rejected(landlord_request, reason):
-    """Staff close a request (e.g. landlord withdrew). Blocks further visits (T049 extends)."""
+    """Staff close a request (e.g. landlord withdrew); it accepts no more visits (T049).
+
+    Approved requests can't be closed (returns False). Any draft listing stays a draft.
+    """
+    if landlord_request.status == LandlordRequest.Status.APPROVED:
+        return False
     landlord_request.closed = True
     landlord_request.status = LandlordRequest.Status.REJECTED
     landlord_request.rejection_reason = reason[:300]
     landlord_request.save(update_fields=["closed", "status", "rejection_reason", "updated_at"])
+    return True
 
 
 # --- US2: scout visit submission (T026) ---
@@ -365,3 +371,128 @@ def release_assignments(user):
         closed=False,
         status__in=[LandlordRequest.Status.ASSIGNED, LandlordRequest.Status.VISITED],
     ).update(status=LandlordRequest.Status.NEW, assigned_scout=None, assigned_at=None)
+
+
+# --- US4: staff review (T047) ---
+
+
+class ReviewRefused(Exception):
+    """A staff review action can't be applied; the message is shown in the admin."""
+
+
+def approve_visit(visit, staff):
+    """Publish the visit's listing with its verification metadata (FR-021, FR-022, FR-024).
+
+    Accepts a `submitted` visit, or an `approved` one whose listing was unpublished back to draft
+    (re-approval: checks re-run, the payout entry is reused). Raises ReviewRefused.
+    """
+    from django.db import transaction
+
+    from listings.models import Listing, ListingMedia
+
+    from .models import LandlordConsent, ScoutPayout, ScoutSettings, ScoutVisit
+
+    with transaction.atomic():
+        visit = ScoutVisit.objects.select_for_update().select_related("request", "listing").get(pk=visit.pk)
+        landlord_request, listing = visit.request, visit.listing
+
+        reapproval = visit.status == ScoutVisit.Status.APPROVED and listing.status == Listing.Status.DRAFT
+        if visit.status != ScoutVisit.Status.SUBMITTED and not reapproval:
+            raise ReviewRefused(f"Only submitted visits can be approved (this one is {visit.status}).")
+        if landlord_request.closed:
+            raise ReviewRefused("The request is closed.")
+        consent = LandlordConsent.objects.filter(request=landlord_request).first()
+        if consent is None:
+            raise ReviewRefused("No landlord consent is recorded.")
+        if not consent.is_valid_for_approval:
+            raise ReviewRefused("Confirm the landlord's consent slip first.")
+        if not listing.media.filter(kind=ListingMedia.Kind.VIDEO).exists():
+            raise ReviewRefused("The listing has no walkthrough video.")
+
+        listing.mark_verified(staff)
+        listing.verified_scout = visit.scout
+        listing.verified_location = visit.capture_point
+        listing.verified_captured_at = visit.captured_at
+        listing.save(update_fields=["verified_scout", "verified_location", "verified_captured_at", "updated_at"])
+
+        visit.status = ScoutVisit.Status.APPROVED
+        visit.reviewed_by = staff
+        visit.reviewed_at = timezone.now()
+        visit.rejection_reason = ""
+        visit.save(update_fields=["status", "reviewed_by", "reviewed_at", "rejection_reason"])
+
+        landlord_request.status = LandlordRequest.Status.APPROVED
+        landlord_request.rejection_reason = ""
+        landlord_request.save(update_fields=["status", "rejection_reason", "updated_at"])
+
+        # One entry per listing; re-approval keeps the original amount (FR-024, T052).
+        ScoutPayout.objects.get_or_create(
+            listing=listing,
+            defaults={"scout": visit.scout, "amount_tsh": ScoutSettings.current().payout_rate_tsh},
+        )
+        return visit
+
+
+def reject_visit(visit, staff, reason):
+    """Send the visit back to the scout with a reason; the listing stays a draft (FR-023)."""
+    from django.db import transaction
+
+    from .models import ScoutVisit
+
+    reason = (reason or "").strip()[:300]
+    if not reason:
+        raise ReviewRefused("A rejection reason is required.")
+    with transaction.atomic():
+        visit = ScoutVisit.objects.select_for_update().select_related("request").get(pk=visit.pk)
+        if visit.status != ScoutVisit.Status.SUBMITTED:
+            raise ReviewRefused(f"Only submitted visits can be rejected (this one is {visit.status}).")
+        visit.status = ScoutVisit.Status.REJECTED
+        visit.reviewed_by = staff
+        visit.reviewed_at = timezone.now()
+        visit.rejection_reason = reason
+        visit.save(update_fields=["status", "reviewed_by", "reviewed_at", "rejection_reason"])
+        landlord_request = visit.request
+        landlord_request.status = LandlordRequest.Status.REJECTED
+        landlord_request.save(update_fields=["status", "updated_at"])
+        return visit
+
+
+def confirm_manual_consent(consent, staff):
+    """Staff checked the signed paper slip (FR-020a)."""
+    from .models import LandlordConsent
+
+    if consent.method != LandlordConsent.Method.MANUAL or not consent.slip_photo:
+        raise ReviewRefused("Only manual consent with a slip photo needs confirmation.")
+    consent.confirmed_by = staff
+    consent.confirmed_at = timezone.now()
+    consent.save(update_fields=["confirmed_by", "confirmed_at"])
+    return consent
+
+
+# --- US5: payouts (T052) ---
+
+
+def mark_paid(entries, staff):
+    """Mark pending entries paid; returns how many changed (FR-025)."""
+    from .models import ScoutPayout
+
+    return ScoutPayout.objects.filter(
+        pk__in=[e.pk for e in entries], status=ScoutPayout.Status.PENDING
+    ).update(status=ScoutPayout.Status.PAID, paid_at=timezone.now(), paid_by=staff)
+
+
+def revert_payout(entry, staff, reason):
+    """Paid → pending, only with a reason (FR-025)."""
+    from .models import ScoutPayout
+
+    reason = (reason or "").strip()[:300]
+    if not reason:
+        raise ReviewRefused("A reason is required to revert a payment.")
+    if entry.status != ScoutPayout.Status.PAID:
+        raise ReviewRefused("Only paid entries can be reverted.")
+    entry.status = ScoutPayout.Status.PENDING
+    entry.paid_at = None
+    entry.paid_by = None
+    entry.reverted_reason = reason
+    entry.save(update_fields=["status", "paid_at", "paid_by", "reverted_reason"])
+    return entry
