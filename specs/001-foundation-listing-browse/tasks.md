@@ -7,23 +7,37 @@
 
 **Organization**: Grouped by user story. US1/US2 (P1) form the MVP.
 
+## Milestones (push points)
+
+Each milestone ends with verification, tasks marked `[X]`, and one local commit `milestone(MN): ...`.
+The maintainer pushes; automation never pushes.
+
+| Milestone | Tasks | Deliverable | Verification |
+|-----------|-------|-------------|--------------|
+| M0 | — | Spec Kit, constitution, roadmap, spec/plan/tasks | docs reviewed |
+| M1 | T001–T010 | Docker (PostGIS + API), Django skeleton, models + migrations, test fixtures, Flutter shell | compose build, migrate, pytest runs, flutter analyze |
+| M2 | T011–T021 | MVP: listings API + Flutter feed/filter/detail | pytest US1/US2/privacy, flutter test |
+| M3 | T022–T028 | Phone OTP login + favourites | pytest auth/favourites, flutter test |
+| M4 | T029–T033 | Swahili/English, staff admin, seed data | pytest admin, l10n test, seed_demo |
+| M5 | T034–T035 | README + full quickstart validation | quickstart results recorded |
+
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `docker-compose.yml` with `db` (`postgis/postgis:16-3.5`, volume `pgdata`, healthcheck) and `api` (build `backend/`, ports 8000, mounts `./backend:/app` and `media` volume, depends on healthy db) plus `.env.example` (DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL, ALLOWED_HOSTS, SMS_BACKEND)
-- [ ] T002 Create `backend/pyproject.toml` (django 5.2, djangorestframework, djangorestframework-simplejwt, django-filter, django-environ, psycopg[binary], pillow, phonenumbers; dev: pytest, pytest-django, model-bakery) and generate `backend/uv.lock` with `uv lock`
-- [ ] T003 Create `backend/Dockerfile` (python:3.13-slim, apt `gdal-bin libgdal-dev libgeos-dev libproj-dev`, install deps with uv into system env, `runserver 0.0.0.0:8000`) and `backend/.dockerignore`
-- [ ] T004 Create Django project `backend/config/` (settings.py using django-environ, `TIME_ZONE="Africa/Dar_es_Salaam"`, `django.contrib.gis`, PostGIS engine, DRF defaults: JWT auth, PageNumberPagination size 20, django-filter backend; MEDIA_ROOT/URL; `AUTH_USER_MODEL="accounts.User"`), `backend/manage.py`, `backend/config/urls.py` (admin, `/api/v1/`, media in DEBUG), `backend/pytest.ini`
-- [ ] T005 [P] Create Flutter app `mobile/` via `flutter create --org tz.dalali --project-name dalali --platforms android`, add deps (flutter_riverpod, dio, go_router, video_player, cached_network_image, flutter_secure_storage, shared_preferences, flutter_map, latlong2, intl, flutter_localizations) and `mobile/l10n.yaml`; add INTERNET permission and `usesCleartextTraffic` for dev in `mobile/android/app/src/main/AndroidManifest.xml`
+- [X] T001 Create `docker-compose.yml` with `db` (`postgis/postgis:16-3.5`, volume `pgdata`, healthcheck) and `api` (build `backend/`, ports 8000, mounts `./backend:/app` and `media` volume, depends on healthy db) plus `.env.example` (DJANGO_SECRET_KEY, DJANGO_DEBUG, DATABASE_URL, ALLOWED_HOSTS, SMS_BACKEND)
+- [X] T002 Create `backend/pyproject.toml` (django 5.2, djangorestframework, djangorestframework-simplejwt, django-filter, django-environ, psycopg[binary], pillow, phonenumbers; dev: pytest, pytest-django, model-bakery) and generate `backend/uv.lock` with `uv lock`
+- [X] T003 Create `backend/Dockerfile` (python:3.13-slim, apt `gdal-bin libgdal-dev libgeos-dev libproj-dev`, install deps with uv into system env, `runserver 0.0.0.0:8000`) and `backend/.dockerignore`
+- [X] T004 Create Django project `backend/config/` (settings.py using django-environ, `TIME_ZONE="Africa/Dar_es_Salaam"`, `django.contrib.gis`, PostGIS engine, DRF defaults: JWT auth, PageNumberPagination size 20, django-filter backend; MEDIA_ROOT/URL; `AUTH_USER_MODEL="accounts.User"`), `backend/manage.py`, `backend/config/urls.py` (admin, `/api/v1/`, media in DEBUG), `backend/pytest.ini`
+- [X] T005 [P] Create Flutter app `mobile/` via `flutter create --org tz.dalali --project-name dalali --platforms android`, add deps (flutter_riverpod, dio, go_router, video_player, cached_network_image, flutter_secure_storage, shared_preferences, flutter_map, latlong2, intl, flutter_localizations) and `mobile/l10n.yaml`; add INTERNET permission and `usesCleartextTraffic` for dev in `mobile/android/app/src/main/AndroidManifest.xml`
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T006 Create `backend/accounts/` app with custom `User` in `backend/accounts/models.py`: `phone` varchar(16) unique E.164 `USERNAME_FIELD`, `full_name` varchar(120) optional, `role` enum `tenant`/`landlord`/`scout`/`staff` default `tenant`, `preferred_language` enum `sw`/`en` default `sw`, `UserManager` (create_user with unusable password if none, create_superuser), plus `backend/accounts/phone.py` `normalize_tz_phone()` accepting only `+2556…`/`+2557…` mobiles
-- [ ] T007 Create `backend/listings/` app models in `backend/listings/models.py`: `Neighborhood` (name varchar(80), slug unique, ward varchar(80), district varchar(80), center Point 4326), `Landlord` (full_name varchar(120), phone varchar(16), caretaker_name/phone optional, notes, created_at), `Listing` (title varchar(120), description, listing_type enum `single_room`/`master`/`self_contained`/`house`, rent_tsh positive int 10,000–10,000,000, advance_months 1–12 default 6, neighborhood FK PROTECT, landlord FK PROTECT, location Point 4326, landmark varchar(160), amenities ArrayField of codes, luku_meter enum `own`/`shared`/`none`, dawasa_water bool, water_tank bool, status enum `draft`/`verified`/`rented` default `draft`, verified_by FK User null, verified_at null, created_at/updated_at; `approx_lat/approx_lng` properties rounded to 3 decimals; `mark_verified(user)` raising ValidationError without media; `VerifiedListingManager`), `ListingMedia` (listing FK CASCADE, kind `video`/`photo`, file, thumbnail, order; auto 480px thumbnail for photos), `Favourite` (user, listing, created_at, unique together)
-- [ ] T008 Generate and apply initial migrations `backend/accounts/migrations/0001_initial.py`, `backend/listings/migrations/0001_initial.py`
-- [ ] T009 [P] Create `backend/tests/conftest.py` with fixtures (api_client, tenant user, staff user, neighborhoods, verified/draft/rented listing factories with media) and test settings using `LocmemSmsBackend`
-- [ ] T010 [P] Create mobile core: `mobile/lib/core/config.dart` (API_BASE_URL dart-define, default `http://10.0.2.2:8000`), `mobile/lib/core/api_client.dart` (dio + Riverpod provider), `mobile/lib/core/formatters.dart` (TSh formatting "TSh 150,000"), `mobile/lib/l10n/app_en.arb` + `app_sw.arb`, `mobile/lib/app.dart` (MaterialApp.router with localizations), `mobile/lib/router.dart` (go_router shell with bottom nav Feed / Favourites / Settings), `mobile/lib/main.dart`
+- [X] T006 Create `backend/accounts/` app with custom `User` in `backend/accounts/models.py`: `phone` varchar(16) unique E.164 `USERNAME_FIELD`, `full_name` varchar(120) optional, `role` enum `tenant`/`landlord`/`scout`/`staff` default `tenant`, `preferred_language` enum `sw`/`en` default `sw`, `UserManager` (create_user with unusable password if none, create_superuser), plus `backend/accounts/phone.py` `normalize_tz_phone()` accepting only `+2556…`/`+2557…` mobiles
+- [X] T007 Create `backend/listings/` app models in `backend/listings/models.py`: `Neighborhood` (name varchar(80), slug unique, ward varchar(80), district varchar(80), center Point 4326), `Landlord` (full_name varchar(120), phone varchar(16), caretaker_name/phone optional, notes, created_at), `Listing` (title varchar(120), description, listing_type enum `single_room`/`master`/`self_contained`/`house`, rent_tsh positive int 10,000–10,000,000, advance_months 1–12 default 6, neighborhood FK PROTECT, landlord FK PROTECT, location Point 4326, landmark varchar(160), amenities ArrayField of codes, luku_meter enum `own`/`shared`/`none`, dawasa_water bool, water_tank bool, status enum `draft`/`verified`/`rented` default `draft`, verified_by FK User null, verified_at null, created_at/updated_at; `approx_lat/approx_lng` properties rounded to 3 decimals; `mark_verified(user)` raising ValidationError without media; `VerifiedListingManager`), `ListingMedia` (listing FK CASCADE, kind `video`/`photo`, file, thumbnail, order; auto 480px thumbnail for photos), `Favourite` (user, listing, created_at, unique together)
+- [X] T008 Generate and apply initial migrations `backend/accounts/migrations/0001_initial.py`, `backend/listings/migrations/0001_initial.py`
+- [X] T009 [P] Create `backend/tests/conftest.py` with fixtures (api_client, tenant user, staff user, neighborhoods, verified/draft/rented listing factories with media) and test settings using `LocmemSmsBackend`
+- [X] T010 [P] Create mobile core: `mobile/lib/core/config.dart` (API_BASE_URL dart-define, default `http://10.0.2.2:8000`), `mobile/lib/core/api_client.dart` (dio + Riverpod provider), `mobile/lib/core/formatters.dart` (TSh formatting "TSh 150,000"), `mobile/lib/l10n/app_en.arb` + `app_sw.arb`, `mobile/lib/app.dart` (MaterialApp.router with localizations), `mobile/lib/router.dart` (go_router shell with bottom nav Feed / Favourites / Settings), `mobile/lib/main.dart`
 
 ## Phase 3: User Story 1 — Browse and filter verified listings (P1) 🎯 MVP
 
