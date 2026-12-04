@@ -44,23 +44,23 @@ The maintainer pushes; automation never pushes.
 **Goal**: Anonymous tenants see paginated verified listings, filterable by neighborhood/type/rent.
 **Independent Test**: seed verified + draft listings; `GET /api/v1/listings/` and filters return only matching verified ones; app feed shows them.
 
-- [ ] T011 [P] [US1] Tests in `backend/tests/test_listings.py`: only verified listed; ordering `-verified_at`; filters `neighborhood` (comma slugs), `type` (comma), `min_rent`, `max_rent`; 400 when min>max; page size 20; neighborhoods endpoint with `verified_listing_count`
-- [ ] T012 [US1] `ListingFilter` in `backend/listings/filters.py`; `NeighborhoodSerializer`, `ListingCardSerializer` (whitelisted fields per contracts/api.md, `thumbnail_url`, `has_video`, `is_favourite`) in `backend/listings/serializers.py`
-- [ ] T013 [US1] `NeighborhoodListView` and `ListingViewSet.list` in `backend/listings/views.py`, routes in `backend/listings/urls.py` mounted at `/api/v1/`
-- [ ] T014 [P] [US1] Mobile models + repository: `mobile/lib/features/listings/models.dart` (ListingCard, ListingDetail, Media, Neighborhood, ListingFilter) and `mobile/lib/features/listings/listings_repository.dart`
-- [ ] T015 [US1] Providers `mobile/lib/features/listings/listings_providers.dart` (filter state, paginated feed notifier, neighborhoods)
-- [ ] T016 [US1] Feed UI `mobile/lib/features/listings/feed_screen.dart`, `listing_card.dart`, `filter_sheet.dart` (neighborhood chips, type chips, rent min/max with min≤max validation), empty / error-offline states with retry, infinite scroll
-- [ ] T017 [P] [US1] Mobile tests `mobile/test/formatters_test.dart`, `mobile/test/models_test.dart`, `mobile/test/feed_screen_test.dart` (fake repository)
+- [X] T011 [P] [US1] Tests in `backend/tests/test_listings.py`: only verified listed; ordering `-verified_at`; filters `neighborhood` (comma slugs), `type` (comma), `min_rent`, `max_rent`; 400 when min>max; page size 20; neighborhoods endpoint with `verified_listing_count`
+- [X] T012 [US1] `ListingFilter` in `backend/listings/filters.py`; `NeighborhoodSerializer`, `ListingCardSerializer` (whitelisted fields per contracts/api.md, `thumbnail_url`, `has_video`, `is_favourite`) in `backend/listings/serializers.py`
+- [X] T013 [US1] `NeighborhoodListView` and `ListingViewSet.list` in `backend/listings/views.py`, routes in `backend/listings/urls.py` mounted at `/api/v1/`
+- [X] T014 [P] [US1] Mobile models + repository: `mobile/lib/features/listings/models.dart` (ListingCard, ListingDetail, Media, Neighborhood, ListingFilter) and `mobile/lib/features/listings/listings_repository.dart`
+- [X] T015 [US1] Providers `mobile/lib/features/listings/listings_providers.dart` (filter state, paginated feed notifier, neighborhoods)
+- [X] T016 [US1] Feed UI `mobile/lib/features/listings/feed_screen.dart`, `listing_card.dart`, `filter_sheet.dart` (neighborhood chips, type chips, rent min/max with min≤max validation), empty / error-offline states with retry, infinite scroll
+- [X] T017 [P] [US1] Mobile tests `mobile/test/formatters_test.dart`, `mobile/test/models_test.dart`, `mobile/test/feed_screen_test.dart` (fake repository)
 
 ## Phase 4: User Story 2 — Listing detail with walkthrough video (P1) 🎯 MVP
 
 **Goal**: Detail with video, photos, amenities, LUKU/DAWASA, approximate map; no landlord data.
 **Independent Test**: open verified listing (all fields, video plays); draft/rented → 404; privacy test passes.
 
-- [ ] T018 [P] [US2] Tests `backend/tests/test_privacy.py` (no `landlord`, landlord name/phone, `location`, or >3-decimal coords in list, detail, favourites responses) and detail tests in `backend/tests/test_listings.py` (404 for draft/rented, media ordered)
-- [ ] T019 [US2] `ListingDetailSerializer` + `MediaSerializer` in `backend/listings/serializers.py`; `ListingViewSet.retrieve` in `backend/listings/views.py`
-- [ ] T020 [US2] Detail UI `mobile/lib/features/listings/detail_screen.dart` with `video_player_widget.dart` (thumbnail poster, retry on failure), photo PageView, amenity/LUKU/DAWASA sections (localized codes), approx-area `flutter_map` with 300 m circle, "no longer available" on 404
-- [ ] T021 [P] [US2] Mobile test `mobile/test/detail_screen_test.dart` (renders fields, unavailable state)
+- [X] T018 [P] [US2] Tests `backend/tests/test_privacy.py` (no `landlord`, landlord name/phone, `location`, or >3-decimal coords in list, detail, favourites responses) and detail tests in `backend/tests/test_listings.py` (404 for draft/rented, media ordered)
+- [X] T019 [US2] `ListingDetailSerializer` + `MediaSerializer` in `backend/listings/serializers.py`; `ListingViewSet.retrieve` in `backend/listings/views.py`
+- [X] T020 [US2] Detail UI `mobile/lib/features/listings/detail_screen.dart` with `video_player_widget.dart` (thumbnail poster, retry on failure), photo PageView, amenity/LUKU/DAWASA sections (localized codes), approx-area `flutter_map` with 300 m circle, "no longer available" on 404
+- [X] T021 [P] [US2] Mobile test `mobile/test/detail_screen_test.dart` (renders fields, unavailable state)
 
 ## Phase 5: User Story 3 — Phone login and favourites (P2)
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/favourites/favourites_screen.dart';
+import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -24,6 +25,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
           ]),
         ],
+      ),
+      GoRoute(
+        path: '/listing/:id',
+        builder: (_, state) =>
+            ListingDetailScreen(listingId: int.parse(state.pathParameters['id']!)),
       ),
     ],
   );

@@ -199,8 +199,8 @@ class ListingFilter {
   static bool _setEq(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
 }
 
-class Page<T> {
-  const Page({required this.items, required this.hasNext, required this.count});
+class PageResult<T> {
+  const PageResult({required this.items, required this.hasNext, required this.count});
 
   final List<T> items;
   final bool hasNext;

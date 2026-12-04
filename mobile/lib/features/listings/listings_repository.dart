@@ -14,13 +14,13 @@ class ListingsRepository {
         return [for (final n in res.data!) Neighborhood.fromJson(n as Map<String, dynamic>)];
       });
 
-  Future<Page<ListingCard>> listings(ListingFilter filter, {int page = 1}) => _guard(() async {
+  Future<PageResult<ListingCard>> listings(ListingFilter filter, {int page = 1}) => _guard(() async {
         final res = await _dio.get<Map<String, dynamic>>(
           'listings/',
           queryParameters: {...filter.toQuery(), 'page': page},
         );
         final data = res.data!;
-        return Page(
+        return PageResult(
           items: [
             for (final l in data['results'] as List) ListingCard.fromJson(l as Map<String, dynamic>)
           ],
