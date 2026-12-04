@@ -348,4 +348,210 @@ class AppLocalizationsSw extends AppLocalizations {
   String requestNumber(int id) {
     return 'Ombi #$id';
   }
+
+  @override
+  String get cancel => 'Ghairi';
+
+  @override
+  String get scoutAssignmentsTitle => 'Kazi zangu';
+
+  @override
+  String get scoutAssignmentsEmpty =>
+      'Bado huna kazi. Wafanyakazi watakupangia maombi ya wenye nyumba.';
+
+  @override
+  String get scoutWaitingUpload => 'Inasubiri kupakiwa';
+
+  @override
+  String get scoutUploading => 'Inapakia…';
+
+  @override
+  String scoutUploadFailed(String reason) {
+    return 'Imeshindikana kupakia: $reason';
+  }
+
+  @override
+  String get scoutUploadNow => 'Pakia sasa';
+
+  @override
+  String scoutNoticeUploaded(int id) {
+    return 'Ziara ya ombi #$id imepakiwa.';
+  }
+
+  @override
+  String scoutNoticeDiscarded(int id) {
+    return 'Ombi #$id si lako tena au limefungwa. Ziara iliyohifadhiwa imeondolewa.';
+  }
+
+  @override
+  String scoutNoticeRemoved(int id) {
+    return 'Ombi #$id limepewa mtu mwingine au limefungwa, na limeondolewa kwenye simu hii.';
+  }
+
+  @override
+  String get scoutNotFound => 'Kazi hii haipatikani tena.';
+
+  @override
+  String get scoutLandlordPhone => 'Simu ya mwenye nyumba';
+
+  @override
+  String get scoutStepConsent => '1. Ridhaa ya mwenye nyumba';
+
+  @override
+  String get scoutConsentRecorded => 'Ridhaa imerekodiwa';
+
+  @override
+  String get scoutConsentMissing => 'Ridhaa bado haijarekodiwa';
+
+  @override
+  String get scoutStepRecord => '2. Rekodi video ya kuzunguka';
+
+  @override
+  String scoutMediaCount(int videos, int photos) {
+    return 'Video $videos kati ya 2, picha $photos';
+  }
+
+  @override
+  String get scoutOpenCamera => 'Fungua kamera';
+
+  @override
+  String get scoutStepChecklist => '3. Jaza orodha ya ukaguzi kisha tuma';
+
+  @override
+  String get scoutOpenChecklist => 'Fungua orodha';
+
+  @override
+  String get scoutRecord => 'Rekodi';
+
+  @override
+  String get scoutStop => 'Simamisha';
+
+  @override
+  String get scoutTakePhoto => 'Picha';
+
+  @override
+  String get scoutDone => 'Maliza';
+
+  @override
+  String scoutRecordingLeft(String time) {
+    return 'Zimebaki $time';
+  }
+
+  @override
+  String get scoutCameraUnavailable => 'Kamera haipatikani.';
+
+  @override
+  String get scoutLocationOff =>
+      'Washa eneo (location) ili kurekodi. Kila video lazima ionyeshe ilipopigwa.';
+
+  @override
+  String get scoutLocationDenied =>
+      'Ruhusu Dalali kutumia eneo lako ili kurekodi. Kila video lazima ionyeshe ilipopigwa.';
+
+  @override
+  String get scoutLocationTimeout =>
+      'Imeshindikana kupata GPS. Simama sehemu ya wazi kisha jaribu tena.';
+
+  @override
+  String get scoutGpsPoorTitle => 'Ishara dhaifu ya GPS';
+
+  @override
+  String scoutGpsPoorBody(int metres) {
+    return 'Eneo lako ni sahihi kwa takriban mita $metres tu. Subiri kidogo upate ishara bora, au rekodi hivyo hivyo.';
+  }
+
+  @override
+  String get scoutRecordAnyway => 'Rekodi hivyo hivyo';
+
+  @override
+  String get scoutMismatchTitle => 'Mbali na alama ya ramani';
+
+  @override
+  String scoutMismatchBody(int metres) {
+    return 'Uko takriban mita $metres kutoka alama ya mwenye nyumba. Sogea karibu, au eleza kwa nini alama si sahihi.';
+  }
+
+  @override
+  String get scoutMismatchHint => 'Maelezo';
+
+  @override
+  String get scoutContinue => 'Endelea';
+
+  @override
+  String get scoutMaxVideos => 'Umerekodi idadi ya juu ya video (2).';
+
+  @override
+  String get scoutMaxPhotos => 'Umepiga idadi ya juu ya picha (10).';
+
+  @override
+  String get scoutChecklistTitle => 'Orodha ya ukaguzi';
+
+  @override
+  String get scoutFieldTitle => 'Kichwa cha tangazo';
+
+  @override
+  String get scoutFieldDescription => 'Maelezo';
+
+  @override
+  String get scoutFieldLandlordName => 'Jina la mwenye nyumba';
+
+  @override
+  String get scoutFieldType => 'Aina';
+
+  @override
+  String get scoutFieldNeighborhood => 'Mtaa';
+
+  @override
+  String get scoutFieldRent => 'Kodi kwa mwezi (TSh)';
+
+  @override
+  String get scoutFieldAdvance => 'Miezi ya kulipa kabla';
+
+  @override
+  String get scoutFieldLuku => 'Umeme (LUKU)';
+
+  @override
+  String get scoutFieldWater => 'Maji (DAWASA)';
+
+  @override
+  String get waterPipedInside => 'Bomba ndani';
+
+  @override
+  String get waterSharedTap => 'Bomba la pamoja';
+
+  @override
+  String get waterNone => 'Hakuna maji ya DAWASA';
+
+  @override
+  String get waterOther => 'Chanzo kingine';
+
+  @override
+  String get scoutFieldLandmark => 'Alama ya karibu';
+
+  @override
+  String get scoutRequired => 'Inahitajika';
+
+  @override
+  String get scoutRentRange => 'Weka kiasi kamili kati ya 10,000 na 10,000,000';
+
+  @override
+  String get scoutNeedVideo => 'Rekodi angalau video moja kwanza.';
+
+  @override
+  String get scoutSubmitVisit => 'Tuma ziara';
+
+  @override
+  String get scoutQueued =>
+      'Imehifadhiwa. Itapakiwa mara utakapokuwa mtandaoni.';
+
+  @override
+  String get errorConsentRequired =>
+      'Rekodi ridhaa ya mwenye nyumba kabla ya kutuma.';
+
+  @override
+  String get errorMismatchExplanation =>
+      'Ulikuwa mbali na alama. Ongeza maelezo wakati wa kurekodi, kisha tuma tena.';
+
+  @override
+  String get errorVideoRequired => 'Rekodi angalau video moja ya kuzunguka.';
 }

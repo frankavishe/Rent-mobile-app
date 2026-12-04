@@ -41,6 +41,19 @@ class AuthNotifier extends AsyncNotifier<AppUser?> {
     state = const AsyncData(null);
   }
 
+  /// Re-reads `/me` without going through a loading state (app resume), so role changes
+  /// such as a revoked scout role apply without a restart. Best effort.
+  Future<void> refreshMe() async {
+    if (state.value == null) return;
+    try {
+      final user = await ref.read(authRepositoryProvider).me();
+      await ref.read(tokenStorageProvider).writeUserJson(jsonEncode(user.toJson()));
+      state = AsyncData(user);
+    } on ApiException {
+      // Offline: keep the current user. An expired session is handled by sessionExpiryProvider.
+    }
+  }
+
   /// Saves the language choice on the server; best effort (local choice wins).
   Future<void> syncLanguage(String code) async {
     if (state.value == null) return;

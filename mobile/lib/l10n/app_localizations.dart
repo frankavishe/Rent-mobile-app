@@ -715,6 +715,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Request #{id}'**
   String requestNumber(int id);
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @scoutAssignmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My assignments'**
+  String get scoutAssignmentsTitle;
+
+  /// No description provided for @scoutAssignmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments yet. Staff will assign landlord requests to you.'**
+  String get scoutAssignmentsEmpty;
+
+  /// No description provided for @scoutWaitingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to upload'**
+  String get scoutWaitingUpload;
+
+  /// No description provided for @scoutUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get scoutUploading;
+
+  /// No description provided for @scoutUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: {reason}'**
+  String scoutUploadFailed(String reason);
+
+  /// No description provided for @scoutUploadNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload now'**
+  String get scoutUploadNow;
+
+  /// No description provided for @scoutNoticeUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit for request #{id} uploaded.'**
+  String scoutNoticeUploaded(int id);
+
+  /// No description provided for @scoutNoticeDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Request #{id} is no longer yours or was closed. Its saved visit was removed.'**
+  String scoutNoticeDiscarded(int id);
+
+  /// No description provided for @scoutNoticeRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request #{id} was reassigned or closed and was removed from this phone.'**
+  String scoutNoticeRemoved(int id);
+
+  /// No description provided for @scoutNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This assignment is no longer available.'**
+  String get scoutNotFound;
+
+  /// No description provided for @scoutLandlordPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Landlord phone'**
+  String get scoutLandlordPhone;
+
+  /// No description provided for @scoutStepConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Landlord consent'**
+  String get scoutStepConsent;
+
+  /// No description provided for @scoutConsentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent recorded'**
+  String get scoutConsentRecorded;
+
+  /// No description provided for @scoutConsentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent not recorded yet'**
+  String get scoutConsentMissing;
+
+  /// No description provided for @scoutStepRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Record the walkthrough'**
+  String get scoutStepRecord;
+
+  /// No description provided for @scoutMediaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{videos} of 2 videos, {photos} photos'**
+  String scoutMediaCount(int videos, int photos);
+
+  /// No description provided for @scoutOpenCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open camera'**
+  String get scoutOpenCamera;
+
+  /// No description provided for @scoutStepChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Fill in the checklist and submit'**
+  String get scoutStepChecklist;
+
+  /// No description provided for @scoutOpenChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Open checklist'**
+  String get scoutOpenChecklist;
+
+  /// No description provided for @scoutRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get scoutRecord;
+
+  /// No description provided for @scoutStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get scoutStop;
+
+  /// No description provided for @scoutTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get scoutTakePhoto;
+
+  /// No description provided for @scoutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get scoutDone;
+
+  /// No description provided for @scoutRecordingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} left'**
+  String scoutRecordingLeft(String time);
+
+  /// No description provided for @scoutCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn\'t available.'**
+  String get scoutCameraUnavailable;
+
+  /// No description provided for @scoutLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to record. Every video must show where it was filmed.'**
+  String get scoutLocationOff;
+
+  /// No description provided for @scoutLocationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access for Dalali to record. Every video must show where it was filmed.'**
+  String get scoutLocationDenied;
+
+  /// No description provided for @scoutLocationTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get a GPS fix. Move to an open spot and try again.'**
+  String get scoutLocationTimeout;
+
+  /// No description provided for @scoutGpsPoorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak GPS signal'**
+  String get scoutGpsPoorTitle;
+
+  /// No description provided for @scoutGpsPoorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is only accurate to about {metres} m. Wait a moment for a better fix, or record anyway.'**
+  String scoutGpsPoorBody(int metres);
+
+  /// No description provided for @scoutRecordAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Record anyway'**
+  String get scoutRecordAnyway;
+
+  /// No description provided for @scoutMismatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Far from the pin'**
+  String get scoutMismatchTitle;
+
+  /// No description provided for @scoutMismatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about {metres} m from the landlord\'s pin. Move closer, or explain why the pin is wrong.'**
+  String scoutMismatchBody(int metres);
+
+  /// No description provided for @scoutMismatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get scoutMismatchHint;
+
+  /// No description provided for @scoutContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get scoutContinue;
+
+  /// No description provided for @scoutMaxVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve recorded the most videos allowed (2).'**
+  String get scoutMaxVideos;
+
+  /// No description provided for @scoutMaxPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve taken the most photos allowed (10).'**
+  String get scoutMaxPhotos;
+
+  /// No description provided for @scoutChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get scoutChecklistTitle;
+
+  /// No description provided for @scoutFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing title'**
+  String get scoutFieldTitle;
+
+  /// No description provided for @scoutFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get scoutFieldDescription;
+
+  /// No description provided for @scoutFieldLandlordName.
+  ///
+  /// In en, this message translates to:
+  /// **'Landlord\'s name'**
+  String get scoutFieldLandlordName;
+
+  /// No description provided for @scoutFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get scoutFieldType;
+
+  /// No description provided for @scoutFieldNeighborhood.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbourhood'**
+  String get scoutFieldNeighborhood;
+
+  /// No description provided for @scoutFieldRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rent (TSh)'**
+  String get scoutFieldRent;
+
+  /// No description provided for @scoutFieldAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Months paid in advance'**
+  String get scoutFieldAdvance;
+
+  /// No description provided for @scoutFieldLuku.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity (LUKU)'**
+  String get scoutFieldLuku;
+
+  /// No description provided for @scoutFieldWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water (DAWASA)'**
+  String get scoutFieldWater;
+
+  /// No description provided for @waterPipedInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Piped inside'**
+  String get waterPipedInside;
+
+  /// No description provided for @waterSharedTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared tap'**
+  String get waterSharedTap;
+
+  /// No description provided for @waterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No DAWASA water'**
+  String get waterNone;
+
+  /// No description provided for @waterOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other source'**
+  String get waterOther;
+
+  /// No description provided for @scoutFieldLandmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby landmark'**
+  String get scoutFieldLandmark;
+
+  /// No description provided for @scoutRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get scoutRequired;
+
+  /// No description provided for @scoutRentRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole amount from 10,000 to 10,000,000'**
+  String get scoutRentRange;
+
+  /// No description provided for @scoutNeedVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record at least one walkthrough video first.'**
+  String get scoutNeedVideo;
+
+  /// No description provided for @scoutSubmitVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit visit'**
+  String get scoutSubmitVisit;
+
+  /// No description provided for @scoutQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It uploads as soon as you\'re online.'**
+  String get scoutQueued;
+
+  /// No description provided for @errorConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the landlord\'s consent before submitting.'**
+  String get errorConsentRequired;
+
+  /// No description provided for @errorMismatchExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'You were far from the pin. Add an explanation when recording, then submit again.'**
+  String get errorMismatchExplanation;
+
+  /// No description provided for @errorVideoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Record at least one walkthrough video.'**
+  String get errorVideoRequired;
 }
 
 class _AppLocalizationsDelegate

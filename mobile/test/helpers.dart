@@ -10,6 +10,8 @@ import 'package:dalali/features/landlord_request/landlord_request_repository.dar
 import 'package:dalali/features/landlord_request/models.dart';
 import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
+import 'package:dalali/features/scout/models.dart';
+import 'package:dalali/features/scout/scout_repository.dart';
 import 'package:dalali/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -99,8 +101,10 @@ const testUser = AppUser(
 
 /// Accepts code "123456"; anything else is `invalid_code`.
 class FakeAuthRepository extends AuthRepository {
-  FakeAuthRepository({this.requestError, this.meError}) : super(Dio());
+  FakeAuthRepository({this.requestError, this.meError, this.user = testUser}) : super(Dio());
 
+  /// Returned by `me()`; change it to simulate a role change on the server.
+  AppUser user;
   final ApiException? requestError;
   final ApiException? meError;
   final List<String> requestedPhones = [];
@@ -122,7 +126,7 @@ class FakeAuthRepository extends AuthRepository {
   @override
   Future<AppUser> me() async {
     if (meError != null) throw meError!;
-    return testUser;
+    return user;
   }
 
   @override
@@ -309,3 +313,75 @@ Widget testApp(Widget child, {List overrides = const [], Locale locale = const L
     ),
   );
 }
+
+const scoutUser = AppUser(
+  id: 2,
+  phone: '+255711000002',
+  fullName: 'Asha Scout',
+  role: 'scout',
+  preferredLanguage: 'en',
+);
+
+Map<String, dynamic> assignmentJson({
+  int id = 1,
+  String status = 'assigned',
+  String type = 'master',
+  bool consent = true,
+  String? area = 'Sinza Mori',
+  String rejectionReason = '',
+}) =>
+    {
+      'id': id,
+      'status': status,
+      'contact_phone': '+255754111222',
+      'listing_type': type,
+      'note': 'Blue gate',
+      'pin_lat': -6.7766,
+      'pin_lng': 39.2250,
+      'area': area,
+      'consent': consent ? {'method': 'sms', 'collected_at': '2026-12-04T09:10:00+03:00'} : null,
+      'rejection_reason': rejectionReason,
+      'assigned_at': '2026-12-04T08:00:00+03:00',
+    };
+
+/// Serves [items]; records every uploaded draft. Set [listError] / [submitError] to fail.
+class FakeScoutRepository extends ScoutRepository {
+  FakeScoutRepository({List<Assignment>? items, this.listError, this.submitError})
+      : items = items ?? [Assignment.fromJson(assignmentJson())],
+        super(Dio());
+
+  List<Assignment> items;
+  ApiException? listError;
+  ApiException? submitError;
+  final List<VisitDraft> submitted = [];
+
+  @override
+  Future<PageResult<Assignment>> list({int page = 1}) async {
+    if (listError != null) throw listError!;
+    return PageResult(items: List.of(items), hasNext: false, count: items.length);
+  }
+
+  @override
+  Future<Assignment> detail(int id) async => items.firstWhere((a) => a.id == id);
+
+  @override
+  Future<VisitResult> submitVisit(VisitDraft draft) async {
+    if (submitError != null) throw submitError!;
+    submitted.add(draft.copy());
+    return VisitResult(visitId: submitted.length, status: 'submitted', distanceM: 10, locationMismatch: false);
+  }
+}
+
+/// A draft with one recorded video, ready for the checklist.
+VisitDraft recordedDraft({int assignmentId = 1, DraftState state = DraftState.editing}) => VisitDraft(
+      assignmentId: assignmentId,
+      clientVisitId: 'visit-$assignmentId',
+      videos: [const CapturedVideo(path: '/tmp/v.mp4', posterPath: '/tmp/p.jpg')],
+      fix: pinFix,
+      title: 'Master room',
+      landlordName: 'Mama Rehema',
+      listingType: 'master',
+      neighborhood: 'sinza-mori',
+      rentTsh: 180000,
+      state: state,
+    );

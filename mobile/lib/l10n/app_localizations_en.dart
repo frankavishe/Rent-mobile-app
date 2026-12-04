@@ -346,4 +346,209 @@ class AppLocalizationsEn extends AppLocalizations {
   String requestNumber(int id) {
     return 'Request #$id';
   }
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get scoutAssignmentsTitle => 'My assignments';
+
+  @override
+  String get scoutAssignmentsEmpty =>
+      'No assignments yet. Staff will assign landlord requests to you.';
+
+  @override
+  String get scoutWaitingUpload => 'Waiting to upload';
+
+  @override
+  String get scoutUploading => 'Uploading…';
+
+  @override
+  String scoutUploadFailed(String reason) {
+    return 'Upload failed: $reason';
+  }
+
+  @override
+  String get scoutUploadNow => 'Upload now';
+
+  @override
+  String scoutNoticeUploaded(int id) {
+    return 'Visit for request #$id uploaded.';
+  }
+
+  @override
+  String scoutNoticeDiscarded(int id) {
+    return 'Request #$id is no longer yours or was closed. Its saved visit was removed.';
+  }
+
+  @override
+  String scoutNoticeRemoved(int id) {
+    return 'Request #$id was reassigned or closed and was removed from this phone.';
+  }
+
+  @override
+  String get scoutNotFound => 'This assignment is no longer available.';
+
+  @override
+  String get scoutLandlordPhone => 'Landlord phone';
+
+  @override
+  String get scoutStepConsent => '1. Landlord consent';
+
+  @override
+  String get scoutConsentRecorded => 'Consent recorded';
+
+  @override
+  String get scoutConsentMissing => 'Consent not recorded yet';
+
+  @override
+  String get scoutStepRecord => '2. Record the walkthrough';
+
+  @override
+  String scoutMediaCount(int videos, int photos) {
+    return '$videos of 2 videos, $photos photos';
+  }
+
+  @override
+  String get scoutOpenCamera => 'Open camera';
+
+  @override
+  String get scoutStepChecklist => '3. Fill in the checklist and submit';
+
+  @override
+  String get scoutOpenChecklist => 'Open checklist';
+
+  @override
+  String get scoutRecord => 'Record';
+
+  @override
+  String get scoutStop => 'Stop';
+
+  @override
+  String get scoutTakePhoto => 'Photo';
+
+  @override
+  String get scoutDone => 'Done';
+
+  @override
+  String scoutRecordingLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get scoutCameraUnavailable => 'The camera isn\'t available.';
+
+  @override
+  String get scoutLocationOff =>
+      'Turn on location to record. Every video must show where it was filmed.';
+
+  @override
+  String get scoutLocationDenied =>
+      'Allow location access for Dalali to record. Every video must show where it was filmed.';
+
+  @override
+  String get scoutLocationTimeout =>
+      'Couldn\'t get a GPS fix. Move to an open spot and try again.';
+
+  @override
+  String get scoutGpsPoorTitle => 'Weak GPS signal';
+
+  @override
+  String scoutGpsPoorBody(int metres) {
+    return 'Your location is only accurate to about $metres m. Wait a moment for a better fix, or record anyway.';
+  }
+
+  @override
+  String get scoutRecordAnyway => 'Record anyway';
+
+  @override
+  String get scoutMismatchTitle => 'Far from the pin';
+
+  @override
+  String scoutMismatchBody(int metres) {
+    return 'You are about $metres m from the landlord\'s pin. Move closer, or explain why the pin is wrong.';
+  }
+
+  @override
+  String get scoutMismatchHint => 'Explanation';
+
+  @override
+  String get scoutContinue => 'Continue';
+
+  @override
+  String get scoutMaxVideos => 'You\'ve recorded the most videos allowed (2).';
+
+  @override
+  String get scoutMaxPhotos => 'You\'ve taken the most photos allowed (10).';
+
+  @override
+  String get scoutChecklistTitle => 'Checklist';
+
+  @override
+  String get scoutFieldTitle => 'Listing title';
+
+  @override
+  String get scoutFieldDescription => 'Description';
+
+  @override
+  String get scoutFieldLandlordName => 'Landlord\'s name';
+
+  @override
+  String get scoutFieldType => 'Type';
+
+  @override
+  String get scoutFieldNeighborhood => 'Neighbourhood';
+
+  @override
+  String get scoutFieldRent => 'Monthly rent (TSh)';
+
+  @override
+  String get scoutFieldAdvance => 'Months paid in advance';
+
+  @override
+  String get scoutFieldLuku => 'Electricity (LUKU)';
+
+  @override
+  String get scoutFieldWater => 'Water (DAWASA)';
+
+  @override
+  String get waterPipedInside => 'Piped inside';
+
+  @override
+  String get waterSharedTap => 'Shared tap';
+
+  @override
+  String get waterNone => 'No DAWASA water';
+
+  @override
+  String get waterOther => 'Other source';
+
+  @override
+  String get scoutFieldLandmark => 'Nearby landmark';
+
+  @override
+  String get scoutRequired => 'Required';
+
+  @override
+  String get scoutRentRange => 'Enter a whole amount from 10,000 to 10,000,000';
+
+  @override
+  String get scoutNeedVideo => 'Record at least one walkthrough video first.';
+
+  @override
+  String get scoutSubmitVisit => 'Submit visit';
+
+  @override
+  String get scoutQueued => 'Saved. It uploads as soon as you\'re online.';
+
+  @override
+  String get errorConsentRequired =>
+      'Record the landlord\'s consent before submitting.';
+
+  @override
+  String get errorMismatchExplanation =>
+      'You were far from the pin. Add an explanation when recording, then submit again.';
+
+  @override
+  String get errorVideoRequired => 'Record at least one walkthrough video.';
 }

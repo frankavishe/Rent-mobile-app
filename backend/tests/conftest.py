@@ -154,3 +154,51 @@ def make_request(db, tenant):
 @pytest.fixture
 def assigned_request(make_request, scout, sinza_mori):
     return make_request(scout=scout)
+
+
+@pytest.fixture
+def sms_consent(assigned_request, scout):
+    from scouting.models import LandlordConsent
+
+    return LandlordConsent.objects.create(
+        request=assigned_request, method=LandlordConsent.Method.SMS,
+        phone=assigned_request.contact_phone, collected_by=scout,
+        collected_at=timezone.now(), consent_text_version="v1",
+    )
+
+
+def offset_point(point, north_m=0.0):
+    """A point `north_m` metres north of `point` (1° latitude ≈ 110,574 m near the equator)."""
+    return Point(point.x, point.y + north_m / 110_574.0, srid=4326)
+
+
+def visit_payload(videos=1, photos=1, capture=None, **overrides):
+    """Multipart body for POST /scout/assignments/{id}/visit/ (contracts/api.md)."""
+    import uuid
+
+    capture = capture or REQUEST_PIN
+    data = {
+        "client_visit_id": str(uuid.uuid4()),
+        "capture_lat": capture.y,
+        "capture_lng": capture.x,
+        "capture_accuracy_m": 12,
+        "captured_at": "2026-12-04T09:30:00+03:00",
+        "is_mocked_location": "false",
+        "title": "Master room, Sinza Mori",
+        "description": "Tiled, own toilet",
+        "landlord_name": "Mama Rehema",
+        "listing_type": "master",
+        "neighborhood": "sinza-mori",
+        "rent_tsh": 180000,
+        "advance_months": 6,
+        "luku_meter": "own",
+        "water_source": "shared_tap",
+        "water_tank": "true",
+        "amenities": ["tiles", "private_toilet"],
+        "landmark": "Near Shekilango Rd",
+        "video": [make_video(f"walk{i}.mp4") for i in range(videos)],
+        "video_poster": [make_image(f"poster{i}.jpg") for i in range(videos)],
+        "photo": [make_image(f"room{i}.jpg") for i in range(photos)],
+    }
+    data.update(overrides)
+    return data
