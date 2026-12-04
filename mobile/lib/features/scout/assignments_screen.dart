@@ -79,10 +79,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
           ],
         ),
         body: RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(assignmentsProvider.notifier).refresh();
-            await ref.read(visitQueueProvider.notifier).submitPending();
-          },
+          onRefresh: () => ref.read(assignmentsProvider.notifier).sync(),
           child: assignments.when(
             data: (state) => ListView(
               physics: const AlwaysScrollableScrollPhysics(),

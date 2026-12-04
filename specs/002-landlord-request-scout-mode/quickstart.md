@@ -87,19 +87,64 @@ change, use a fresh number:
 Admin → set the scout's role back to *Tenant*. Expected: the Scout tab disappears after refresh; their open
 assignments return to *New*; payout entries remain.
 
-## Notes: run of 2026-12-04
+## Notes: run of 2026-12-04 (T060)
 
-- §1 Automated: `pytest` (backend) all green, including the updated `test_seed_demo.py`. In `mobile/`,
-  `flutter gen-l10n` ran, `flutter analyze` reported no issues, and `flutter test` passed (81 tests, including
-  the `l10n_test.dart` ARB parity check).
-- Stack: `migrate` had nothing to apply, `check` found no issues, and `seed_demo --reset` seeded 3 landlord requests,
-  1 of them assigned to the demo scout `+255711000002`.
-- API checks with curl (§2.4, §2.5, §3.4, §4.1–4.2):
-  - Requests 1–5 returned 201 and the 6th returned 429 `request_rate_limited`. My requests listed only the user's
-    own requests, with no scout fields.
-  - The requester got 403 `not_scout` on `/scout/assignments/`. The demo scout saw their assignment with area,
-    phone and pin.
-  - Sending a consent code logged the bilingual consent SMS. A wrong code returned 400 `invalid_code`.
-  - `GET /listings/` contained no request, visit, consent, scout or exact-location keys.
-  - The test data was removed afterwards and the demo data reseeded.
-- Still to do (emulator and admin): §2.1–2.3, §3.1–3.3, §4.2 entering the correct code, §5–§8.
+The run used the Pixel 10 Pro XL emulator (virtual-scene camera, `adb emu geo fix` for GPS, airplane mode through
+`cmd connectivity`) with the app in Swahili. Admin steps ran the real admin forms and changelist actions as a staff user,
+through Django's test client in `manage.py shell`, with no browser clicks. Role changes went through `user.save()`, so
+the role signal fired. Every step passed.
+
+- §1: backend `pytest` green. `flutter gen-l10n` ran and `flutter analyze` is clean. `flutter test` passes (83 tests,
+  including the ARB parity check).
+- §2:
+  - Logged out, the FAB went to login, then straight back to the pre-filled form (2.3).
+  - Request #18 was saved with the pin in Sinza Mori and showed as *Mpya* (New) in My requests.
+  - The 6th request was refused with the "too many requests" message.
+  - The tenant API leaks no request data.
+  - #18 was flagged `possible_duplicate` because an earlier test request sits at the same point. That is correct.
+- §3:
+  - `0711 000 003` had no Scout tab. After the role change, the tab appeared on app resume.
+  - The admin assignment set *assigned*.
+  - The tab showed the area, phone and pin.
+  - A non-scout got 403 `not_scout`.
+- §4: the bilingual consent SMS was logged and the status became *Visited*. A wrong code was refused (400) and
+  the right code recorded the consent.
+- §5:
+  - Only the live camera was offered. The 3-minute countdown worked.
+  - Submit created a draft listing with the video and poster: `distance_m` 0, 404 for tenants, not in the feed.
+  - The mismatch case (about 4 km) asked for an explanation and blocked an empty one. The server stored
+    `location_mismatch` and the explanation.
+  - With location denied, recording was blocked with the explanation.
+- §6:
+  - The manual slip, video and checklist all worked offline, and the visit showed *Waiting to upload*. It
+    survived force-stop and restart.
+  - Back online, it uploaded once with `method=manual`. The slip is 404 under `/media/`. The admin slip view
+    gives 200 to staff and redirects anyone else.
+  - Reassignment: the refresh dropped the queued draft and showed why. This happened before any upload, so the
+    upload 404/409 refusal path wasn't reached in this run; `visit_queue_test.dart` covers it.
+- §7:
+  - Approving the SMS visit verified the listing with scout, capture point and time; the tenant API shows only
+    3-decimal coordinates.
+  - The manual-consent visit was refused until the slip was confirmed, then approved.
+  - Reject took a reason. The scout saw the reason and the listing stayed hidden. The resubmission updated the
+    same visit and listing.
+  - Earnings showed TSh 8,000 pending. After the rate change to 5,000, the next approval created a TSh 5,000
+    entry and left the old ones as they were.
+  - After marking one entry paid, paid showed TSh 4,000.
+  - Unpublish, then re-approval, kept a single payout entry. The listing admin's "Mark verified" refused the
+    scouted listing.
+- §8: the role changed back to tenant. The open assignment (#22) went back to *New* with no assignee, payouts
+  remained, and the Scout tab disappeared on resume.
+
+Fixes made during the run (with tests):
+- The capture screen's video chips now show the poster still (§5.2).
+- Reselecting the Scout tab now refreshes assignments and retries queued uploads (§6.4). Before, the
+  indexed-stack shell built the screen only once, so the retry ran only the first time the tab opened.
+  Regression test in `scout_gating_test.dart`.
+- The earnings provider is now auto-disposed, so reopening the screen shows totals after staff mark entries paid
+  (§7.6). Before, it kept the first load. Regression test in `earnings_test.dart`.
+
+Seen in the run but not required by the spec, so left as is:
+- The assignment detail screen shows no "Waiting to upload" label; the list badge does.
+- A resubmission after rejection starts from an empty checklist.
+- The offline banner appears only after a refresh has failed.

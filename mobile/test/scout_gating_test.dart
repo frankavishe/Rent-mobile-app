@@ -132,4 +132,26 @@ void main() {
     expect(find.text('Visit for request #1 uploaded.'), findsOneWidget);
     expect(find.byKey(const ValueKey('scout-upload-now')), findsNothing);
   });
+
+  testWidgets('returning to the Scout tab retries a queued visit', (tester) async {
+    final store = MemoryQueueStore();
+    await store.saveDraft(recordedDraft(state: DraftState.waiting));
+    final repo = FakeScoutRepository(submitError: ApiException('network'));
+    await _pumpApp(tester, user: scoutUser, store: store, repo: repo);
+
+    await tester.tap(find.byKey(const ValueKey('nav-scout')));
+    await tester.pumpAndSettle();
+    expect(find.text('Waiting to upload'), findsOneWidget);
+    expect(repo.submitted, isEmpty);
+
+    // The connection comes back while the scout is on another tab.
+    repo.submitError = null;
+    await tester.tap(find.text('Rooms'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nav-scout')));
+    await tester.pumpAndSettle();
+
+    expect(repo.submitted.single.clientVisitId, 'visit-1');
+    expect(find.text('Waiting to upload'), findsNothing);
+  });
 }

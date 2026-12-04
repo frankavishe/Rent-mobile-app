@@ -94,6 +94,12 @@ class AssignmentsNotifier extends AsyncNotifier<AssignmentsState> {
     if (result.hasError && state.hasValue) return; // keep showing what we have
     state = result;
   }
+
+  /// Reloads the list, then retries every queued visit (pull to refresh, Scout tab reselected).
+  Future<void> sync() async {
+    await refresh();
+    await ref.read(visitQueueProvider.notifier).submitPending();
+  }
 }
 
 final assignmentsProvider = AsyncNotifierProvider<AssignmentsNotifier, AssignmentsState>(AssignmentsNotifier.new);
@@ -195,4 +201,5 @@ class EarningsNotifier extends AsyncNotifier<EarningsState> {
   }
 }
 
-final earningsProvider = AsyncNotifierProvider<EarningsNotifier, EarningsState>(EarningsNotifier.new);
+/// Auto-disposed: staff mark entries paid on the server, so every visit to the screen reloads.
+final earningsProvider = AsyncNotifierProvider.autoDispose<EarningsNotifier, EarningsState>(EarningsNotifier.new);

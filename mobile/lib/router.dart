@@ -120,6 +120,11 @@ class _HomeShell extends ConsumerWidget {
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (i) {
           final branch = branches[i];
+          // Branch screens stay alive, so the Scout screen's initState runs only once: coming
+          // back to the tab (say, after the connection returns) refreshes and retries uploads.
+          if (branch == _scoutBranch && shell.currentIndex != _scoutBranch) {
+            ref.read(assignmentsProvider.notifier).sync();
+          }
           shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
         },
         destinations: [

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -307,7 +308,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                       for (var i = 0; i < draft.videos.length; i++)
                         InputChip(
                           label: Text('${i + 1}'),
-                          avatar: const Icon(Icons.videocam, size: 16),
+                          // The poster still taken at recording start, so the scout sees what was captured.
+                          avatar: ClipOval(
+                            child: Image.file(
+                              File(draft.videos[i].posterPath),
+                              key: ValueKey('scout-video-poster-$i'),
+                              width: 24,
+                              height: 24,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(Icons.videocam, size: 16),
+                            ),
+                          ),
                           onDeleted: _recording
                               ? null
                               : () {

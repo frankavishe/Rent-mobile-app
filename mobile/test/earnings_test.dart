@@ -109,6 +109,41 @@ void main() {
     expect(find.byKey(const ValueKey('earnings-empty')), findsNothing);
   });
 
+  testWidgets('reopening the screen shows the latest totals', (tester) async {
+    final repo = FakeScoutRepository();
+    await _openEarnings(tester, repo);
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('earnings-paid')), matching: find.text('TSh 0')),
+      findsOneWidget,
+    );
+
+    // Staff mark an entry paid while the scout is elsewhere.
+    repo.earningsPage = EarningsPage(
+      items: [
+        EarningsEntry(
+          id: 1,
+          listingTitle: 'Studio, Kinondoni',
+          amountTsh: 4000,
+          status: PayoutStatus.paid,
+          createdAt: DateTime.utc(2026, 11, 20, 9),
+          paidAt: DateTime.utc(2026, 12, 4, 9),
+        ),
+      ],
+      hasNext: false,
+      pendingTotalTsh: 0,
+      paidTotalTsh: 4000,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scout-earnings')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: find.byKey(const ValueKey('earnings-paid')), matching: find.text('TSh 4,000')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('empty state when there are no entries', (tester) async {
     await _openEarnings(tester, FakeScoutRepository());
     expect(find.byKey(const ValueKey('earnings-empty')), findsOneWidget);
