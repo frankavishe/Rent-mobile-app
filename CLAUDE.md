@@ -68,4 +68,4 @@ The work is split into numbered phases in `specs/NNN-*/` (`spec.md`, `plan.md`, 
 - External providers (SMS, payments, storage, maps) go behind an interface with a console or in-memory fake.
 - A phase is done only when the steps in its `quickstart.md` pass.
 
-Phase 1 (`specs/001-foundation-listing-browse`) is implemented (T001–T034). Only T035 is open: the on-emulator walk-through in its `quickstart.md`. Dev data: `docker compose exec api python manage.py seed_demo` (`--reset` to recreate).
+Phase 1 (`specs/001-foundation-listing-browse`) is complete (T001–T035, including the emulator walk-through in its `quickstart.md`). Next is Phase 2 (Landlord request + Scout Mode), starting with `/speckit-specify`. Dev data: `docker compose exec api python manage.py seed_demo` (`--reset` to recreate).

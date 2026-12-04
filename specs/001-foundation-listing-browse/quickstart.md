@@ -49,4 +49,21 @@ switches all labels (US1–US5).
 | `/admin/` | ✅ redirects to login; admin actions covered by `tests/test_admin.py` |
 | `flutter analyze` | ✅ no issues |
 | `flutter test` | ✅ 33 passed |
-| Emulator walk-through (Mobile → Validate on emulator) | ⏳ not run: no Android device/emulator was available |
+| Emulator walk-through (Mobile → Validate on emulator) | ✅ see below |
+
+### Emulator walk-through (2026-12-04, `sdk gphone16k x86 64`, Android 17 / API 37)
+
+| Check | Result |
+|-------|--------|
+| Feed loads verified listings with thumbnails | ✅ |
+| Filter sheet: Sinza Mori + max 150,000 → 1 result, badge "2" (matches API `count: 1`) | ✅ |
+| Detail: gallery, amenities, LUKU/DAWASA, verified date, approximate-area map circle; payload has no `landlord`/`location` | ✅ |
+| Walkthrough video plays (sample MP4 attached to listing 2 in dev DB; `seed_demo` creates photos only) | ✅ starts after ~10 s: Django dev server sends the whole file |
+| Logged out → heart → "Log in to save rooms" → phone → OTP from `docker compose logs api` → returns to feed with heart filled | ✅ |
+| Saved tab lists the favourite (with video badge) | ✅ |
+| App force-stopped and relaunched → still logged in, favourite still saved, language still English | ✅ |
+| Settings → Kiswahili/English switches all labels (tabs, feed, detail, login, settings) | ✅ |
+
+Fix found during the walk-through: `ConsoleSmsBackend` both logged and printed each SMS, so every OTP appeared
+twice in `docker compose logs api`. The `print` was removed; it now appears once. Re-run after the fix: pytest 74
+passed, `flutter analyze` no issues, `flutter test` 33 passed.

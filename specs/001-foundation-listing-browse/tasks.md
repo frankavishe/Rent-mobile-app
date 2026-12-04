@@ -95,7 +95,7 @@ The maintainer pushes; automation never pushes.
 ## Phase 8: Polish & Cross-Cutting
 
 - [X] T034 [P] Root `README.md` (architecture, how to run, Spec Kit workflow, phase roadmap link)
-- [ ] T035 Run quickstart validation: `docker compose run --rm api pytest`, curl checks, `flutter analyze`, `flutter test`; record results in `specs/001-foundation-listing-browse/quickstart.md` notes
+- [X] T035 Run quickstart validation: `docker compose run --rm api pytest`, curl checks, `flutter analyze`, `flutter test`; record results in `specs/001-foundation-listing-browse/quickstart.md` notes
 
 ## Dependencies & Execution Order
 

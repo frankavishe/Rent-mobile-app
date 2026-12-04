@@ -17,7 +17,6 @@ class ConsoleSmsBackend(BaseSmsBackend):
 
     def send(self, phone, message):
         logger.info("[SMS to %s] %s", phone, message)
-        print(f"[SMS to {phone}] {message}", flush=True)
 
 
 class LocmemSmsBackend(BaseSmsBackend):
