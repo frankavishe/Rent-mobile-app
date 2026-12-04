@@ -65,6 +65,12 @@ class Listing(models.Model):
         SHARED = "shared", "Shared LUKU meter"
         NONE = "none", "No LUKU meter"
 
+    class WaterSource(models.TextChoices):
+        PIPED_INSIDE = "piped_inside", "DAWASA piped inside"
+        SHARED_TAP = "shared_tap", "Shared DAWASA tap"
+        NONE = "none", "No DAWASA water"
+        OTHER = "other", "Other source"
+
     class Amenity(models.TextChoices):
         TILES = "tiles", "Tiles"
         GYPSUM = "gypsum", "Gypsum ceiling"
@@ -97,6 +103,10 @@ class Listing(models.Model):
         models.CharField(max_length=20, choices=Amenity.choices), default=list, blank=True
     )
     luku_meter = models.CharField(max_length=10, choices=LukuMeter.choices, default=LukuMeter.OWN)
+    water_source = models.CharField(
+        max_length=12, choices=WaterSource.choices, default=WaterSource.PIPED_INSIDE
+    )
+    # Phase 1 API field, derived from water_source on save (research R9).
     dawasa_water = models.BooleanField(default=True)
     water_tank = models.BooleanField(default=False)
     status = models.CharField(
@@ -110,6 +120,18 @@ class Listing(models.Model):
         related_name="verified_listings",
     )
     verified_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    # Scout Mode verification metadata (Constitution I). Private — never in tenant serializers.
+    verified_scout = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="scouted_listings",
+    )
+    verified_location = models.PointField(
+        srid=4326, null=True, blank=True, help_text="Scout's GPS fix at capture — private."
+    )
+    verified_captured_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -121,6 +143,16 @@ class Listing(models.Model):
 
     def __str__(self):
         return f"{self.title} — TSh {self.rent_tsh:,}"
+
+    def save(self, *args, **kwargs):
+        self.dawasa_water = self.water_source in (
+            self.WaterSource.PIPED_INSIDE,
+            self.WaterSource.SHARED_TAP,
+        )
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "water_source" in update_fields:
+            kwargs["update_fields"] = {*update_fields, "dawasa_water"}
+        super().save(*args, **kwargs)
 
     @property
     def approx_lat(self):

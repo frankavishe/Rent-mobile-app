@@ -56,7 +56,14 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class OTPCode(models.Model):
+    class Purpose(models.TextChoices):
+        LOGIN = "login", "Login"
+        CONSENT = "consent", "Landlord consent"
+
     phone = models.CharField(max_length=16, db_index=True)
+    purpose = models.CharField(max_length=10, choices=Purpose.choices, default=Purpose.LOGIN)
+    # For consent codes: the LandlordRequest id, so a code for one request can't confirm another.
+    subject_id = models.PositiveIntegerField(null=True, blank=True)
     code_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField()
@@ -67,4 +74,4 @@ class OTPCode(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"OTP for {self.phone} at {self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.get_purpose_display()} OTP for {self.phone} at {self.created_at:%Y-%m-%d %H:%M}"

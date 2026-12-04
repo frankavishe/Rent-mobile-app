@@ -251,4 +251,36 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get navScout => 'Skauti';
+
+  @override
+  String get requestStatusNew => 'Mpya';
+
+  @override
+  String get requestStatusAssigned => 'Imepangiwa skauti';
+
+  @override
+  String get requestStatusVisited => 'Imetembelewa';
+
+  @override
+  String get requestStatusSubmitted => 'Imewasilishwa';
+
+  @override
+  String get requestStatusApproved => 'Imeidhinishwa';
+
+  @override
+  String get requestStatusRejected => 'Imekataliwa';
+
+  @override
+  String get errorNotScout =>
+      'Ni skauti pekee wanaoweza kutumia Hali ya Skauti.';
+
+  @override
+  String get errorRequestRateLimited =>
+      'Umetuma maombi mengi leo. Tafadhali jaribu tena kesho.';
+
+  @override
+  String get offlineBanner => 'Hauna mtandao. Unaona taarifa zilizohifadhiwa.';
 }

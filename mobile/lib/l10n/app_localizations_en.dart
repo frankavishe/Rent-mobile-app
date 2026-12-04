@@ -251,4 +251,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get navScout => 'Scout';
+
+  @override
+  String get requestStatusNew => 'New';
+
+  @override
+  String get requestStatusAssigned => 'Assigned';
+
+  @override
+  String get requestStatusVisited => 'Visited';
+
+  @override
+  String get requestStatusSubmitted => 'Submitted';
+
+  @override
+  String get requestStatusApproved => 'Approved';
+
+  @override
+  String get requestStatusRejected => 'Rejected';
+
+  @override
+  String get errorNotScout => 'Only scouts can use Scout Mode.';
+
+  @override
+  String get errorRequestRateLimited =>
+      'You have sent too many requests today. Please try again tomorrow.';
+
+  @override
+  String get offlineBanner => 'You\'re offline. Showing saved data.';
 }

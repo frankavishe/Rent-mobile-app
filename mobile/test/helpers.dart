@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:dalali/core/api_client.dart';
+import 'package:dalali/core/capture_service.dart';
+import 'package:dalali/core/location_service.dart';
 import 'package:dalali/features/auth/auth_repository.dart';
 import 'package:dalali/features/auth/models.dart';
 import 'package:dalali/features/favourites/favourites_repository.dart';
@@ -152,6 +156,71 @@ class FakeFavouritesRepository extends FavouritesRepository {
     removed.add(listingId);
     items.removeWhere((f) => f.listing.id == listingId);
   }
+}
+
+/// Fix at the default request pin used by the backend fixtures (Sinza Mori).
+final pinFix = LocationFix(
+  lat: -6.7766,
+  lng: 39.2250,
+  accuracyM: 8,
+  timestamp: DateTime.utc(2026, 12, 4, 9),
+);
+
+class FakeLocationService implements LocationService {
+  FakeLocationService({LocationFix? fix, this.error}) : fix = fix ?? pinFix;
+
+  LocationFix fix;
+  LocationUnavailable? error;
+  int calls = 0;
+
+  @override
+  Future<LocationFix> currentFix() async {
+    calls++;
+    if (error != null) throw error!;
+    return fix;
+  }
+}
+
+/// Writes tiny files to a temp folder instead of using the camera.
+class FakeCaptureService implements CaptureService {
+  FakeCaptureService({this.failInit = false});
+
+  final bool failInit;
+  final Directory dir = Directory.systemTemp.createTempSync('dalali_capture_');
+  bool recording = false;
+  bool disposed = false;
+  int _n = 0;
+
+  String _write(String ext) {
+    final file = File('${dir.path}/capture_${_n++}.$ext')..writeAsBytesSync([0, 1, 2, 3]);
+    return file.path;
+  }
+
+  @override
+  Future<void> initialize() async {
+    if (failInit) throw const CameraUnavailable('fake');
+  }
+
+  @override
+  Widget preview() => const ColoredBox(color: Colors.black, child: SizedBox.expand());
+
+  @override
+  Future<String> takePoster() async => _write('jpg');
+
+  @override
+  Future<void> startRecording() async => recording = true;
+
+  @override
+  Future<String> stopRecording() async {
+    recording = false;
+    return _write('mp4');
+  }
+
+  @override
+  Future<String> takePhoto() async => _write('jpg');
+
+  @override
+  Future<void> dispose() async => disposed = true;
 }
 
 const _delegates = [

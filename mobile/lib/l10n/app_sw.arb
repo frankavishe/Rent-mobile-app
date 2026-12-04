@@ -74,5 +74,15 @@
   "logIn": "Ingia",
   "logOut": "Toka",
   "languageSwahili": "Kiswahili",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "navScout": "Skauti",
+  "requestStatusNew": "Mpya",
+  "requestStatusAssigned": "Imepangiwa skauti",
+  "requestStatusVisited": "Imetembelewa",
+  "requestStatusSubmitted": "Imewasilishwa",
+  "requestStatusApproved": "Imeidhinishwa",
+  "requestStatusRejected": "Imekataliwa",
+  "errorNotScout": "Ni skauti pekee wanaoweza kutumia Hali ya Skauti.",
+  "errorRequestRateLimited": "Umetuma maombi mengi leo. Tafadhali jaribu tena kesho.",
+  "offlineBanner": "Hauna mtandao. Unaona taarifa zilizohifadhiwa."
 }

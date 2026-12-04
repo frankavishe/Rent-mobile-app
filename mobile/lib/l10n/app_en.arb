@@ -80,5 +80,15 @@
   "logIn": "Log in",
   "logOut": "Log out",
   "languageSwahili": "Kiswahili",
-  "languageEnglish": "English"
+  "languageEnglish": "English",
+  "navScout": "Scout",
+  "requestStatusNew": "New",
+  "requestStatusAssigned": "Assigned",
+  "requestStatusVisited": "Visited",
+  "requestStatusSubmitted": "Submitted",
+  "requestStatusApproved": "Approved",
+  "requestStatusRejected": "Rejected",
+  "errorNotScout": "Only scouts can use Scout Mode.",
+  "errorRequestRateLimited": "You have sent too many requests today. Please try again tomorrow.",
+  "offlineBanner": "You're offline. Showing saved data."
 }

@@ -47,14 +47,17 @@ class ListingAdmin(GISModelAdmin):
     list_filter = ["status", "neighborhood", "listing_type"]
     search_fields = ["title", "landmark", "landlord__full_name", "landlord__phone"]
     autocomplete_fields = ["landlord"]
-    readonly_fields = ["status", "verified_by", "verified_at", "created_at", "updated_at"]
+    readonly_fields = [
+        "status", "verified_by", "verified_at", "verified_scout", "verified_location",
+        "verified_captured_at", "created_at", "updated_at",
+    ]
     inlines = [ListingMediaInline]
     actions = ["action_mark_verified", "action_mark_rented", "action_unpublish"]
     gis_widget_kwargs = {"attrs": DAR_MAP}
     fieldsets = [
         (None, {"fields": ["title", "description", "listing_type", "neighborhood", "landmark"]}),
         ("Rent", {"fields": ["rent_tsh", "advance_months"]}),
-        ("Amenities & utilities", {"fields": ["amenities", "luku_meter", "dawasa_water", "water_tank"]}),
+        ("Amenities & utilities", {"fields": ["amenities", "luku_meter", "water_source", "water_tank"]}),
         ("Private (never shown to tenants)", {"fields": ["landlord", "location"]}),
         ("Status", {"fields": readonly_fields}),
     ]

@@ -111,7 +111,10 @@ class Command(BaseCommand):
                 landmark=rng.choice(landmarks),
                 amenities=rng.sample(amenities, rng.randint(2, 5)),
                 luku_meter=rng.choice([c for c, _ in Listing.LukuMeter.choices]),
-                dawasa_water=rng.random() < 0.8,
+                water_source=rng.choice(
+                    [Listing.WaterSource.PIPED_INSIDE] * 3
+                    + [Listing.WaterSource.SHARED_TAP, Listing.WaterSource.NONE]
+                ),
                 water_tank=rng.random() < 0.4,
             )
             for order in range(rng.randint(1, 3)):

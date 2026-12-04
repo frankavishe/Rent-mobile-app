@@ -10,6 +10,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("listings.urls")),
+    path("api/v1/", include("scouting.urls")),
 ]
 
 if settings.DEBUG:

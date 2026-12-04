@@ -99,6 +99,28 @@ def test_detail_of_verified_listing(api_client, make_listing):
     assert r.data["amenities"] == ["tiles", "private_toilet"]
     assert [m["order"] for m in r.data["media"]] == [0, 1, 2]
     assert r.data["approx_lat"] == -6.777 and r.data["approx_lng"] == 39.225
+    assert r.data["water_source"] == "piped_inside"
+    assert r.data["dawasa_water"] is True
+
+
+@pytest.mark.parametrize(
+    "source,dawasa",
+    [("piped_inside", True), ("shared_tap", True), ("none", False), ("other", False)],
+)
+def test_dawasa_water_is_derived_from_water_source(api_client, make_listing, source, dawasa):
+    listing = make_listing(water_source=source)
+    listing.refresh_from_db()
+    assert listing.dawasa_water is dawasa
+    r = api_client.get(f"{URL}{listing.id}/")
+    assert r.data["water_source"] == source
+    assert r.data["dawasa_water"] is dawasa
+
+
+def test_detail_hides_scout_verification_metadata(api_client, make_listing, staff):
+    listing = make_listing(verified_scout=staff, verified_captured_at=timezone.now())
+    r = api_client.get(f"{URL}{listing.id}/")
+    for key in ("verified_scout", "verified_location", "verified_captured_at"):
+        assert key not in r.data
 
 
 @pytest.mark.parametrize("status", [Listing.Status.DRAFT, Listing.Status.RENTED])

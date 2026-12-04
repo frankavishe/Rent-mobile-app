@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 backend/media/
+backend/private_media/
 backend/staticfiles/
 .env
 

@@ -16,6 +16,7 @@ from listings.models import Landlord, Listing, ListingMedia, Neighborhood
 def _test_settings(settings, tmp_path):
     settings.SMS_BACKEND = "accounts.sms.LocmemSmsBackend"
     settings.MEDIA_ROOT = tmp_path / "media"
+    settings.PRIVATE_MEDIA_ROOT = tmp_path / "private"
     LocmemSmsBackend.outbox.clear()
 
 
@@ -97,3 +98,59 @@ def make_listing(db, sinza_mori, landlord, staff):
         return listing
 
     return _make
+
+
+# --- Phase 2: scouts and landlord requests ---
+
+# Request pin in Sinza Mori; ~20 m from the neighbourhood centre.
+REQUEST_PIN = Point(39.2250, -6.7766)
+
+
+def make_video(name="walkthrough.mp4"):
+    """Tiny fake MP4: the server only checks extension and size, not codec."""
+    return SimpleUploadedFile(name, b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64, content_type="video/mp4")
+
+
+@pytest.fixture
+def scout(db):
+    return User.objects.create_user("+255711000002", role=User.Role.SCOUT)
+
+
+@pytest.fixture
+def other_scout(db):
+    return User.objects.create_user("+255711000003", role=User.Role.SCOUT)
+
+
+@pytest.fixture
+def scout_client(scout):
+    client = APIClient()
+    client.force_authenticate(scout)
+    return client
+
+
+@pytest.fixture
+def make_request(db, tenant):
+    from scouting.models import LandlordRequest
+
+    def _make(requester=None, pin=None, scout=None, **extra):
+        status = extra.pop(
+            "status",
+            LandlordRequest.Status.ASSIGNED if scout else LandlordRequest.Status.NEW,
+        )
+        return LandlordRequest.objects.create(
+            requester=requester or tenant,
+            contact_phone=extra.pop("contact_phone", "+255754111222"),
+            pin=pin or REQUEST_PIN,
+            listing_type=extra.pop("listing_type", "master"),
+            status=status,
+            assigned_scout=scout,
+            assigned_at=timezone.now() if scout else None,
+            **extra,
+        )
+
+    return _make
+
+
+@pytest.fixture
+def assigned_request(make_request, scout, sinza_mori):
+    return make_request(scout=scout)

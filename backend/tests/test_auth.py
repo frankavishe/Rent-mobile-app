@@ -153,3 +153,45 @@ def test_me_get_and_patch(api_client):
     assert res.status_code == 200
     assert res.data["full_name"] == "Asha" and res.data["preferred_language"] == "en"
     assert res.data["role"] == "tenant"
+
+
+# --- Phase 2: consent codes share the OTP service but never mix with login (research R3) ---
+
+from accounts import otp as otp_service  # noqa: E402
+
+
+def issue_consent(phone=PHONE, subject_id=1):
+    return otp_service.issue_code(
+        phone, purpose=OTPCode.Purpose.CONSENT, subject_id=subject_id,
+        message="Dalali idhini {code}. Consent code {code}.",
+    )
+
+
+def test_consent_code_cannot_log_in(api_client):
+    issue_consent()
+    code = last_code()
+    res = api_client.post(VERIFY, {"phone": PHONE, "code": code}, format="json")
+    assert res.status_code == 400
+    assert res.data["code"] == "invalid_code"
+    assert not User.objects.filter(phone=PHONE).exists()
+
+
+def test_login_code_cannot_confirm_consent(api_client):
+    request_code(api_client)
+    code = last_code()
+    with pytest.raises(otp_service.InvalidCode):
+        otp_service.check_code(PHONE, code, OTPCode.Purpose.CONSENT, subject_id=1)
+
+
+def test_consent_code_is_bound_to_its_subject():
+    issue_consent(subject_id=1)
+    code = last_code()
+    with pytest.raises(otp_service.InvalidCode):
+        otp_service.check_code(PHONE, code, OTPCode.Purpose.CONSENT, subject_id=2)
+    assert otp_service.check_code(PHONE, code, OTPCode.Purpose.CONSENT, subject_id=1).consumed_at
+
+
+def test_consent_codes_do_not_use_up_login_rate_limit(api_client):
+    issue_consent()
+    res = request_code(api_client)
+    assert res.status_code == 200

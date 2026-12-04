@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django_filters",
     "accounts",
     "listings",
+    "scouting",
 ]
 
 MIDDLEWARE = [
@@ -80,6 +81,8 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Consent slips etc. — never served under MEDIA_URL (Constitution II, research R4).
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -107,6 +110,13 @@ OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_SECONDS = 60
 OTP_MAX_PER_HOUR = 5
+
+# Scout Mode (Phase 2)
+SCOUT_MATCH_RADIUS_M = 150
+LANDLORD_REQUESTS_PER_DAY = 5
+SCOUT_MAX_VIDEOS = 2
+SCOUT_MAX_PHOTOS = 10
+CONSENT_TEXT_VERSION = "v1"
 
 LOGGING = {
     "version": 1,

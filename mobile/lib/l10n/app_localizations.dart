@@ -547,6 +547,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @navScout.
+  ///
+  /// In en, this message translates to:
+  /// **'Scout'**
+  String get navScout;
+
+  /// No description provided for @requestStatusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get requestStatusNew;
+
+  /// No description provided for @requestStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get requestStatusAssigned;
+
+  /// No description provided for @requestStatusVisited.
+  ///
+  /// In en, this message translates to:
+  /// **'Visited'**
+  String get requestStatusVisited;
+
+  /// No description provided for @requestStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get requestStatusSubmitted;
+
+  /// No description provided for @requestStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get requestStatusApproved;
+
+  /// No description provided for @requestStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get requestStatusRejected;
+
+  /// No description provided for @errorNotScout.
+  ///
+  /// In en, this message translates to:
+  /// **'Only scouts can use Scout Mode.'**
+  String get errorNotScout;
+
+  /// No description provided for @errorRequestRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'You have sent too many requests today. Please try again tomorrow.'**
+  String get errorRequestRateLimited;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Showing saved data.'**
+  String get offlineBanner;
 }
 
 class _AppLocalizationsDelegate

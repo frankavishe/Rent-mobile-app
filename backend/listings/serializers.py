@@ -85,7 +85,7 @@ class ListingDetailSerializer(ListingCardSerializer):
 
     class Meta(ListingCardSerializer.Meta):
         fields = ListingCardSerializer.Meta.fields + [
-            "description", "amenities", "luku_meter", "dawasa_water", "water_tank",
+            "description", "amenities", "luku_meter", "dawasa_water", "water_source", "water_tank",
             "approx_lat", "approx_lng", "media",
         ]
 
