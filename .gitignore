@@ -1,0 +1,27 @@
+# Python / Django
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/media/
+backend/staticfiles/
+.env
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/debug/
+mobile/android/app/release/
+
+# Agent-local
+.claude/settings.local.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
