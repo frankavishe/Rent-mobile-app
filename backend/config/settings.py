@@ -12,7 +12,7 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR.parent / ".env", overwrite=False)
 
-SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-insecure-secret-key")
+SECRET_KEY = env("DJANGO_SECRET_KEY", default="dev-insecure-secret-key-not-for-production-use")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 

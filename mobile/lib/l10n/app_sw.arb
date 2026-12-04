@@ -72,5 +72,7 @@
   "account": "Akaunti",
   "loggedInAs": "Umeingia kama {phone}",
   "logIn": "Ingia",
-  "logOut": "Toka"
+  "logOut": "Toka",
+  "languageSwahili": "Kiswahili",
+  "languageEnglish": "English"
 }

@@ -88,3 +88,17 @@ class ListingDetailSerializer(ListingCardSerializer):
             "description", "amenities", "luku_meter", "dawasa_water", "water_tank",
             "approx_lat", "approx_lng", "media",
         ]
+
+
+class FavouriteSerializer(serializers.Serializer):
+    """A saved listing. Unavailable (no longer verified) listings keep their card but no media."""
+
+    listing = serializers.SerializerMethodField()
+    available = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField(read_only=True)
+
+    def get_available(self, obj):
+        return obj.listing.status == Listing.Status.VERIFIED
+
+    def get_listing(self, obj):
+        return ListingCardSerializer(obj.listing, context=self.context).data

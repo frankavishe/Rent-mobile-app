@@ -62,4 +62,5 @@ coordinates with more than 3 decimals.
 `{"results": [{"listing": ListingCard, "available": true, "created_at": "..."}]}` — `available=false` when the listing
 is no longer verified (card still shown, no media URLs beyond thumbnail).
 ### PUT /me/favourites/{listing_id}/ → **201** created / **200** already present (404 if listing not verified)
-### DELETE /me/favourites/{listing_id}/ → **204**
+Body (both): `{"listing_id": 7, "is_favourite": true}`
+### DELETE /me/favourites/{listing_id}/ → **204** (also when it was not saved)

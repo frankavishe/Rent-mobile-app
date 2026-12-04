@@ -34,3 +34,19 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 Validate on emulator: feed loads; filter sheet narrows results; detail plays video and shows approximate-area map;
 heart → phone login → OTP from api logs → favourite saved and persists after restart; Settings → Kiswahili/English
 switches all labels (US1–US5).
+
+## Validation notes (2026-12-04)
+
+| Step | Result |
+|------|--------|
+| `docker compose run --rm api pytest` | ✅ 74 passed |
+| `makemigrations --check` | ✅ no changes |
+| `seed_demo` | ✅ 5 neighborhoods, 4 landlords, 20 verified / 3 draft / 1 rented (re-run is a no-op; `--reset` recreates) |
+| OTP request → code in `docker compose logs api` → verify | ✅ 200 with tokens, `created: true` |
+| `GET /me/` with Bearer | ✅ 200 |
+| `PUT /me/favourites/<id>/` → detail `is_favourite` → list → `DELETE` | ✅ 201 → `true` → 1 item `available: true` → 204 |
+| Invalid phone | ✅ 400 `invalid_phone` |
+| `/admin/` | ✅ redirects to login; admin actions covered by `tests/test_admin.py` |
+| `flutter analyze` | ✅ no issues |
+| `flutter test` | ✅ 33 passed |
+| Emulator walk-through (Mobile → Validate on emulator) | ⏳ not run: no Android device/emulator was available |

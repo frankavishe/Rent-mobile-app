@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/auth/otp_screen.dart';
+import 'features/auth/phone_screen.dart';
 import 'features/favourites/favourites_screen.dart';
 import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
@@ -30,6 +32,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/listing/:id',
         builder: (_, state) =>
             ListingDetailScreen(listingId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(path: '/login', builder: (_, _) => const PhoneScreen()),
+      GoRoute(
+        path: '/login/otp',
+        builder: (_, state) => OtpScreen(
+          phone: state.uri.queryParameters['phone'] ?? '',
+          resendIn: int.tryParse(state.uri.queryParameters['resend'] ?? '') ?? 60,
+        ),
       ),
     ],
   );

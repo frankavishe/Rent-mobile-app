@@ -1,4 +1,7 @@
 import 'package:dalali/core/api_client.dart';
+import 'package:dalali/features/auth/auth_repository.dart';
+import 'package:dalali/features/auth/models.dart';
+import 'package:dalali/features/favourites/favourites_repository.dart';
 import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
 import 'package:dalali/l10n/app_localizations.dart';
@@ -6,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 Map<String, dynamic> cardJson({
   int id = 1,
@@ -79,6 +83,98 @@ class FakeListingsRepository extends ListingsRepository {
   }
 }
 
+const testUser = AppUser(
+  id: 1,
+  phone: '+255712345678',
+  fullName: '',
+  role: 'tenant',
+  preferredLanguage: 'sw',
+);
+
+/// Accepts code "123456"; anything else is `invalid_code`.
+class FakeAuthRepository extends AuthRepository {
+  FakeAuthRepository({this.requestError, this.meError}) : super(Dio());
+
+  final ApiException? requestError;
+  final ApiException? meError;
+  final List<String> requestedPhones = [];
+  final List<String> updatedLanguages = [];
+
+  @override
+  Future<OtpRequestResult> requestOtp(String phone) async {
+    requestedPhones.add(phone);
+    if (requestError != null) throw requestError!;
+    return const OtpRequestResult(phone: '+255712345678', expiresIn: 300, resendIn: 60);
+  }
+
+  @override
+  Future<AuthSession> verifyOtp(String phone, String code) async {
+    if (code != '123456') throw ApiException('invalid_code', 'wrong', 400);
+    return const AuthSession(access: 'access-1', refresh: 'refresh-1', user: testUser);
+  }
+
+  @override
+  Future<AppUser> me() async {
+    if (meError != null) throw meError!;
+    return testUser;
+  }
+
+  @override
+  Future<AppUser> updateMe({String? fullName, String? preferredLanguage}) async {
+    if (preferredLanguage != null) updatedLanguages.add(preferredLanguage);
+    return testUser;
+  }
+}
+
+class FakeFavouritesRepository extends FavouritesRepository {
+  FakeFavouritesRepository({List<FavouriteItem>? items, this.failWrites = false})
+      : items = items ?? [],
+        super(Dio());
+
+  final List<FavouriteItem> items;
+  final bool failWrites;
+  final List<int> added = [];
+  final List<int> removed = [];
+
+  @override
+  Future<PageResult<FavouriteItem>> list({int page = 1}) async =>
+      PageResult(items: items, hasNext: false, count: items.length);
+
+  @override
+  Future<void> add(int listingId) async {
+    if (failWrites) throw ApiException('network');
+    added.add(listingId);
+  }
+
+  @override
+  Future<void> remove(int listingId) async {
+    if (failWrites) throw ApiException('network');
+    removed.add(listingId);
+    items.removeWhere((f) => f.listing.id == listingId);
+  }
+}
+
+const _delegates = [
+  AppLocalizations.delegate,
+  GlobalMaterialLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+];
+
+/// Like [testApp] but with a GoRouter, for screens that navigate.
+Widget testRouterApp(GoRouter router, {List overrides = const [], Locale locale = const Locale('en')}) {
+  return ProviderScope(
+    retry: (_, _) => null,
+    overrides: [...overrides],
+    child: MaterialApp.router(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: _delegates,
+      routerConfig: router,
+    ),
+  );
+}
+
 Widget testApp(Widget child, {List overrides = const [], Locale locale = const Locale('en')}) {
   return ProviderScope(
     retry: (_, _) => null,
@@ -86,12 +182,7 @@ Widget testApp(Widget child, {List overrides = const [], Locale locale = const L
     child: MaterialApp(
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: _delegates,
       home: child,
     ),
   );

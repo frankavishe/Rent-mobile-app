@@ -54,9 +54,11 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000   # 10.0.2.2 is the 
 ### Mobile (`mobile/lib/`)
 - `core/`: `AppConfig.apiBaseUrl` comes from `--dart-define`. `buildDio()` adds the `/api/v1/` prefix. `ApiException` is the error type that repositories throw.
 - `features/<name>/`: each feature has `*_repository.dart` (dio calls, wrapped in a Riverpod provider), `*_providers.dart` (Notifier/AsyncNotifier state), `models.dart`, and screens. `FeedNotifier` watches `listingFilterProvider`, rebuilds from page 1 when the filter changes, and pages with `loadMore()`.
-- `router.dart`: go_router with a `StatefulShellRoute` bottom-nav shell (feed, favourites, settings) and a top-level `/listing/:id` route.
+- `router.dart`: go_router with a `StatefulShellRoute` bottom-nav shell (feed, favourites, settings) and top-level `/listing/:id`, `/login`, `/login/otp` routes. Login screens pop with `true` on success, so callers can `await context.push<bool>('/login')`.
+- Auth: `core/token_storage.dart` keeps the JWT pair in secure storage. `AuthInterceptor` in `api_client.dart` adds the bearer token and refreshes once on 401; if refresh fails it bumps `sessionExpiryProvider`, which `AuthNotifier` (`features/auth/auth_providers.dart`) listens to. `app.dart` refetches the feed when the user changes.
+- Favourites plug into listings through `cardTrailingBuilderProvider` and `detailFavouriteActionProvider`, overridden in `main.dart`, so `features/listings` never imports favourites. Heart state is `favouriteOverridesProvider` (session changes) over the card's `is_favourite`.
 - Every user-facing string goes in both `l10n/app_en.arb` (the template) and `l10n/app_sw.arb`. The `app_localizations*.dart` files are generated, so don't hand-edit them.
-- Widget tests use `test/helpers.dart`: `testApp()` wraps the widget in a ProviderScope with localizations, `FakeListingsRepository` replaces the API through provider overrides, and `cardJson`/`detailJson` build fixtures.
+- Widget tests use `test/helpers.dart`: `testApp()` wraps the widget in a ProviderScope with localizations, `testRouterApp()` does the same around a GoRouter for screens that navigate. `FakeListingsRepository`, `FakeAuthRepository` (accepts code `123456`) and `FakeFavouritesRepository` replace the API through provider overrides, `MemoryTokenStorage` replaces secure storage, and `cardJson`/`detailJson` build fixtures.
 
 ## Workflow (Spec Kit)
 
@@ -66,4 +68,4 @@ The work is split into numbered phases in `specs/NNN-*/` (`spec.md`, `plan.md`, 
 - External providers (SMS, payments, storage, maps) go behind an interface with a console or in-memory fake.
 - A phase is done only when the steps in its `quickstart.md` pass.
 
-Phase 1 (`specs/001-foundation-listing-browse`) is still in progress. The unchecked tasks in its `tasks.md` cover the auth/OTP API, favourites, `admin.py`, and the `seed_demo` command. So `accounts/urls.py` is still empty, and some `quickstart.md` steps won't work yet.
+Phase 1 (`specs/001-foundation-listing-browse`) is implemented (T001–T034). Only T035 is open: the on-emulator walk-through in its `quickstart.md`. Dev data: `docker compose exec api python manage.py seed_demo` (`--reset` to recreate).

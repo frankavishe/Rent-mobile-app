@@ -78,5 +78,7 @@
   "loggedInAs": "Logged in as {phone}",
   "@loggedInAs": {"placeholders": {"phone": {"type": "String"}}},
   "logIn": "Log in",
-  "logOut": "Log out"
+  "logOut": "Log out",
+  "languageSwahili": "Kiswahili",
+  "languageEnglish": "English"
 }

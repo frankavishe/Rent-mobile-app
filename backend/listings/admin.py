@@ -1,0 +1,97 @@
+"""Staff admin (US4): create, verify, rent and unpublish listings."""
+from django.contrib import admin, messages
+from django.contrib.gis.admin import GISModelAdmin
+from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
+
+from .models import Favourite, Landlord, Listing, ListingMedia, Neighborhood
+
+DAR_MAP = {"default_lat": -6.7924, "default_lon": 39.2083, "default_zoom": 13}
+
+
+@admin.register(Neighborhood)
+class NeighborhoodAdmin(GISModelAdmin):
+    list_display = ["name", "ward", "district", "verified_count"]
+    search_fields = ["name", "ward", "district"]
+    prepopulated_fields = {"slug": ["name"]}
+    gis_widget_kwargs = {"attrs": DAR_MAP}
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            _verified=Count("listings", filter=Q(listings__status=Listing.Status.VERIFIED))
+        )
+
+    @admin.display(description="Verified listings", ordering="_verified")
+    def verified_count(self, obj):
+        return obj._verified
+
+
+@admin.register(Landlord)
+class LandlordAdmin(admin.ModelAdmin):
+    list_display = ["full_name", "phone", "caretaker_name", "caretaker_phone", "created_at"]
+    search_fields = ["full_name", "phone", "caretaker_name", "caretaker_phone"]
+
+
+class ListingMediaInline(admin.TabularInline):
+    model = ListingMedia
+    extra = 1
+    fields = ["kind", "file", "thumbnail", "order"]
+    ordering = ["order", "id"]
+
+
+@admin.register(Listing)
+class ListingAdmin(GISModelAdmin):
+    list_display = [
+        "title", "neighborhood", "listing_type", "rent_tsh", "status", "media_count", "verified_at",
+    ]
+    list_filter = ["status", "neighborhood", "listing_type"]
+    search_fields = ["title", "landmark", "landlord__full_name", "landlord__phone"]
+    autocomplete_fields = ["landlord"]
+    readonly_fields = ["status", "verified_by", "verified_at", "created_at", "updated_at"]
+    inlines = [ListingMediaInline]
+    actions = ["action_mark_verified", "action_mark_rented", "action_unpublish"]
+    gis_widget_kwargs = {"attrs": DAR_MAP}
+    fieldsets = [
+        (None, {"fields": ["title", "description", "listing_type", "neighborhood", "landmark"]}),
+        ("Rent", {"fields": ["rent_tsh", "advance_months"]}),
+        ("Amenities & utilities", {"fields": ["amenities", "luku_meter", "dawasa_water", "water_tank"]}),
+        ("Private (never shown to tenants)", {"fields": ["landlord", "location"]}),
+        ("Status", {"fields": readonly_fields}),
+    ]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_media=Count("media"))
+
+    @admin.display(description="Media", ordering="_media")
+    def media_count(self, obj):
+        return obj._media
+
+    @admin.action(description="Mark verified (publish)")
+    def action_mark_verified(self, request, queryset):
+        done = 0
+        for listing in queryset:
+            try:
+                listing.mark_verified(request.user)
+                done += 1
+            except ValidationError as exc:
+                self.message_user(request, f"“{listing.title}”: {exc.messages[0]}", messages.ERROR)
+        if done:
+            self.message_user(request, f"{done} listing(s) verified.", messages.SUCCESS)
+
+    @admin.action(description="Mark rented (hide from tenants)")
+    def action_mark_rented(self, request, queryset):
+        for listing in queryset:
+            listing.mark_rented()
+        self.message_user(request, f"{queryset.count()} listing(s) marked rented.", messages.SUCCESS)
+
+    @admin.action(description="Unpublish (back to draft)")
+    def action_unpublish(self, request, queryset):
+        for listing in queryset:
+            listing.unpublish()
+        self.message_user(request, f"{queryset.count()} listing(s) unpublished.", messages.SUCCESS)
+
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+    list_display = ["user", "listing", "created_at"]
+    raw_id_fields = ["user", "listing"]

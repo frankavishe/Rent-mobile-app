@@ -42,3 +42,11 @@ def test_approx_coordinates_have_at_most_3_decimals(api_client, make_listing):
     data = api_client.get(f"/api/v1/listings/{listing.id}/").data
     for key in ("approx_lat", "approx_lng"):
         assert len(str(data[key]).split(".")[1]) <= 3
+
+
+def test_favourites_are_private(tenant_client, tenant, make_listing, landlord):
+    from listings.models import Favourite
+
+    Favourite.objects.create(user=tenant, listing=make_listing())
+    Favourite.objects.create(user=tenant, listing=make_listing(status="rented"))
+    assert_private(tenant_client.get("/api/v1/me/favourites/").data, landlord)

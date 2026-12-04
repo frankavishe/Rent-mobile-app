@@ -245,4 +245,10 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get logOut => 'Toka';
+
+  @override
+  String get languageSwahili => 'Kiswahili';
+
+  @override
+  String get languageEnglish => 'English';
 }

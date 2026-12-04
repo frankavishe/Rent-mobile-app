@@ -245,4 +245,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logOut => 'Log out';
+
+  @override
+  String get languageSwahili => 'Kiswahili';
+
+  @override
+  String get languageEnglish => 'English';
 }

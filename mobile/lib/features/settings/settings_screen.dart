@@ -1,13 +1,80 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_providers.dart';
+import 'locale_provider.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _setLanguage(WidgetRef ref, String code) async {
+    await ref.read(localeProvider.notifier).setLanguage(code);
+    await ref.read(authProvider.notifier).syncLanguage(code);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final current = ref.watch(localeProvider).languageCode;
+    final user = ref.watch(authProvider).value;
+    final languages = {'sw': t.languageSwahili, 'en': t.languageEnglish};
+
+    return Scaffold(
+      appBar: AppBar(title: Text(t.settingsTitle)),
+      body: ListView(
+        children: [
+          _Header(t.language),
+          for (final entry in languages.entries)
+            ListTile(
+              key: ValueKey('language-${entry.key}'),
+              title: Text(entry.value),
+              trailing: entry.key == current
+                  ? Icon(Icons.check, color: theme.colorScheme.primary)
+                  : null,
+              selected: entry.key == current,
+              onTap: () => _setLanguage(ref, entry.key),
+            ),
+          const Divider(),
+          _Header(t.account),
+          if (user == null)
+            ListTile(
+              key: const ValueKey('settings-login'),
+              leading: const Icon(Icons.login),
+              title: Text(t.logIn),
+              onTap: () => context.push<bool>('/login'),
+            )
+          else ...[
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(t.loggedInAs(user.phone)),
+            ),
+            ListTile(
+              key: const ValueKey('settings-logout'),
+              leading: const Icon(Icons.logout),
+              title: Text(t.logOut),
+              onTap: () => ref.read(authProvider.notifier).signOut(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    return Scaffold(appBar: AppBar(title: Text(t.settingsTitle)));
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+    );
   }
 }

@@ -67,34 +67,34 @@ The maintainer pushes; automation never pushes.
 **Goal**: OTP login (5 min expiry, 5 attempts, 1/60 s & 5/h limits) and server-side favourites.
 **Independent Test**: login via code from SMS log; favourite/unfavourite; list persists.
 
-- [ ] T022 [P] [US3] Tests `backend/tests/test_auth.py` (normalization incl. "0712 345 678", invalid phone 400, rate limit 429, wrong code attempts, expiry, success creates user + tokens, refresh, `/me/`) and `backend/tests/test_favourites.py` (auth required, PUT 201/200, DELETE 204, unavailable flag, 404 for draft)
-- [ ] T023 [US3] `OTPCode` model (phone indexed, code_hash char(64), created_at, expires_at +5 min, attempts max 5, consumed_at) + migration in `backend/accounts/models.py`; `backend/accounts/sms.py` (`send_sms`, `ConsoleSmsBackend`, `LocmemSmsBackend`); `backend/accounts/otp.py` service (issue/verify, rate limits)
-- [ ] T024 [US3] Auth API `backend/accounts/serializers.py`, `backend/accounts/views.py` (otp request/verify, token refresh, me GET/PATCH), `backend/accounts/urls.py`
-- [ ] T025 [US3] Favourites API in `backend/listings/views.py` (`/me/favourites/` list, PUT/DELETE by listing id) and `is_favourite` annotation for authenticated feed/detail
-- [ ] T026 [US3] Mobile auth: `mobile/lib/core/token_storage.dart` (secure storage), dio JWT interceptor with refresh-on-401 in `mobile/lib/core/api_client.dart`, `mobile/lib/features/auth/auth_repository.dart`, `auth_providers.dart`, `phone_screen.dart`, `otp_screen.dart`
-- [ ] T027 [US3] Mobile favourites: `mobile/lib/features/favourites/favourites_repository.dart`, `favourites_providers.dart`, `favourites_screen.dart`; heart toggle on card/detail redirecting to login when anonymous
-- [ ] T028 [P] [US3] Mobile test `mobile/test/auth_flow_test.dart` (phone validation, OTP screen submit with fake repo)
+- [X] T022 [P] [US3] Tests `backend/tests/test_auth.py` (normalization incl. "0712 345 678", invalid phone 400, rate limit 429, wrong code attempts, expiry, success creates user + tokens, refresh, `/me/`) and `backend/tests/test_favourites.py` (auth required, PUT 201/200, DELETE 204, unavailable flag, 404 for draft)
+- [X] T023 [US3] `OTPCode` model (phone indexed, code_hash char(64), created_at, expires_at +5 min, attempts max 5, consumed_at) + migration in `backend/accounts/models.py`; `backend/accounts/sms.py` (`send_sms`, `ConsoleSmsBackend`, `LocmemSmsBackend`); `backend/accounts/otp.py` service (issue/verify, rate limits)
+- [X] T024 [US3] Auth API `backend/accounts/serializers.py`, `backend/accounts/views.py` (otp request/verify, token refresh, me GET/PATCH), `backend/accounts/urls.py`
+- [X] T025 [US3] Favourites API in `backend/listings/views.py` (`/me/favourites/` list, PUT/DELETE by listing id) and `is_favourite` annotation for authenticated feed/detail
+- [X] T026 [US3] Mobile auth: `mobile/lib/core/token_storage.dart` (secure storage), dio JWT interceptor with refresh-on-401 in `mobile/lib/core/api_client.dart`, `mobile/lib/features/auth/auth_repository.dart`, `auth_providers.dart`, `phone_screen.dart`, `otp_screen.dart`
+- [X] T027 [US3] Mobile favourites: `mobile/lib/features/favourites/favourites_repository.dart`, `favourites_providers.dart`, `favourites_screen.dart`; heart toggle on card/detail redirecting to login when anonymous
+- [X] T028 [P] [US3] Mobile test `mobile/test/auth_flow_test.dart` (phone validation, OTP screen submit with fake repo)
 
 ## Phase 6: User Story 5 — Swahili / English (P2)
 
 **Goal**: Full en/sw UI with persisted in-app switch; default sw when device locale is neither.
 **Independent Test**: switch language → all labels change; persists after restart.
 
-- [ ] T029 [US5] `mobile/lib/features/settings/locale_provider.dart` (shared_preferences, device-locale fallback rule) and `settings_screen.dart` (language switch, logout); ensure all strings across screens come from ARB files with matching keys in `app_en.arb` / `app_sw.arb`
-- [ ] T030 [P] [US5] Mobile test `mobile/test/l10n_test.dart` (ARB key parity, locale fallback)
+- [X] T029 [US5] `mobile/lib/features/settings/locale_provider.dart` (shared_preferences, device-locale fallback rule) and `settings_screen.dart` (language switch, logout); ensure all strings across screens come from ARB files with matching keys in `app_en.arb` / `app_sw.arb`
+- [X] T030 [P] [US5] Mobile test `mobile/test/l10n_test.dart` (ARB key parity, locale fallback)
 
 ## Phase 7: User Story 4 — Staff manage and verify listings (P3)
 
 **Goal**: Django admin to manage neighborhoods, landlords, listings, media; verify/rent actions.
 **Independent Test**: create → draft; verify without media rejected; with media verified + stamped; rented hidden.
 
-- [ ] T031 [P] [US4] Tests `backend/tests/test_admin.py` (non-staff denied, verify action needs media, stamps verifier/time, rented hidden from API)
-- [ ] T032 [US4] Admin in `backend/listings/admin.py` (GIS map widgets, `ListingMediaInline` ordered, list filters by status/neighborhood/type, actions "Mark verified" / "Mark rented" / "Unpublish") and `backend/accounts/admin.py` (User admin by phone)
-- [ ] T033 [US4] `seed_demo` management command `backend/listings/management/commands/seed_demo.py` (Sinza Kijiweni/Mori/Palestina, Kinondoni Studio/Biafra; ~20 verified + 3 draft + 1 rented listings with generated placeholder photos)
+- [X] T031 [P] [US4] Tests `backend/tests/test_admin.py` (non-staff denied, verify action needs media, stamps verifier/time, rented hidden from API)
+- [X] T032 [US4] Admin in `backend/listings/admin.py` (GIS map widgets, `ListingMediaInline` ordered, list filters by status/neighborhood/type, actions "Mark verified" / "Mark rented" / "Unpublish") and `backend/accounts/admin.py` (User admin by phone)
+- [X] T033 [US4] `seed_demo` management command `backend/listings/management/commands/seed_demo.py` (Sinza Kijiweni/Mori/Palestina, Kinondoni Studio/Biafra; ~20 verified + 3 draft + 1 rented listings with generated placeholder photos)
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T034 [P] Root `README.md` (architecture, how to run, Spec Kit workflow, phase roadmap link)
+- [X] T034 [P] Root `README.md` (architecture, how to run, Spec Kit workflow, phase roadmap link)
 - [ ] T035 Run quickstart validation: `docker compose run --rm api pytest`, curl checks, `flutter analyze`, `flutter test`; record results in `specs/001-foundation-listing-browse/quickstart.md` notes
 
 ## Dependencies & Execution Order
