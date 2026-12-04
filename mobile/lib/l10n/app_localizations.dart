@@ -1235,7 +1235,7 @@ abstract class AppLocalizations {
   /// No description provided for @viewingTimesNote.
   ///
   /// In en, this message translates to:
-  /// **'Times are Dar es Salaam time. Viewing is free.'**
+  /// **'Times are Dar es Salaam time. A refundable deposit holds your time.'**
   String get viewingTimesNote;
 
   /// No description provided for @viewingNoSlots.
@@ -1435,6 +1435,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This viewing can no longer be cancelled.'**
   String get errorNotCancellable;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the viewing deposit'**
+  String get payTitle;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit: {amount}'**
+  String payAmount(String amount);
+
+  /// No description provided for @payRules.
+  ///
+  /// In en, this message translates to:
+  /// **'You get it back if you cancel in time or attend. It counts toward rent if you take the room. You lose it if you don\'t show up.'**
+  String get payRules;
+
+  /// No description provided for @payWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get payWallet;
+
+  /// No description provided for @payPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number to pay from'**
+  String get payPhone;
+
+  /// No description provided for @payPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Tanzanian mobile number.'**
+  String get payPhoneInvalid;
+
+  /// No description provided for @paySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String paySubmit(String amount);
+
+  /// No description provided for @walletMpesa.
+  ///
+  /// In en, this message translates to:
+  /// **'M-Pesa'**
+  String get walletMpesa;
+
+  /// No description provided for @walletAirtel.
+  ///
+  /// In en, this message translates to:
+  /// **'Airtel Money'**
+  String get walletAirtel;
+
+  /// No description provided for @walletMixx.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixx by Yas'**
+  String get walletMixx;
+
+  /// No description provided for @paymentWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the payment'**
+  String get paymentWaitTitle;
+
+  /// No description provided for @paymentWaitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your phone and enter your PIN to pay {amount}. We hold the time for you until then.'**
+  String paymentWaitBody(String amount);
+
+  /// No description provided for @paymentWaitCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {time}'**
+  String paymentWaitCountdown(String time);
+
+  /// No description provided for @paymentFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not completed'**
+  String get paymentFailedTitle;
+
+  /// No description provided for @paymentFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The viewing was not booked and no money was taken.'**
+  String get paymentFailedBody;
+
+  /// No description provided for @paymentPickAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another time'**
+  String get paymentPickAnother;
+
+  /// No description provided for @viewingStatusAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get viewingStatusAwaitingPayment;
+
+  /// No description provided for @viewingStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get viewingStatusExpired;
+
+  /// No description provided for @errorPaymentInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or cancel your other deposit payment first.'**
+  String get errorPaymentInProgress;
+
+  /// No description provided for @errorPaymentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment service is unavailable. Please try again shortly.'**
+  String get errorPaymentUnavailable;
+
+  /// No description provided for @errorInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid Tanzanian mobile number to pay from.'**
+  String get errorInvalidPhone;
+
+  /// No description provided for @depositStatusAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit: awaiting payment'**
+  String get depositStatusAwaitingPayment;
+
+  /// No description provided for @depositStatusPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit: not paid'**
+  String get depositStatusPaymentFailed;
+
+  /// No description provided for @depositStatusHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit held'**
+  String get depositStatusHeld;
+
+  /// No description provided for @depositStatusRefundInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund in progress'**
+  String get depositStatusRefundInProgress;
+
+  /// No description provided for @depositStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit refunded'**
+  String get depositStatusRefunded;
+
+  /// No description provided for @depositStatusForfeited.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit lost'**
+  String get depositStatusForfeited;
+
+  /// No description provided for @depositStatusCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited to rent'**
+  String get depositStatusCredited;
+
+  /// No description provided for @depositHeldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit held: {amount}'**
+  String depositHeldAmount(String amount);
+
+  /// No description provided for @depositRuleCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel now and you get the full deposit back.'**
+  String get depositRuleCancel;
+
+  /// No description provided for @depositRuleAttend.
+  ///
+  /// In en, this message translates to:
+  /// **'Attend the viewing to get your deposit back. If you don\'t show up, you lose it.'**
+  String get depositRuleAttend;
+
+  /// No description provided for @depositsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits'**
+  String get depositsTitle;
+
+  /// No description provided for @depositsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deposits yet. You pay one when you book a viewing.'**
+  String get depositsEmpty;
+
+  /// No description provided for @depositsCreditTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent credit: {amount}'**
+  String depositsCreditTotal(String amount);
+
+  /// No description provided for @depositPaidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{wallet} {phone}'**
+  String depositPaidFrom(String wallet, String phone);
 }
 
 class _AppLocalizationsDelegate

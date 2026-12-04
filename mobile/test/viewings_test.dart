@@ -10,6 +10,7 @@ import 'package:dalali/features/settings/settings_screen.dart';
 import 'package:dalali/features/viewings/book_button.dart';
 import 'package:dalali/features/viewings/models.dart';
 import 'package:dalali/features/viewings/my_viewings_screen.dart';
+import 'package:dalali/features/viewings/payment_wait_screen.dart';
 import 'package:dalali/features/viewings/slot_picker_screen.dart';
 import 'package:dalali/features/viewings/viewing_detail_screen.dart';
 import 'package:dalali/features/viewings/viewings_repository.dart';
@@ -44,6 +45,12 @@ GoRouter _router({
           SlotPickerScreen(listingId: int.parse(state.pathParameters['id']!)),
     ),
     GoRoute(path: '/my-viewings', builder: (_, _) => const MyViewingsScreen()),
+    GoRoute(
+      path: '/viewing/:id/pay',
+      builder: (_, state) => PaymentWaitScreen(
+        viewingId: int.parse(state.pathParameters['id']!),
+      ),
+    ),
     GoRoute(
       path: '/viewing/:id',
       builder: (_, state) => ViewingDetailScreen(
@@ -171,7 +178,7 @@ void main() {
     },
   );
 
-  testWidgets('picks a day and a slot, books it and opens My viewings', (
+  testWidgets('picks a day and a slot, pays the deposit and opens the viewing', (
     tester,
   ) async {
     final viewings = FakeViewingsRepository();
@@ -199,14 +206,18 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('slot-book')));
     await tester.pumpAndSettle();
+    expect(find.text('Pay the viewing deposit'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('pay-submit')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(viewings.booked, [(1, '2026-12-08T15:00:00+03:00')]);
-    expect(find.text('Viewing booked'), findsOneWidget);
+    expect(find.byType(PaymentWaitScreen), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('booked-see-mine')));
+    viewings.settle(101);
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(find.byType(MyViewingsScreen), findsOneWidget);
-    expect(find.text('Upcoming'), findsOneWidget);
-    expect(find.text('Tue, Dec 8 · 15:00'), findsOneWidget);
+    expect(find.byType(ViewingDetailScreen), findsOneWidget);
+    expect(find.text('Deposit held: TSh 5,000'), findsOneWidget);
   });
 
   testWidgets('a slot taken meanwhile shows a message and reloads the slots', (
@@ -225,6 +236,8 @@ void main() {
     await tester.tap(find.text('10:00'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('slot-book')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pay-submit')));
     await tester.pumpAndSettle();
     expect(
       find.text('Someone just booked that time. Pick another one.'),

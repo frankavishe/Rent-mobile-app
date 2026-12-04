@@ -108,6 +108,11 @@ class ViewingTile extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+              if (viewing.deposit != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: DepositStatusChip(status: viewing.deposit!.status),
+                ),
             ],
           ),
         ),

@@ -643,7 +643,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get viewingPickTitle => 'Chagua muda wa kuangalia';
 
   @override
-  String get viewingTimesNote => 'Muda ni wa Dar es Salaam. Kuangalia ni bure.';
+  String get viewingTimesNote =>
+      'Muda ni wa Dar es Salaam. Amana inayorudishwa inakushikilia muda.';
 
   @override
   String get viewingNoSlots =>
@@ -758,4 +759,129 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorNotCancellable => 'Miadi hii haiwezi kughairiwa tena.';
+
+  @override
+  String get payTitle => 'Lipa amana ya kuangalia';
+
+  @override
+  String payAmount(String amount) {
+    return 'Amana: $amount';
+  }
+
+  @override
+  String get payRules =>
+      'Utarudishiwa ukighairi mapema au ukifika. Itahesabiwa kwenye kodi ukichukua chumba. Utaipoteza usipofika.';
+
+  @override
+  String get payWallet => 'Lipa kwa';
+
+  @override
+  String get payPhone => 'Namba ya simu ya kulipia';
+
+  @override
+  String get payPhoneInvalid => 'Weka namba ya simu ya Tanzania.';
+
+  @override
+  String paySubmit(String amount) {
+    return 'Lipa $amount';
+  }
+
+  @override
+  String get walletMpesa => 'M-Pesa';
+
+  @override
+  String get walletAirtel => 'Airtel Money';
+
+  @override
+  String get walletMixx => 'Mixx by Yas';
+
+  @override
+  String get paymentWaitTitle => 'Thibitisha malipo';
+
+  @override
+  String paymentWaitBody(String amount) {
+    return 'Angalia simu yako na uweke PIN kulipa $amount. Tunakushikilia muda huu hadi hapo.';
+  }
+
+  @override
+  String paymentWaitCountdown(String time) {
+    return 'Muda uliobaki: $time';
+  }
+
+  @override
+  String get paymentFailedTitle => 'Malipo hayakukamilika';
+
+  @override
+  String get paymentFailedBody => 'Miadi haijawekwa na hakuna pesa iliyokatwa.';
+
+  @override
+  String get paymentPickAnother => 'Chagua muda mwingine';
+
+  @override
+  String get viewingStatusAwaitingPayment => 'Inasubiri malipo';
+
+  @override
+  String get viewingStatusExpired => 'Haikulipwa';
+
+  @override
+  String get errorPaymentInProgress =>
+      'Maliza au ghairi malipo yako mengine ya amana kwanza.';
+
+  @override
+  String get errorPaymentUnavailable =>
+      'Huduma ya malipo haipatikani. Jaribu tena baadaye kidogo.';
+
+  @override
+  String get errorInvalidPhone =>
+      'Weka namba sahihi ya simu ya Tanzania ya kulipia.';
+
+  @override
+  String get depositStatusAwaitingPayment => 'Amana: inasubiri malipo';
+
+  @override
+  String get depositStatusPaymentFailed => 'Amana: haikulipwa';
+
+  @override
+  String get depositStatusHeld => 'Amana imeshikiliwa';
+
+  @override
+  String get depositStatusRefundInProgress => 'Inarudishwa';
+
+  @override
+  String get depositStatusRefunded => 'Amana imerudishwa';
+
+  @override
+  String get depositStatusForfeited => 'Amana imepotea';
+
+  @override
+  String get depositStatusCredited => 'Imehesabiwa kwenye kodi';
+
+  @override
+  String depositHeldAmount(String amount) {
+    return 'Amana iliyoshikiliwa: $amount';
+  }
+
+  @override
+  String get depositRuleCancel => 'Ukighairi sasa utarudishiwa amana yote.';
+
+  @override
+  String get depositRuleAttend =>
+      'Fika kuangalia ili urudishiwe amana. Usipofika, utaipoteza.';
+
+  @override
+  String get depositsTitle => 'Amana';
+
+  @override
+  String get depositsEmpty =>
+      'Bado huna amana. Unalipa amana unapopanga kuangalia chumba.';
+
+  @override
+  String depositsCreditTotal(String amount) {
+    return 'Salio la kodi: $amount';
+  }
+
+  @override
+  String depositPaidFrom(String wallet, String phone) {
+    return '$wallet $phone';
+  }
 }

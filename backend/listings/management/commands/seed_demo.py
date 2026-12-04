@@ -2,7 +2,7 @@
 and Phase 2 scouting data (a demo scout, landlord requests, the payout settings row), and Phase 3
 viewing windows on every verified listing."""
 import random
-from datetime import time
+from datetime import datetime, time, timedelta
 from io import BytesIO
 
 from django.contrib.gis.geos import Point
@@ -13,11 +13,13 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from accounts.models import User
+from deposits.models import Deposit, DepositSettings, PaymentAttempt, RentCredit
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
 from scouting.models import LandlordRequest, ScoutSettings
 from viewings.models import ViewingBooking, ViewingSettings, VisitingWindow
 
 SEED_TAG = "seed_demo"
+SEED_TENANT_PHONE = "+255700000097"
 SEED_STAFF_PHONE = "+255700000099"
 SEED_SCOUT_PHONE = "+255711000002"
 # Own number so demo requests never use up a real user's daily request limit.
@@ -94,7 +96,12 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING("Demo data already exists. Use --reset to recreate it."))
                 return
             demo_requests.delete()
-            ViewingBooking.objects.filter(listing__landlord__in=demo_landlords).delete()
+            # Deposits protect their bookings, so money rows go first (Phase 4).
+            on_demo = {"listing__landlord__in": demo_landlords}
+            RentCredit.objects.filter(**on_demo).delete()
+            PaymentAttempt.objects.filter(deposit__listing__landlord__in=demo_landlords).delete()
+            Deposit.objects.filter(**on_demo).delete()
+            ViewingBooking.objects.filter(**on_demo).delete()
             Listing.objects.filter(landlord__in=demo_landlords).delete()
             demo_landlords.delete()
 
@@ -168,13 +175,15 @@ class Command(BaseCommand):
 
         ViewingSettings.current()
         assigned = self.seed_scouting()
+        self.seed_deposits(staff)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
             f"{plan.count(Listing.Status.VERIFIED)} verified / {plan.count(Listing.Status.DRAFT)} draft / "
             f"{plan.count(Listing.Status.RENTED)} rented listings, "
             f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE}); "
-            f"viewing windows Mon–Sat 09:00–12:00 and 15:00–18:00."
+            f"viewing windows Mon–Sat 09:00–12:00 and 15:00–18:00; "
+            f"demo tenant {SEED_TENANT_PHONE} with a held and a credited deposit."
         ))
 
     def seed_scouting(self) -> int:
@@ -205,3 +214,40 @@ class Command(BaseCommand):
             )
             assigned += assign
         return assigned
+
+    def seed_deposits(self, staff) -> None:
+        """Phase 4: a demo tenant with an upcoming paid viewing (held) and a past one credited to rent."""
+        tenant = User.objects.filter(phone=SEED_TENANT_PHONE).first() or User.objects.create_user(
+            SEED_TENANT_PHONE, full_name="Demo Tenant"
+        )
+        amount = DepositSettings.current().amount_tsh
+        first, second = Listing.verified.filter(landlord__notes=SEED_TAG).order_by("id")[:2]
+        today = timezone.localdate()
+        upcoming_day = today + timedelta(days=1)
+        while upcoming_day.weekday() == 6:  # no windows on Sunday
+            upcoming_day += timedelta(days=1)
+        tz = timezone.get_current_timezone()
+        now = timezone.now()
+        slot = ViewingSettings.current().slot_minutes
+        for listing, day, booking_status, deposit_status in [
+            (first, upcoming_day, ViewingBooking.Status.CONFIRMED, Deposit.Status.HELD),
+            (second, today - timedelta(days=3), ViewingBooking.Status.ATTENDED, Deposit.Status.CREDITED),
+        ]:
+            start = datetime.combine(day, time(10), tzinfo=tz)
+            booking = ViewingBooking.objects.create(
+                tenant=tenant, listing=listing, starts_at=start, ends_at=start + timedelta(minutes=slot),
+                status=booking_status,
+            )
+            settled = deposit_status == Deposit.Status.CREDITED
+            deposit = Deposit.objects.create(
+                booking=booking, tenant=tenant, listing=listing, amount_tsh=amount, provider="mpesa",
+                payer_phone="+255754123456", status=deposit_status, held_at=now,
+                settled_at=now if settled else None, settled_by=staff if settled else None,
+            )
+            PaymentAttempt.objects.create(
+                deposit=deposit, direction=PaymentAttempt.Direction.COLLECT, amount_tsh=amount,
+                received_amount_tsh=amount, status=PaymentAttempt.Status.SUCCEEDED,
+                provider_ref=f"DEMO-{booking.pk}", resolved_at=now,
+            )
+            if settled:
+                RentCredit.objects.create(deposit=deposit, tenant=tenant, listing=listing, amount_tsh=amount)

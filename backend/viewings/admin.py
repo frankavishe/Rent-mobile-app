@@ -23,7 +23,9 @@ class NotificationLogInline(admin.TabularInline):
 
 @admin.register(ViewingBooking)
 class ViewingBookingAdmin(admin.ModelAdmin):
-    list_display = ["id", "starts_at", "listing", "tenant", "status", "alert_ok", "created_at"]
+    list_display = [
+        "id", "starts_at", "listing", "tenant", "status", "deposit_status", "alert_ok", "created_at",
+    ]
     list_filter = ["status", ("starts_at", admin.DateFieldListFilter), "listing__neighborhood"]
     search_fields = ["listing__title", "tenant__phone", "tenant__full_name"]
     date_hierarchy = "starts_at"
@@ -34,7 +36,10 @@ class ViewingBookingAdmin(admin.ModelAdmin):
     ]
     fields = readonly_fields
     inlines = [NotificationLogInline]
-    actions = ["action_cancel", "action_mark_attended", "action_mark_no_show"]
+    actions = [
+        "action_cancel", "action_mark_attended", "action_mark_attended_taking_room",
+        "action_mark_no_show",
+    ]
 
     def has_add_permission(self, request):
         return False
@@ -48,7 +53,16 @@ class ViewingBookingAdmin(admin.ModelAdmin):
         return any(n.ok for n in logs) if logs else None
 
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related("notifications")
+        return super().get_queryset(request).select_related("deposit").prefetch_related("notifications")
+
+    @admin.display(description="Deposit")
+    def deposit_status(self, obj):
+        from django.core.exceptions import ObjectDoesNotExist
+
+        try:
+            return obj.deposit.get_status_display()
+        except ObjectDoesNotExist:
+            return "—"
 
     @admin.action(description="Cancel (notifies tenant and landlord/caretaker)")
     def action_cancel(self, request, queryset):
@@ -82,11 +96,18 @@ class ViewingBookingAdmin(admin.ModelAdmin):
         if done:
             self.message_user(request, f"{done} viewing(s) marked {label}.", messages.SUCCESS)
 
-    @admin.action(description="Mark attended")
+    @admin.action(description="Mark attended (refunds the deposit)")
     def action_mark_attended(self, request, queryset):
         self._mark(request, queryset, services.mark_attended, "attended")
 
-    @admin.action(description="Mark no-show")
+    @admin.action(description="Mark attended – taking the room (deposit becomes rent credit)")
+    def action_mark_attended_taking_room(self, request, queryset):
+        def taking_room(booking, staff):
+            return services.mark_attended(booking, staff, taking_room=True)
+
+        self._mark(request, queryset, taking_room, "attended – taking the room")
+
+    @admin.action(description="Mark no-show (forfeits the deposit)")
     def action_mark_no_show(self, request, queryset):
         self._mark(request, queryset, services.mark_no_show, "no-show")
 

@@ -53,11 +53,13 @@ class BlockedDate(models.Model):
 
 class ViewingBooking(models.Model):
     class Status(models.TextChoices):
+        AWAITING_PAYMENT = "awaiting_payment", "Awaiting payment"
         CONFIRMED = "confirmed", "Confirmed"
         CANCELLED_TENANT = "cancelled_tenant", "Cancelled by tenant"
         CANCELLED_STAFF = "cancelled_staff", "Cancelled by staff"
         ATTENDED = "attended", "Attended"
         NO_SHOW = "no_show", "No-show"
+        EXPIRED = "expired", "Expired (not paid)"
 
     tenant = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="viewing_bookings"
@@ -78,6 +80,8 @@ class ViewingBooking(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    # Phase 4: while awaiting_payment, the slot is held until this time (research R3).
+    hold_expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -86,8 +90,8 @@ class ViewingBooking(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["listing", "starts_at"],
-                condition=Q(status="confirmed"),
-                name="one_confirmed_booking_per_slot",
+                condition=Q(status__in=["awaiting_payment", "confirmed"]),
+                name="one_active_booking_per_slot",
             )
         ]
         indexes = [
@@ -107,6 +111,10 @@ class NotificationLog(models.Model):
         CONFIRMATION = "confirmation", "Confirmation"
         REMINDER = "reminder", "Reminder"
         CANCELLATION = "cancellation", "Cancellation"
+        PAYMENT_FAILED = "payment_failed", "Payment failed"
+        REFUNDED = "refunded", "Deposit refunded"
+        FORFEITED = "forfeited", "Deposit forfeited"
+        CREDITED = "credited", "Deposit credited"
 
     class Role(models.TextChoices):
         LANDLORD = "landlord", "Landlord"

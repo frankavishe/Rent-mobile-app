@@ -59,6 +59,13 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/my-viewings'),
             ),
             ListTile(
+              key: const ValueKey('settings-deposits'),
+              leading: const Icon(Icons.payments_outlined),
+              title: Text(t.depositsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/deposits'),
+            ),
+            ListTile(
               key: const ValueKey('settings-my-requests'),
               leading: const Icon(Icons.home_work_outlined),
               title: Text(t.myRequestsTitle),

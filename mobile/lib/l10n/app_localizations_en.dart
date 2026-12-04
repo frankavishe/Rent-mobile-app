@@ -642,7 +642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewingTimesNote =>
-      'Times are Dar es Salaam time. Viewing is free.';
+      'Times are Dar es Salaam time. A refundable deposit holds your time.';
 
   @override
   String get viewingNoSlots =>
@@ -757,4 +757,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotCancellable => 'This viewing can no longer be cancelled.';
+
+  @override
+  String get payTitle => 'Pay the viewing deposit';
+
+  @override
+  String payAmount(String amount) {
+    return 'Deposit: $amount';
+  }
+
+  @override
+  String get payRules =>
+      'You get it back if you cancel in time or attend. It counts toward rent if you take the room. You lose it if you don\'t show up.';
+
+  @override
+  String get payWallet => 'Pay with';
+
+  @override
+  String get payPhone => 'Phone number to pay from';
+
+  @override
+  String get payPhoneInvalid => 'Enter a Tanzanian mobile number.';
+
+  @override
+  String paySubmit(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get walletMpesa => 'M-Pesa';
+
+  @override
+  String get walletAirtel => 'Airtel Money';
+
+  @override
+  String get walletMixx => 'Mixx by Yas';
+
+  @override
+  String get paymentWaitTitle => 'Confirm the payment';
+
+  @override
+  String paymentWaitBody(String amount) {
+    return 'Check your phone and enter your PIN to pay $amount. We hold the time for you until then.';
+  }
+
+  @override
+  String paymentWaitCountdown(String time) {
+    return 'Time left: $time';
+  }
+
+  @override
+  String get paymentFailedTitle => 'Payment not completed';
+
+  @override
+  String get paymentFailedBody =>
+      'The viewing was not booked and no money was taken.';
+
+  @override
+  String get paymentPickAnother => 'Pick another time';
+
+  @override
+  String get viewingStatusAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get viewingStatusExpired => 'Not paid';
+
+  @override
+  String get errorPaymentInProgress =>
+      'Finish or cancel your other deposit payment first.';
+
+  @override
+  String get errorPaymentUnavailable =>
+      'The payment service is unavailable. Please try again shortly.';
+
+  @override
+  String get errorInvalidPhone =>
+      'Enter a valid Tanzanian mobile number to pay from.';
+
+  @override
+  String get depositStatusAwaitingPayment => 'Deposit: awaiting payment';
+
+  @override
+  String get depositStatusPaymentFailed => 'Deposit: not paid';
+
+  @override
+  String get depositStatusHeld => 'Deposit held';
+
+  @override
+  String get depositStatusRefundInProgress => 'Refund in progress';
+
+  @override
+  String get depositStatusRefunded => 'Deposit refunded';
+
+  @override
+  String get depositStatusForfeited => 'Deposit lost';
+
+  @override
+  String get depositStatusCredited => 'Credited to rent';
+
+  @override
+  String depositHeldAmount(String amount) {
+    return 'Deposit held: $amount';
+  }
+
+  @override
+  String get depositRuleCancel =>
+      'Cancel now and you get the full deposit back.';
+
+  @override
+  String get depositRuleAttend =>
+      'Attend the viewing to get your deposit back. If you don\'t show up, you lose it.';
+
+  @override
+  String get depositsTitle => 'Deposits';
+
+  @override
+  String get depositsEmpty =>
+      'No deposits yet. You pay one when you book a viewing.';
+
+  @override
+  String depositsCreditTotal(String amount) {
+    return 'Rent credit: $amount';
+  }
+
+  @override
+  String depositPaidFrom(String wallet, String phone) {
+    return '$wallet $phone';
+  }
 }

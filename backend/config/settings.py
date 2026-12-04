@@ -10,6 +10,7 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     SMS_BACKEND=(str, "accounts.sms.ConsoleSmsBackend"),
     WHATSAPP_BACKEND=(str, "viewings.messaging.ConsoleWhatsAppBackend"),
+    MOBILE_MONEY_BACKEND=(str, "deposits.gateway.ConsoleMobileMoneyBackend"),
 )
 environ.Env.read_env(BASE_DIR.parent / ".env", overwrite=False)
 
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
     "listings",
     "scouting",
     "viewings",
+    "deposits",
 ]
 
 MIDDLEWARE = [
@@ -109,6 +111,10 @@ SIMPLE_JWT = {
 SMS_BACKEND = env("SMS_BACKEND")
 # Viewing alerts (Phase 3): WhatsApp channel of the messaging gateway (viewings.messaging).
 WHATSAPP_BACKEND = env("WHATSAPP_BACKEND")
+# Commitment deposit (Phase 4): mobile-money gateway (deposits.gateway) and the shared secret
+# that signs provider callbacks (POST /api/v1/payments/callback/).
+MOBILE_MONEY_BACKEND = env("MOBILE_MONEY_BACKEND")
+PAYMENT_CALLBACK_SECRET = env("PAYMENT_CALLBACK_SECRET", default="dev-secret")
 
 OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5

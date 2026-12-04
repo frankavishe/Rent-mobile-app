@@ -30,7 +30,7 @@ services:
   scheduler:
     build: ./backend
     env_file: .env
-    command: sh -c "while true; do python manage.py send_viewing_reminders; sleep 300; done"
+    command: sh -c "while true; do python manage.py send_viewing_reminders; python manage.py process_deposits; sleep 60; done"
     volumes:
       - ./backend:/app
       - media:/app/media

@@ -8,7 +8,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from listings.models import Listing
-from tests.conftest import local_at
+from tests.conftest import book_viewing, collect_attempt, local_at, settle
 from viewings.models import ViewingBooking, ViewingSettings
 
 pytestmark = pytest.mark.django_db
@@ -17,7 +17,11 @@ URL = "/api/v1/viewings/"
 
 
 def book(client, listing, start):
-    return client.post(URL, {"listing": listing.pk, "starts_at": start.isoformat()}, format="json")
+    """Book and pay the deposit (Phase 4), so Phase 3 rules are tested on confirmed bookings."""
+    res = book_viewing(client, listing, start)
+    if res.status_code == 201:
+        settle(collect_attempt(res.json()["id"]))
+    return res
 
 
 def make_named(phone, name="Tenant"):
@@ -29,10 +33,11 @@ def test_books_a_free_slot(named_client, bookable_listing):
     res = book(named_client, bookable_listing, start)
     assert res.status_code == 201, res.content
     body = res.json()
-    assert body["status"] == "confirmed"
+    assert body["status"] == "awaiting_payment"
     assert body["listing"]["id"] == bookable_listing.pk
     assert body["can_cancel"] is True
     booking = ViewingBooking.objects.get()
+    assert booking.status == "confirmed"  # after the deposit was paid
     assert booking.starts_at == start
     assert booking.ends_at == start + timedelta(minutes=30)
 

@@ -1,5 +1,6 @@
 import pytest
 from django.core.management import call_command
+from django.utils import timezone
 
 from accounts.models import User
 from listings.models import Landlord, Listing, Neighborhood
@@ -60,5 +61,20 @@ def test_seed_demo_viewing_windows_and_reset_with_bookings():
     start = local_at(1, 9)
     ViewingBooking.objects.create(tenant=tenant, listing=verified.first(), starts_at=start, ends_at=start)
     call_command("seed_demo", reset=True)
-    assert ViewingBooking.objects.count() == 0
+    assert not ViewingBooking.objects.filter(tenant=tenant).exists()
+    assert counts() == {"verified": 20, "draft": 3, "rented": 1}
+
+
+def test_seed_demo_deposits_and_reset_with_payments():
+    from deposits.models import Deposit, PaymentAttempt, RentCredit
+
+    call_command("seed_demo")
+    tenant = User.objects.get(phone="+255700000097")
+    assert sorted(Deposit.objects.filter(tenant=tenant).values_list("status", flat=True)) == ["credited", "held"]
+    assert RentCredit.objects.get().amount_tsh == 5000
+    assert PaymentAttempt.objects.count() == 2
+    held = Deposit.objects.get(status="held")
+    assert held.booking.status == "confirmed" and held.booking.starts_at > timezone.now()
+    call_command("seed_demo", reset=True)
+    assert Deposit.objects.count() == 2 and RentCredit.objects.count() == 1
     assert counts() == {"verified": 20, "draft": 3, "rented": 1}

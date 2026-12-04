@@ -1,13 +1,20 @@
-"""Viewing workflow (Phase 3). Every status change and message goes through here.
+"""Viewing workflow (Phases 3–4). Every booking status change and message goes through here.
 
-Views and admin actions call these functions and never set statuses directly.
+Views and admin actions call these functions and never set statuses directly. Since Phase 4 a
+booking starts ``awaiting_payment`` and holds its slot until the deposit is paid; the money side
+of every booking event is delegated to ``deposits.services`` (research R4, R6).
 """
 import logging
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
+
+from deposits import gateway as deposit_gateway
+from deposits import services as deposits
+from deposits.models import Deposit, Provider
 
 from accounts.phone import InvalidPhone, normalize_tz_phone
 from listings.models import Listing
@@ -18,6 +25,8 @@ from .models import BlockedDate, NotificationLog, ViewingBooking, ViewingSetting
 logger = logging.getLogger("dalali.viewings")
 
 CONFIRMED = ViewingBooking.Status.CONFIRMED
+AWAITING = ViewingBooking.Status.AWAITING_PAYMENT
+EXPIRED = ViewingBooking.Status.EXPIRED
 
 
 class BookingError(Exception):
@@ -65,6 +74,26 @@ class CancelCutoffPassed(BookingError):
     detail = "It is too close to the viewing to cancel in the app. Please contact support."
 
 
+class InvalidProvider(BookingError):
+    code = "invalid_provider"
+    detail = "Choose M-Pesa, Airtel Money or Mixx by Yas."
+
+
+class InvalidPayerPhone(BookingError):
+    code = "invalid_phone"
+    detail = "Enter a valid Tanzanian mobile number to pay from."
+
+
+class PaymentInProgress(BookingError):
+    code = "payment_in_progress"
+    detail = "Finish or cancel your other deposit payment first."
+
+
+class PaymentUnavailable(BookingError):
+    code = "payment_unavailable"
+    detail = "The payment service is unavailable. Please try again shortly."
+
+
 class BookingActionRefused(Exception):
     """Admin-side refusal (e.g. marking a future booking as no-show)."""
 
@@ -74,6 +103,11 @@ class BookingActionRefused(Exception):
 
 def _now(now):
     return now or timezone.now()
+
+
+def live_q(now):
+    """Bookings that occupy their slot: confirmed, or awaiting payment with the hold still on."""
+    return Q(status=CONFIRMED) | Q(status=AWAITING, hold_expires_at__gt=now)
 
 
 def bookable_range(now=None, settings_=None):
@@ -110,7 +144,7 @@ def free_slots(listing, from_date=None, to_date=None, now=None):
     )
     taken = set(
         ViewingBooking.objects.filter(
-            listing=listing, status=CONFIRMED, starts_at__gte=range_start, starts_at__lt=range_end
+            live_q(now), listing=listing, starts_at__gte=range_start, starts_at__lt=range_end
         ).values_list("starts_at", flat=True)
     )
     earliest = now + timedelta(minutes=s.min_notice_minutes)
@@ -149,43 +183,120 @@ def is_free_slot(listing, starts_at, now=None):
 
 
 def _upcoming(qs, now):
-    return qs.filter(status=CONFIRMED, starts_at__gte=now)
+    return qs.filter(live_q(now), starts_at__gte=now)
 
 
-def create_booking(tenant, listing, starts_at, now=None):
-    """Book ``starts_at`` on a verified ``listing`` for ``tenant`` (data-model.md rules)."""
+def _expire(booking, now, *, notify):
+    """awaiting_payment -> expired on a locked booking; the deposit becomes payment_failed."""
+    booking.status = EXPIRED
+    booking.hold_expires_at = None
+    booking.save(update_fields=["status", "hold_expires_at", "updated_at"])
+    deposit = Deposit.objects.select_for_update().filter(booking=booking).first()
+    if deposit is not None:
+        deposits.mark_payment_failed(deposit)
+    if notify:
+        booking_id = booking.pk
+        transaction.on_commit(lambda: _notify_payment_failed(booking_id))
+
+
+def expire_holds(now=None, *, queryset=None):
+    """Expire every awaiting_payment booking whose hold has ended (research R5). Idempotent."""
+    now = _now(now)
+    qs = queryset if queryset is not None else ViewingBooking.objects.all()
+    stale = list(
+        qs.filter(status=AWAITING, hold_expires_at__lte=now).values_list("pk", flat=True)
+    )
+    expired = 0
+    for pk in stale:
+        with transaction.atomic():
+            booking = ViewingBooking.objects.select_for_update().get(pk=pk)
+            if booking.status == AWAITING and booking.hold_expires_at and booking.hold_expires_at <= now:
+                _expire(booking, now, notify=True)
+                expired += 1
+    return expired
+
+
+def create_booking(tenant, listing, starts_at, provider, payer_phone, now=None):
+    """Hold ``starts_at`` on a verified ``listing`` and ask for the deposit (data-model.md).
+
+    The booking is created ``awaiting_payment``; it is confirmed by ``payment_settled`` once the
+    provider reports the payment. A gateway outage rolls everything back (research R4).
+    """
     now = _now(now)
     if not Listing.verified.filter(pk=listing.pk).exists():
         raise Listing.DoesNotExist()
+    if provider not in Provider.values:
+        raise InvalidProvider()
+    try:
+        payer_phone = normalize_tz_phone(payer_phone)
+    except InvalidPhone as exc:
+        raise InvalidPayerPhone() from exc
     s = ViewingSettings.current()
     ends_at = starts_at + timedelta(minutes=s.slot_minutes)
+
+    # Lapsed holds on this slot or of this tenant must not block a new booking (research R3).
+    expire_holds(
+        now,
+        queryset=ViewingBooking.objects.filter(Q(listing=listing, starts_at=starts_at) | Q(tenant=tenant)),
+    )
 
     with transaction.atomic():
         user_model = get_user_model()
         tenant = user_model.objects.select_for_update().get(pk=tenant.pk)
         if not tenant.full_name.strip():
             raise NameRequired()
-        if ViewingBooking.objects.filter(listing=listing, starts_at=starts_at, status=CONFIRMED).exists():
+        mine = ViewingBooking.objects.filter(tenant=tenant)
+        if mine.filter(status=AWAITING, hold_expires_at__gt=now).exists():
+            raise PaymentInProgress()
+        if ViewingBooking.objects.filter(live_q(now), listing=listing, starts_at=starts_at).exists():
             raise SlotTaken()
         if not is_free_slot(listing, starts_at, now):
             raise SlotUnavailable()
-        mine = ViewingBooking.objects.filter(tenant=tenant, status=CONFIRMED)
-        if mine.filter(starts_at__lt=ends_at, ends_at__gt=starts_at).exists():
+        live_mine = mine.filter(live_q(now))
+        if live_mine.filter(starts_at__lt=ends_at, ends_at__gt=starts_at).exists():
             raise OverlappingBooking()
         upcoming = _upcoming(mine, now)
         if upcoming.filter(listing=listing).exists():
             raise ListingAlreadyBooked()
         if upcoming.count() >= s.max_upcoming:
             raise TooManyBookings()
+        from deposits.models import DepositSettings
+
+        window = DepositSettings.current().payment_window_minutes
         try:
             with transaction.atomic():
                 booking = ViewingBooking.objects.create(
-                    tenant=tenant, listing=listing, starts_at=starts_at, ends_at=ends_at
+                    tenant=tenant, listing=listing, starts_at=starts_at, ends_at=ends_at,
+                    status=AWAITING, hold_expires_at=now + timedelta(minutes=window),
                 )
         except IntegrityError as exc:
             raise SlotTaken() from exc
-        transaction.on_commit(lambda: _notify_booked(booking.pk))
+        try:
+            with transaction.atomic():
+                deposits.start_payment(booking, provider, payer_phone)
+        except IntegrityError as exc:
+            raise PaymentInProgress() from exc
+        except (deposit_gateway.GatewayUnavailable, deposit_gateway.GatewayRejected) as exc:
+            logger.warning("Deposit collect failed for tenant %s: %s", tenant.pk, exc)
+            raise PaymentUnavailable() from exc
     return booking
+
+
+def payment_settled(booking, ok, now=None):
+    """Called by ``deposits.services.apply_result``. Returns True if the booking was confirmed."""
+    now = _now(now)
+    booking = ViewingBooking.objects.select_for_update().get(pk=booking.pk)
+    if booking.status != AWAITING:
+        return False
+    if not ok:
+        _expire(booking, now, notify=True)
+        return False
+    booking.status = CONFIRMED
+    booking.hold_expires_at = None
+    booking.save(update_fields=["status", "hold_expires_at", "updated_at"])
+    booking_id = booking.pk
+    transaction.on_commit(lambda: _notify_booked(booking_id))
+    return True
 
 
 def _notify_booked(booking_id):
@@ -197,9 +308,24 @@ def _notify_booked(booking_id):
         messages.render("alert", lang, booking=booking, tenant_name=tenant.full_name),
     )
     tenant_lang = messages.lang_or_default(tenant.preferred_language)
+    deposit = Deposit.objects.filter(booking=booking).first()
     _deliver(
         booking, NotificationLog.Kind.CONFIRMATION, NotificationLog.Role.TENANT, tenant.phone,
-        messaging.SMS, tenant_lang, messages.render("confirmation", tenant_lang, booking=booking),
+        messaging.SMS, tenant_lang,
+        messages.render(
+            "confirmation", tenant_lang, booking=booking,
+            amount_tsh=deposit.amount_tsh if deposit else None,
+        ),
+    )
+
+
+def _notify_payment_failed(booking_id):
+    booking = _load(booking_id)
+    lang = messages.lang_or_default(booking.tenant.preferred_language)
+    _deliver(
+        booking, NotificationLog.Kind.PAYMENT_FAILED, NotificationLog.Role.TENANT,
+        booking.tenant.phone, messaging.SMS, lang,
+        messages.render("payment_failed", lang, booking=booking),
     )
 
 
@@ -269,10 +395,17 @@ def _notify_cancelled(booking_id, *, tell_tenant):
 
 
 def can_cancel(booking, now=None):
+    if booking.status == AWAITING:
+        return True
     s = ViewingSettings.current()
     return booking.status == CONFIRMED and _now(now) <= booking.starts_at - timedelta(
         minutes=s.cancel_cutoff_minutes
     )
+
+
+def _deposit_of(booking):
+    """The booking's deposit, or None for bookings made before Phase 4."""
+    return Deposit.objects.filter(booking=booking).first()
 
 
 def is_location_revealed(booking, now=None):
@@ -286,6 +419,10 @@ def cancel_by_tenant(booking, now=None):
     now = _now(now)
     with transaction.atomic():
         booking = ViewingBooking.objects.select_for_update().get(pk=booking.pk)
+        if booking.status == AWAITING:
+            # Not paid yet: release the hold, nothing to refund (a late payment is refunded).
+            _expire(booking, now, notify=False)
+            return booking
         if booking.status != CONFIRMED:
             raise NotCancellable()
         if not can_cancel(booking, now):
@@ -294,6 +431,9 @@ def cancel_by_tenant(booking, now=None):
         booking.cancelled_at = now
         booking.cancelled_by_id = booking.tenant_id
         booking.save(update_fields=["status", "cancelled_at", "cancelled_by", "updated_at"])
+        deposit = _deposit_of(booking)
+        if deposit is not None and deposit.status == Deposit.Status.HELD:
+            deposits.refund(deposit)
         transaction.on_commit(lambda: _notify_cancelled(booking.pk, tell_tenant=False))
     return booking
 
@@ -345,11 +485,15 @@ def cancel_by_staff(booking, staff, reason, now=None):
         booking.save(
             update_fields=["status", "cancelled_at", "cancelled_by", "cancel_reason", "updated_at"]
         )
+        deposit = _deposit_of(booking)
+        if deposit is not None and deposit.status == Deposit.Status.HELD:
+            deposits.refund(deposit, by=staff)
         transaction.on_commit(lambda: _notify_cancelled(booking.pk, tell_tenant=True))
     return booking
 
 
-def _mark(booking, staff, status, now):
+def _mark(booking, staff, status, now, settle=None):
+    """Mark a past confirmed booking; ``settle(deposit)`` applies the deposit outcome (R6)."""
     now = _now(now)
     with transaction.atomic():
         booking = ViewingBooking.objects.select_for_update().get(pk=booking.pk)
@@ -361,15 +505,30 @@ def _mark(booking, staff, status, now):
         booking.marked_at = now
         booking.marked_by = staff
         booking.save(update_fields=["status", "marked_at", "marked_by", "updated_at"])
+        deposit = _deposit_of(booking)
+        if deposit is not None and settle is not None:
+            try:
+                settle(deposit)
+            except deposits.DepositActionRefused as exc:
+                raise BookingActionRefused(str(exc)) from exc
     return booking
 
 
-def mark_attended(booking, staff, now=None):
-    return _mark(booking, staff, ViewingBooking.Status.ATTENDED, now)
+def mark_attended(booking, staff, now=None, *, taking_room=False):
+    """Attended: refund the deposit, or credit it to rent when the tenant takes the room."""
+    if taking_room:
+        settle = lambda d: deposits.credit(d, by=staff, now=now)  # noqa: E731
+    else:
+        settle = lambda d: deposits.refund(d, by=staff)  # noqa: E731
+    return _mark(booking, staff, ViewingBooking.Status.ATTENDED, now, settle)
 
 
 def mark_no_show(booking, staff, now=None):
-    return _mark(booking, staff, ViewingBooking.Status.NO_SHOW, now)
+    """No-show: the deposit is forfeited (clarification 2026-12-04)."""
+    return _mark(
+        booking, staff, ViewingBooking.Status.NO_SHOW, now,
+        lambda d: deposits.forfeit(d, by=staff, now=now),
+    )
 
 
 def upcoming_for_listing(listing, dates=None, now=None):

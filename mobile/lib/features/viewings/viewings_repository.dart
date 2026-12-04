@@ -10,26 +10,40 @@ class ViewingsRepository {
 
   final Dio _dio;
 
-  /// Days with free slots for a verified listing (public).
-  Future<List<SlotDay>> slots(int listingId) => _guard(() async {
+  /// Days with free slots for a verified listing (public), and the deposit amount.
+  Future<SlotsResult> slots(int listingId) => _guard(() async {
     final res = await _dio.get<Map<String, dynamic>>(
       'listings/$listingId/viewing-slots/',
     );
-    return [
-      for (final d in res.data!['days'] as List)
-        SlotDay.fromJson(d as Map<String, dynamic>),
-    ];
+    return SlotsResult(
+      days: [
+        for (final d in res.data!['days'] as List)
+          SlotDay.fromJson(d as Map<String, dynamic>),
+      ],
+      depositAmountTsh: res.data!['deposit_amount_tsh'] as int? ?? 0,
+    );
   });
 
-  /// Throws [ApiException] (`slot_taken`, `name_required`, `too_many_bookings`, ...).
-  Future<MyViewing> book({required int listingId, required String startsAt}) =>
-      _guard(() async {
-        final res = await _dio.post<Map<String, dynamic>>(
-          'viewings/',
-          data: {'listing': listingId, 'starts_at': startsAt},
-        );
-        return MyViewing.fromJson(res.data!);
-      });
+  /// Holds the slot and sends a payment prompt to [payerPhone]; the booking comes back
+  /// `awaiting_payment`. Throws [ApiException] (`slot_taken`, `name_required`,
+  /// `payment_in_progress`, `payment_unavailable`, ...).
+  Future<MyViewing> book({
+    required int listingId,
+    required String startsAt,
+    required WalletProvider provider,
+    required String payerPhone,
+  }) => _guard(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      'viewings/',
+      data: {
+        'listing': listingId,
+        'starts_at': startsAt,
+        'provider': provider.api,
+        'payer_phone': payerPhone,
+      },
+    );
+    return MyViewing.fromJson(res.data!);
+  });
 
   /// `scope` is `upcoming` or `past`.
   Future<PageResult<MyViewing>> mine({required String scope, int page = 1}) =>

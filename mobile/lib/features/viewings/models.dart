@@ -1,16 +1,83 @@
 enum ViewingStatus {
+  awaitingPayment('awaiting_payment'),
   confirmed('confirmed'),
   cancelledTenant('cancelled_tenant'),
   cancelledStaff('cancelled_staff'),
   attended('attended'),
-  noShow('no_show');
+  noShow('no_show'),
+  expired('expired');
 
   const ViewingStatus(this.api);
 
   final String api;
 
+  /// Unknown values fall back to [expired] so an unrecognised state never looks confirmed.
   static ViewingStatus fromApi(String? value) => ViewingStatus.values
-      .firstWhere((s) => s.api == value, orElse: () => ViewingStatus.confirmed);
+      .firstWhere((s) => s.api == value, orElse: () => ViewingStatus.expired);
+}
+
+/// Mobile-money wallets the deposit can be paid from.
+enum WalletProvider {
+  mpesa('mpesa'),
+  airtel('airtel'),
+  mixx('mixx');
+
+  const WalletProvider(this.api);
+
+  final String api;
+
+  static WalletProvider? fromApi(String? value) =>
+      WalletProvider.values.where((w) => w.api == value).firstOrNull;
+}
+
+/// The deposit status a tenant sees (refund pending and failed both read "in progress").
+enum DepositStatus {
+  awaitingPayment('awaiting_payment'),
+  paymentFailed('payment_failed'),
+  held('held'),
+  refundInProgress('refund_in_progress'),
+  refunded('refunded'),
+  forfeited('forfeited'),
+  credited('credited');
+
+  const DepositStatus(this.api);
+
+  final String api;
+
+  static DepositStatus fromApi(String? value) => DepositStatus.values
+      .firstWhere((s) => s.api == value, orElse: () => DepositStatus.paymentFailed);
+}
+
+class DepositSummary {
+  const DepositSummary({
+    required this.id,
+    required this.status,
+    required this.amountTsh,
+    required this.provider,
+    required this.payerPhoneMasked,
+  });
+
+  final int id;
+  final DepositStatus status;
+  final int amountTsh;
+  final WalletProvider? provider;
+  final String payerPhoneMasked;
+
+  factory DepositSummary.fromJson(Map<String, dynamic> json) => DepositSummary(
+    id: json['id'] as int,
+    status: DepositStatus.fromApi(json['status'] as String?),
+    amountTsh: json['amount_tsh'] as int,
+    provider: WalletProvider.fromApi(json['provider'] as String?),
+    payerPhoneMasked: json['payer_phone_masked'] as String? ?? '',
+  );
+}
+
+/// Free slots plus the deposit asked for when booking one.
+class SlotsResult {
+  const SlotsResult({required this.days, required this.depositAmountTsh});
+
+  final List<SlotDay> days;
+  final int depositAmountTsh;
 }
 
 /// A free slot. [startsAtRaw] is sent back to the server unchanged.
@@ -83,6 +150,8 @@ class MyViewing {
     required this.locationRevealed,
     this.exactLat,
     this.exactLng,
+    this.holdExpiresAt,
+    this.deposit,
   });
 
   final int id;
@@ -97,6 +166,12 @@ class MyViewing {
   final double? exactLat;
   final double? exactLng;
 
+  /// While [ViewingStatus.awaitingPayment]: when the slot hold ends.
+  final DateTime? holdExpiresAt;
+
+  /// Null for bookings made before deposits existed.
+  final DepositSummary? deposit;
+
   factory MyViewing.fromJson(Map<String, dynamic> json) => MyViewing(
     id: json['id'] as int,
     status: ViewingStatus.fromApi(json['status'] as String?),
@@ -107,5 +182,11 @@ class MyViewing {
     locationRevealed: json['location_revealed'] as bool? ?? false,
     exactLat: (json['exact_lat'] as num?)?.toDouble(),
     exactLng: (json['exact_lng'] as num?)?.toDouble(),
+    holdExpiresAt: json['hold_expires_at'] == null
+        ? null
+        : DateTime.parse(json['hold_expires_at'] as String),
+    deposit: json['deposit'] == null
+        ? null
+        : DepositSummary.fromJson(json['deposit'] as Map<String, dynamic>),
   );
 }

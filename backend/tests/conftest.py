@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from accounts.sms import LocmemSmsBackend
+from deposits.gateway import LocmemMobileMoneyBackend
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
 from viewings.messaging import LocmemWhatsAppBackend
 
@@ -21,6 +22,12 @@ def _test_settings(settings, tmp_path):
     settings.PRIVATE_MEDIA_ROOT = tmp_path / "private"
     LocmemSmsBackend.outbox.clear()
     LocmemWhatsAppBackend.outbox.clear()
+    settings.MOBILE_MONEY_BACKEND = "deposits.gateway.LocmemMobileMoneyBackend"
+    settings.PAYMENT_CALLBACK_SECRET = CALLBACK_SECRET
+    LocmemMobileMoneyBackend.reset()
+
+
+CALLBACK_SECRET = "test-secret"
 
 
 @pytest.fixture
@@ -254,3 +261,69 @@ def local_at(days_ahead, hour, minute=0):
 
     day = timezone.localdate() + timedelta(days=days_ahead)
     return timezone.make_aware(datetime(day.year, day.month, day.day, hour, minute))
+
+
+# --- Phase 4: deposits ---
+
+PAYER_PHONE = "+255754123456"
+
+
+def sign_callback(body: bytes, secret: str = CALLBACK_SECRET) -> str:
+    import hashlib
+    import hmac
+
+    return hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+
+def post_callback(client, payload, *, secret=CALLBACK_SECRET, signature=None):
+    import json
+
+    body = json.dumps(payload).encode()
+    headers = {} if signature == "" else {"HTTP_X_DALALI_SIGNATURE": signature or sign_callback(body, secret)}
+    return client.post(
+        "/api/v1/payments/callback/", data=body, content_type="application/json", **headers
+    )
+
+
+def book_viewing(client, listing, start, provider="mpesa", payer_phone=PAYER_PHONE):
+    """POST /viewings/ with a deposit payment (booking starts awaiting_payment)."""
+    return client.post(
+        "/api/v1/viewings/",
+        {"listing": listing.pk, "starts_at": start.isoformat(), "provider": provider,
+         "payer_phone": payer_phone},
+        format="json",
+    )
+
+
+def collect_attempt(booking_id):
+    from deposits.models import PaymentAttempt
+
+    return PaymentAttempt.objects.get(deposit__booking_id=booking_id, direction="collect")
+
+
+def settle(attempt, ok=True, amount=None):
+    """Resolve a pending attempt as the provider would (through the service, not HTTP)."""
+    from deposits import services as deposit_services
+
+    return deposit_services.apply_result(
+        attempt.request_id, ok, provider_ref=f"REF-{attempt.pk}",
+        amount_tsh=attempt.amount_tsh if amount is None else amount,
+        error="" if ok else "Declined by payer",
+    )
+
+
+def book_and_pay(client, listing, start, **kwargs):
+    """Book through the API and approve the deposit; returns the booking response after payment."""
+    res = book_viewing(client, listing, start, **kwargs)
+    assert res.status_code == 201, res.content
+    settle(collect_attempt(res.json()["id"]))
+    return client.get(f"/api/v1/me/viewings/{res.json()['id']}/")
+
+
+@pytest.fixture
+def paid_booking(named_client, bookable_listing):
+    """A confirmed booking tomorrow at 10:00 with a held deposit."""
+    from viewings.models import ViewingBooking
+
+    res = book_and_pay(named_client, bookable_listing, local_at(1, 10))
+    return ViewingBooking.objects.select_related("deposit").get(pk=res.json()["id"])

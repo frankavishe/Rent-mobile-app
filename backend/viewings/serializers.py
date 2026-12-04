@@ -29,6 +29,29 @@ class SlotQuerySerializer(serializers.Serializer):
 class BookingCreateSerializer(serializers.Serializer):
     listing = serializers.IntegerField(min_value=1)
     starts_at = serializers.DateTimeField()
+    # Phase 4: the deposit is checked in services (invalid_provider / invalid_phone codes).
+    provider = serializers.CharField(required=False, allow_blank=True, default="")
+    payer_phone = serializers.CharField(required=False, allow_blank=True, default="", max_length=20)
+
+
+class DepositSummarySerializer(serializers.Serializer):
+    """Tenant view of a booking's deposit: no full phone, provider refs or staff fields."""
+
+    id = serializers.IntegerField()
+    status = serializers.SerializerMethodField()
+    amount_tsh = serializers.IntegerField()
+    provider = serializers.CharField()
+    payer_phone_masked = serializers.SerializerMethodField()
+
+    def get_status(self, obj):
+        from deposits.services import tenant_status
+
+        return tenant_status(obj)
+
+    def get_payer_phone_masked(self, obj):
+        from deposits.services import mask_phone
+
+        return mask_phone(obj.payer_phone)
 
 
 class ViewingListingSerializer(serializers.ModelSerializer):
@@ -52,12 +75,14 @@ class MyViewingSerializer(serializers.ModelSerializer):
     location_revealed = serializers.SerializerMethodField()
     exact_lat = serializers.SerializerMethodField()
     exact_lng = serializers.SerializerMethodField()
+    hold_expires_at = serializers.SerializerMethodField()
+    deposit = serializers.SerializerMethodField()
 
     class Meta:
         model = ViewingBooking
         fields = [
             "id", "status", "starts_at", "ends_at", "listing", "can_cancel",
-            "location_revealed", "exact_lat", "exact_lng", "created_at",
+            "location_revealed", "exact_lat", "exact_lng", "hold_expires_at", "deposit", "created_at",
         ]
 
     def _now(self):
@@ -72,5 +97,23 @@ class MyViewingSerializer(serializers.ModelSerializer):
     def get_exact_lat(self, obj):
         return round(obj.listing.location.y, 6) if self.get_location_revealed(obj) else None
 
+    def get_hold_expires_at(self, obj):
+        if obj.status != ViewingBooking.Status.AWAITING_PAYMENT or not obj.hold_expires_at:
+            return None
+        return timezone.localtime(obj.hold_expires_at).isoformat()
+
+    def get_deposit(self, obj):
+        return DepositSummarySerializer(obj.deposit).data if _has_deposit(obj) else None
+
     def get_exact_lng(self, obj):
         return round(obj.listing.location.x, 6) if self.get_location_revealed(obj) else None
+
+
+def _has_deposit(booking):
+    from django.core.exceptions import ObjectDoesNotExist
+
+    try:
+        booking.deposit
+    except ObjectDoesNotExist:
+        return False
+    return True

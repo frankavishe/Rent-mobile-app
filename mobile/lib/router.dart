@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
+import 'features/deposits/deposits_screen.dart';
 import 'features/favourites/favourites_screen.dart';
 import 'features/landlord_request/my_requests_screen.dart';
 import 'features/landlord_request/request_screen.dart';
@@ -18,6 +19,7 @@ import 'features/scout/scout_providers.dart';
 import 'features/scout/slip_capture_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/viewings/my_viewings_screen.dart';
+import 'features/viewings/payment_wait_screen.dart';
 import 'features/viewings/slot_picker_screen.dart';
 import 'features/viewings/viewing_detail_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -94,6 +96,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/listing/:id/book', builder: (_, state) => SlotPickerScreen(listingId: _id(state))),
       GoRoute(path: '/my-viewings', builder: (_, _) => const MyViewingsScreen()),
       GoRoute(path: '/viewing/:id', builder: (_, state) => ViewingDetailScreen(viewingId: _id(state))),
+      GoRoute(path: '/viewing/:id/pay', builder: (_, state) => PaymentWaitScreen(viewingId: _id(state))),
+      GoRoute(path: '/deposits', builder: (_, _) => const DepositsScreen()),
       GoRoute(path: '/landlord-request', builder: (_, _) => const RequestScreen()),
       GoRoute(path: '/my-requests', builder: (_, _) => const MyRequestsScreen()),
       GoRoute(path: '/login', builder: (_, _) => const PhoneScreen()),

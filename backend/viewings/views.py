@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from deposits.models import DepositSettings
 from listings.models import Listing
 
 from . import services
@@ -16,6 +17,9 @@ from .serializers import BookingCreateSerializer, MyViewingSerializer, SlotQuery
 ERROR_STATUS = {
     "name_required": status.HTTP_400_BAD_REQUEST,
     "slot_unavailable": status.HTTP_400_BAD_REQUEST,
+    "invalid_provider": status.HTTP_400_BAD_REQUEST,
+    "invalid_phone": status.HTTP_400_BAD_REQUEST,
+    "payment_unavailable": status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 
@@ -44,6 +48,7 @@ class ViewingSlotsView(APIView):
         days = services.free_slots(listing, query.validated_data.get("from"), query.validated_data.get("to"))
         return Response({
             "slot_minutes": ViewingSettings.current().slot_minutes,
+            "deposit_amount_tsh": DepositSettings.current().amount_tsh,
             "days": [
                 {
                     "date": day.isoformat(),
@@ -56,7 +61,7 @@ class ViewingSlotsView(APIView):
 
 def _my_bookings(user):
     return ViewingBooking.objects.filter(tenant=user).select_related(
-        "listing", "listing__neighborhood"
+        "listing", "listing__neighborhood", "deposit"
     ).prefetch_related("listing__media")
 
 
@@ -70,7 +75,10 @@ class BookingCreateView(APIView):
         if listing is None:
             raise NotFound()
         try:
-            booking = services.create_booking(request.user, listing, data.validated_data["starts_at"])
+            booking = services.create_booking(
+                request.user, listing, data.validated_data["starts_at"],
+                data.validated_data["provider"], data.validated_data["payer_phone"],
+            )
         except services.BookingError as exc:
             _raise(exc)
         except Listing.DoesNotExist as exc:
@@ -89,7 +97,7 @@ class MyViewingListView(generics.ListAPIView):
     def get_queryset(self):
         now = timezone.now()
         qs = _my_bookings(self.request.user)
-        upcoming = qs.filter(status=ViewingBooking.Status.CONFIRMED, starts_at__gte=now)
+        upcoming = qs.filter(services.live_q(now), starts_at__gte=now)
         if self.request.query_params.get("scope") == "past":
             return qs.exclude(pk__in=upcoming.values("pk")).order_by("-starts_at", "-id")
         return upcoming.order_by("starts_at", "id")

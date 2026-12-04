@@ -2,7 +2,7 @@
 import pytest
 
 from accounts.sms import LocmemSmsBackend
-from tests.conftest import local_at
+from tests.conftest import book_viewing, collect_attempt, local_at, settle
 from viewings import services
 from viewings.messaging import LocmemWhatsAppBackend
 from viewings.models import NotificationLog
@@ -14,10 +14,9 @@ TENANT_PHONE = "+255712345678"
 
 def book(named_client, listing, start=None):
     start = start or local_at(1, 10)
-    res = named_client.post(
-        "/api/v1/viewings/", {"listing": listing.pk, "starts_at": start.isoformat()}, format="json"
-    )
+    res = book_viewing(named_client, listing, start)
     assert res.status_code == 201, res.content
+    settle(collect_attempt(res.json()["id"]))
     return res.json()
 
 
@@ -72,7 +71,7 @@ def test_failed_send_keeps_booking_and_can_be_resent(named_client, bookable_list
     settings.SMS_BACKEND = "tests.test_viewings_notifications.FailingSms"
     with django_capture_on_commit_callbacks(execute=True):
         body = book(named_client, bookable_listing)
-    assert body["status"] == "confirmed"
+    assert named_client.get(f"/api/v1/me/viewings/{body['id']}/").json()["status"] == "confirmed"
     log = NotificationLog.objects.get(kind="alert")
     assert not log.ok and "gateway down" in log.error
 

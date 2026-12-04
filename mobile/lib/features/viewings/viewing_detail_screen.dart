@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/api_client.dart';
+import '../../core/formatters.dart';
 import '../../l10n/app_localizations.dart';
 import 'labels.dart';
 import 'models.dart';
@@ -105,7 +106,10 @@ class _Body extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final confirmed = viewing.status == ViewingStatus.confirmed;
-    final upcoming = confirmed && viewing.startsAt.isAfter(DateTime.now());
+    final awaiting = viewing.status == ViewingStatus.awaitingPayment;
+    final upcoming =
+        (confirmed || awaiting) && viewing.startsAt.isAfter(DateTime.now());
+    final deposit = viewing.deposit;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -125,6 +129,34 @@ class _Body extends ConsumerWidget {
         if (listing.neighborhood.isNotEmpty)
           Text(listing.neighborhood, style: muted),
         if (listing.landmark.isNotEmpty) Text(listing.landmark, style: muted),
+        if (deposit != null) ...[
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: DepositStatusChip(status: deposit.status),
+          ),
+          if (deposit.status == DepositStatus.held) ...[
+            Text(
+              t.depositHeldAmount(formatTsh(deposit.amountTsh)),
+              key: const ValueKey('deposit-held-amount'),
+            ),
+            if (upcoming)
+              Text(
+                viewing.canCancel ? t.depositRuleCancel : t.depositRuleAttend,
+                key: const ValueKey('deposit-rule'),
+                style: muted,
+              ),
+          ],
+          if (awaiting)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.tonal(
+                key: const ValueKey('viewing-continue-payment'),
+                onPressed: () => context.push('/viewing/${viewing.id}/pay'),
+                child: Text(t.paymentWaitTitle),
+              ),
+            ),
+        ],
         const SizedBox(height: 16),
         if (viewing.locationRevealed &&
             viewing.exactLat != null &&
@@ -162,7 +194,7 @@ class _Body extends ConsumerWidget {
               ),
             ),
           ),
-        ] else if (upcoming)
+        ] else if (upcoming && confirmed)
           Text(
             t.viewingLocationLater,
             key: const ValueKey('viewing-location-later'),

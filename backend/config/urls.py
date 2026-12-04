@@ -12,6 +12,7 @@ urlpatterns = [
     path("api/v1/", include("listings.urls")),
     path("api/v1/", include("scouting.urls")),
     path("api/v1/", include("viewings.urls")),
+    path("api/v1/", include("deposits.urls")),
 ]
 
 if settings.DEBUG:

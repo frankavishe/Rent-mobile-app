@@ -95,7 +95,7 @@ def test_viewing_endpoints_are_private(named_client, named_tenant, make_listing,
     """Phase 3: slots and bookings expose no landlord/caretaker data, no exact pin before the day."""
     from datetime import time
 
-    from tests.conftest import local_at
+    from tests.conftest import book_viewing, collect_attempt, local_at, settle
     from viewings.models import VisitingWindow
 
     landlord.caretaker_name = "Baraka Mlinzi"
@@ -106,9 +106,8 @@ def test_viewing_endpoints_are_private(named_client, named_tenant, make_listing,
         VisitingWindow.objects.create(listing=listing, weekday=weekday, start_time=time(8), end_time=time(20))
 
     with django_capture_on_commit_callbacks(execute=True):
-        created = named_client.post(
-            "/api/v1/viewings/", {"listing": listing.pk, "starts_at": local_at(1, 10).isoformat()}, format="json"
-        ).data
+        created = book_viewing(named_client, listing, local_at(1, 10)).data
+        settle(collect_attempt(created["id"]))
     responses = [
         named_client.get(f"/api/v1/listings/{listing.pk}/viewing-slots/").data,
         created,
@@ -121,3 +120,26 @@ def test_viewing_endpoints_are_private(named_client, named_tenant, make_listing,
         body = json.dumps(payload, default=str)
         assert "Baraka" not in body and "765333444" not in body
         assert named_tenant.phone not in body
+
+
+def test_deposit_endpoints_are_private(named_client, paid_booking, landlord, named_tenant):
+    """Phase 4: no full payer phone, provider refs, attempts, staff notes or landlord data."""
+    from deposits.models import Deposit, PaymentAttempt
+
+    Deposit.objects.update(staff_note="internal note", needs_review=True)
+    ref = PaymentAttempt.objects.get().provider_ref
+    responses = [
+        named_client.get("/api/v1/me/deposits/").data,
+        named_client.get(f"/api/v1/me/deposits/{paid_booking.deposit.pk}/").data,
+        named_client.get(f"/api/v1/me/viewings/{paid_booking.pk}/").data,
+        named_client.get("/api/v1/me/viewings/").data,
+    ]
+    for payload in responses:
+        data = json.loads(json.dumps(payload, default=str))
+        assert_private(data, landlord)
+        body = json.dumps(data)
+        keys = set(walk_keys(data))
+        assert not {"payer_phone", "provider_ref", "attempts", "staff_note", "needs_review",
+                    "request_id", "not_as_advertised"} & keys
+        assert "754123456" not in body and named_tenant.phone not in body
+        assert ref not in body and "internal note" not in body

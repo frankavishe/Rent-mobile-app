@@ -12,6 +12,8 @@ import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
 import 'package:dalali/features/scout/models.dart';
 import 'package:dalali/features/scout/scout_repository.dart';
+import 'package:dalali/features/deposits/deposits_repository.dart';
+import 'package:dalali/features/deposits/models.dart' as dep;
 import 'package:dalali/features/viewings/models.dart';
 import 'package:dalali/features/viewings/viewings_repository.dart';
 import 'package:dalali/l10n/app_localizations.dart';
@@ -466,6 +468,8 @@ Map<String, dynamic> viewingJson({
   bool canCancel = true,
   bool revealed = false,
   int listingId = 1,
+  Map<String, dynamic>? deposit,
+  String? holdExpiresAt,
 }) {
   final start = startsAt != null
       ? DateTime.parse(startsAt)
@@ -486,9 +490,25 @@ Map<String, dynamic> viewingJson({
     'location_revealed': revealed,
     'exact_lat': revealed ? -6.776543 : null,
     'exact_lng': revealed ? 39.224987 : null,
+    'hold_expires_at': holdExpiresAt,
+    'deposit': deposit,
     'created_at': '2026-12-04T09:00:00+03:00',
   };
 }
+
+/// A booking's deposit summary as the API returns it.
+Map<String, dynamic> depositSummaryJson({
+  int id = 12,
+  String status = 'held',
+  int amount = 5000,
+  String provider = 'mpesa',
+}) => {
+  'id': id,
+  'status': status,
+  'amount_tsh': amount,
+  'provider': provider,
+  'payer_phone_masked': '•••• 456',
+};
 
 /// In-memory viewings API. [bookError]/[cancelError] make those calls fail.
 class FakeViewingsRepository extends ViewingsRepository {
@@ -502,24 +522,28 @@ class FakeViewingsRepository extends ViewingsRepository {
        super(Dio());
 
   List<SlotDay> days;
+  int depositAmountTsh = 5000;
   final List<MyViewing> upcoming;
   final List<MyViewing> past;
   ApiException? bookError;
   ApiException? cancelError;
   final List<(int, String)> booked = [];
+  final List<(WalletProvider, String)> payments = [];
   final List<int> cancelled = [];
   int slotCalls = 0;
 
   @override
-  Future<List<SlotDay>> slots(int listingId) async {
+  Future<SlotsResult> slots(int listingId) async {
     slotCalls++;
-    return days;
+    return SlotsResult(days: days, depositAmountTsh: depositAmountTsh);
   }
 
   @override
   Future<MyViewing> book({
     required int listingId,
     required String startsAt,
+    required WalletProvider provider,
+    required String payerPhone,
   }) async {
     final error = bookError;
     if (error != null) {
@@ -527,15 +551,47 @@ class FakeViewingsRepository extends ViewingsRepository {
       throw error;
     }
     booked.add((listingId, startsAt));
+    payments.add((provider, payerPhone));
     final v = MyViewing.fromJson(
       viewingJson(
         id: 100 + booked.length,
+        status: 'awaiting_payment',
         startsAt: startsAt,
         listingId: listingId,
+        holdExpiresAt: DateTime.now()
+            .toUtc()
+            .add(const Duration(minutes: 10))
+            .toIso8601String(),
+        deposit: depositSummaryJson(
+          id: 100 + booked.length,
+          status: 'awaiting_payment',
+          amount: depositAmountTsh,
+          provider: provider.api,
+        ),
       ),
     );
     upcoming.add(v);
     return v;
+  }
+
+  /// Settles a booking's deposit as the provider would: confirmed or expired.
+  void settle(int id, {bool ok = true}) {
+    final current = upcoming.firstWhere((v) => v.id == id);
+    final settled = MyViewing.fromJson(
+      viewingJson(
+        id: id,
+        status: ok ? 'confirmed' : 'expired',
+        startsAt: current.startsAt.toIso8601String(),
+        listingId: current.listing.id,
+        canCancel: ok,
+        deposit: depositSummaryJson(
+          id: id,
+          status: ok ? 'held' : 'payment_failed',
+          amount: current.deposit?.amountTsh ?? 5000,
+        ),
+      ),
+    );
+    upcoming[upcoming.indexOf(current)] = settled;
   }
 
   @override
@@ -572,5 +628,57 @@ class FakeViewingsRepository extends ViewingsRepository {
     final cancelledViewing = MyViewing.fromJson(json);
     past.insert(0, cancelledViewing);
     return cancelledViewing;
+  }
+}
+
+
+// --- Phase 4: deposits ---
+
+/// One deposit as `GET /me/deposits/` returns it.
+Map<String, dynamic> depositJson({
+  int id = 12,
+  String status = 'held',
+  int amount = 5000,
+  String provider = 'mpesa',
+  int viewingId = 31,
+  String title = 'Master room near Shekilango',
+}) => {
+  'id': id,
+  'status': status,
+  'amount_tsh': amount,
+  'provider': provider,
+  'payer_phone_masked': '•••• 456',
+  'created_at': '2026-12-04T09:00:00+03:00',
+  'settled_at': null,
+  'viewing': {
+    'id': viewingId,
+    'starts_at': '2026-12-07T10:00:00+03:00',
+    'status': 'confirmed',
+  },
+  'listing': {
+    'id': 1,
+    'title': title,
+    'neighborhood': {'slug': 'sinza-mori', 'name': 'Sinza Mori'},
+  },
+};
+
+/// In-memory deposits API.
+class FakeDepositsRepository extends DepositsRepository {
+  FakeDepositsRepository({List<Map<String, dynamic>>? deposits, this.creditTotalTsh = 0})
+    : deposits = deposits ?? [],
+      super(Dio());
+
+  final List<Map<String, dynamic>> deposits;
+  int creditTotalTsh;
+  int calls = 0;
+
+  @override
+  Future<dep.DepositsPage> mine({int page = 1}) async {
+    calls++;
+    return dep.DepositsPage(
+      items: [for (final d in deposits) dep.Deposit.fromJson(d)],
+      hasNext: false,
+      creditTotalTsh: creditTotalTsh,
+    );
   }
 }

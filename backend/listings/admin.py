@@ -13,6 +13,23 @@ from .models import Favourite, Landlord, Listing, ListingMedia, Neighborhood
 DAR_MAP = {"default_lat": -6.7924, "default_lon": 39.2083, "default_zoom": 13}
 
 
+class NotAsAdvertisedFilter(admin.SimpleListFilter):
+    """Phase 4: listings that tenants' deposits were refunded for as "not as advertised"."""
+
+    title = "not-as-advertised reports"
+    parameter_name = "naa"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Has reports"), ("no", "No reports")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(_naa__gt=0)
+        if self.value() == "no":
+            return queryset.filter(_naa=0)
+        return queryset
+
+
 @admin.register(Neighborhood)
 class NeighborhoodAdmin(GISModelAdmin):
     list_display = ["name", "ward", "district", "verified_count"]
@@ -54,8 +71,9 @@ class ListingMediaInline(admin.TabularInline):
 class ListingAdmin(GISModelAdmin):
     list_display = [
         "title", "neighborhood", "listing_type", "rent_tsh", "status", "media_count", "verified_at",
+        "not_as_advertised_count",
     ]
-    list_filter = ["status", "neighborhood", "listing_type"]
+    list_filter = ["status", "neighborhood", "listing_type", NotAsAdvertisedFilter]
     search_fields = ["title", "landmark", "landlord__full_name", "landlord__phone"]
     autocomplete_fields = ["landlord"]
     readonly_fields = [
@@ -74,11 +92,18 @@ class ListingAdmin(GISModelAdmin):
     ]
 
     def get_queryset(self, request):
-        return super().get_queryset(request).annotate(_media=Count("media"))
+        return super().get_queryset(request).annotate(
+            _media=Count("media", distinct=True),
+            _naa=Count("deposits", filter=Q(deposits__not_as_advertised=True), distinct=True),
+        )
 
     @admin.display(description="Media", ordering="_media")
     def media_count(self, obj):
         return obj._media
+
+    @admin.display(description="Not-as-advertised reports", ordering="_naa")
+    def not_as_advertised_count(self, obj):
+        return obj._naa
 
     def _warn_bookings(self, request, listing, bookings, why):
         if not bookings:

@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/formatters.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_providers.dart';
 import '../listings/listings_providers.dart';
 import 'labels.dart';
 import 'models.dart';
 import 'name_dialog.dart';
+import 'pay_sheet.dart';
 import 'viewings_providers.dart';
 
 /// Pick a day, then a free slot, then book. Times are shown in Dar es Salaam time.
@@ -25,19 +27,34 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
   String? _day;
   Slot? _slot;
 
-  Future<void> _book() async {
+  /// Asks for the wallet, holds the slot and starts the deposit payment, then waits for it
+  /// on the payment screen (research R11). [choice] is reused after the name prompt.
+  Future<void> _book(int amountTsh, {PaymentChoice? choice}) async {
     final slot = _slot;
     if (slot == null) return;
     final t = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
+    choice ??= await showPaySheet(
+      context,
+      amountTsh: amountTsh,
+      phone: ref.read(authProvider).value?.phone ?? '',
+    );
+    if (choice == null || !mounted) return;
+    final MyViewing booked;
     try {
-      await ref
+      booked = await ref
           .read(bookViewingProvider.notifier)
-          .book(listingId: widget.listingId, startsAt: slot.startsAtRaw);
+          .book(
+            listingId: widget.listingId,
+            startsAt: slot.startsAtRaw,
+            provider: choice.wallet,
+            payerPhone: choice.phone,
+          );
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'name_required') {
-        if (await promptForName(context, ref) && mounted) await _book();
+        if (await promptForName(context, ref) && mounted) {
+          await _book(amountTsh, choice: choice);
+        }
         return;
       }
       ScaffoldMessenger.of(
@@ -50,40 +67,17 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
       return;
     }
     if (!mounted) return;
-    final seeMine = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(t.viewingBookedTitle),
-        content: Text(
-          t.viewingBookedBody(formatViewingWhen(slot.startsAt, locale)),
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('booked-see-mine'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(t.myViewingsTitle),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(t.ok),
-          ),
-        ],
-      ),
-    );
-    if (!mounted) return;
-    if (seeMine == true) {
-      context.pushReplacement('/my-viewings');
-    } else {
-      context.pop(true);
-    }
+    context.pushReplacement('/viewing/${booked.id}/pay');
   }
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final days = ref.watch(slotsProvider(widget.listingId));
+    final slots = ref.watch(slotsProvider(widget.listingId));
+    // Loads the user so the pay sheet can pre-fill their phone.
+    ref.watch(authProvider);
+    final amountTsh = slots.value?.depositAmountTsh ?? 0;
     final title = ref
         .watch(listingDetailProvider(widget.listingId))
         .value
@@ -92,7 +86,7 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
     final booking = ref.watch(bookViewingProvider).isLoading;
     return Scaffold(
       appBar: AppBar(title: Text(t.viewingPickTitle)),
-      body: days.when(
+      body: slots.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _Message(
           text: viewingErrorText(t, error),
@@ -101,7 +95,8 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
             child: Text(t.retry),
           ),
         ),
-        data: (days) {
+        data: (result) {
+          final days = result.days;
           if (days.isEmpty) return _Message(text: t.viewingNoSlots);
           final day = days.firstWhere(
             (d) => d.date == _day,
@@ -168,7 +163,9 @@ class _SlotPickerScreenState extends ConsumerState<SlotPickerScreen> {
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),
-            onPressed: _slot == null || booking ? null : _book,
+            onPressed: _slot == null || booking
+                ? null
+                : () => _book(amountTsh),
             child: booking
                 ? const SizedBox.square(
                     dimension: 20,
