@@ -77,13 +77,27 @@ class MyViewingSerializer(serializers.ModelSerializer):
     exact_lng = serializers.SerializerMethodField()
     hold_expires_at = serializers.SerializerMethodField()
     deposit = serializers.SerializerMethodField()
+    # Phase 5: "Take this room" (deals.services, function-level import keeps viewings independent).
+    can_take_room = serializers.SerializerMethodField()
+    deal_id = serializers.SerializerMethodField()
 
     class Meta:
         model = ViewingBooking
         fields = [
             "id", "status", "starts_at", "ends_at", "listing", "can_cancel",
-            "location_revealed", "exact_lat", "exact_lng", "hold_expires_at", "deposit", "created_at",
+            "location_revealed", "exact_lat", "exact_lng", "hold_expires_at", "deposit",
+            "can_take_room", "deal_id", "created_at",
         ]
+
+    def get_can_take_room(self, obj):
+        from deals.services import can_take_room
+
+        return can_take_room(obj)
+
+    def get_deal_id(self, obj):
+        from deals.services import deal_for_booking
+
+        return deal_for_booking(obj)
 
     def _now(self):
         return self.context.get("now") or timezone.now()

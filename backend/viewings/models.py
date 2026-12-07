@@ -115,6 +115,14 @@ class NotificationLog(models.Model):
         REFUNDED = "refunded", "Deposit refunded"
         FORFEITED = "forfeited", "Deposit forfeited"
         CREDITED = "credited", "Deposit credited"
+        # Phase 5: deal messages, logged against the deal's viewing booking.
+        DEAL_OFFER = "deal_offer", "Deal offer"
+        DEAL_PAID = "deal_paid", "Deal payment received"
+        LEASE_SIGNED = "lease_signed", "Lease signed"
+        DEAL_EXPIRED = "deal_expired", "Deal offer expired"
+        DEAL_CANCELLED = "deal_cancelled", "Deal cancelled"
+        ROOM_TAKEN = "room_taken", "Room taken"
+        PAYOUT_SENT = "payout_sent", "Payout sent"
 
     class Role(models.TextChoices):
         LANDLORD = "landlord", "Landlord"

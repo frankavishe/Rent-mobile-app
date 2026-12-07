@@ -1645,6 +1645,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{wallet} {phone}'**
   String depositPaidFrom(String wallet, String phone);
+
+  /// No description provided for @takeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this room'**
+  String get takeRoom;
+
+  /// No description provided for @viewMyDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'View my deal'**
+  String get viewMyDeal;
+
+  /// No description provided for @dealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My deal'**
+  String get dealTitle;
+
+  /// No description provided for @dealRequestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the offer'**
+  String get dealRequestedTitle;
+
+  /// No description provided for @dealRequestedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are agreeing the terms with the landlord. You will get an SMS when your offer is ready.'**
+  String get dealRequestedBody;
+
+  /// No description provided for @dealMonthlyRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rent'**
+  String get dealMonthlyRent;
+
+  /// No description provided for @dealRentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent for {months} months'**
+  String dealRentTotal(String months);
+
+  /// No description provided for @dealCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Service fee'**
+  String get dealCommission;
+
+  /// No description provided for @dealCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent credit'**
+  String get dealCredit;
+
+  /// No description provided for @dealTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to pay'**
+  String get dealTotal;
+
+  /// No description provided for @dealMoveIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Move-in date: {date}'**
+  String dealMoveIn(String date);
+
+  /// No description provided for @dealOfferExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign and pay by {when}'**
+  String dealOfferExpires(String when);
+
+  /// No description provided for @dealReadAndSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and sign'**
+  String get dealReadAndSign;
+
+  /// No description provided for @dealPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String dealPay(String amount);
+
+  /// No description provided for @dealSignedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed the lease. Pay now to hold the room.'**
+  String get dealSignedByYou;
+
+  /// No description provided for @dealPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is being processed.'**
+  String get dealPaymentPending;
+
+  /// No description provided for @dealPaymentContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'See payment'**
+  String get dealPaymentContinue;
+
+  /// No description provided for @dealPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the landlord to sign'**
+  String get dealPaidTitle;
+
+  /// No description provided for @dealPaidBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The landlord signs by {when}. If they don\'t, you get all your money back.'**
+  String dealPaidBody(String when);
+
+  /// No description provided for @dealClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is yours'**
+  String get dealClosedTitle;
+
+  /// No description provided for @dealReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference: {reference}'**
+  String dealReference(String reference);
+
+  /// No description provided for @dealAmountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid: {amount}'**
+  String dealAmountPaid(String amount);
+
+  /// No description provided for @dealOpenLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Open lease'**
+  String get dealOpenLease;
+
+  /// No description provided for @dealExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The offer expired'**
+  String get dealExpiredTitle;
+
+  /// No description provided for @dealCancelledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The deal was cancelled'**
+  String get dealCancelledTitle;
+
+  /// No description provided for @dealRefundInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund in progress: {amount}'**
+  String dealRefundInProgress(String amount);
+
+  /// No description provided for @dealRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded: {amount}'**
+  String dealRefunded(String amount);
+
+  /// No description provided for @dealStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get dealStatusRequested;
+
+  /// No description provided for @dealStatusOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer ready'**
+  String get dealStatusOffered;
+
+  /// No description provided for @dealStatusTenantSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by you'**
+  String get dealStatusTenantSigned;
+
+  /// No description provided for @dealStatusPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get dealStatusPaid;
+
+  /// No description provided for @dealStatusSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get dealStatusSigned;
+
+  /// No description provided for @dealStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get dealStatusClosed;
+
+  /// No description provided for @dealStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get dealStatusExpired;
+
+  /// No description provided for @dealStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get dealStatusCancelled;
+
+  /// No description provided for @dealPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for the room'**
+  String get dealPayTitle;
+
+  /// No description provided for @dealPayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get dealPayMethod;
+
+  /// No description provided for @dealPayBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get dealPayBank;
+
+  /// No description provided for @dealWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get dealWaitTitle;
+
+  /// No description provided for @dealWaitWalletBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your phone and enter your PIN to pay {amount}.'**
+  String dealWaitWalletBody(String amount);
+
+  /// No description provided for @dealWaitBankBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer {amount} to this account. Use the reference exactly so we can match your payment.'**
+  String dealWaitBankBody(String amount);
+
+  /// No description provided for @dealBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get dealBankName;
+
+  /// No description provided for @dealBankAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get dealBankAccountName;
+
+  /// No description provided for @dealBankAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get dealBankAccountNumber;
+
+  /// No description provided for @dealBankReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get dealBankReference;
+
+  /// No description provided for @dealCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get dealCopied;
+
+  /// No description provided for @dealPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through. No money was taken.'**
+  String get dealPaymentFailed;
+
+  /// No description provided for @leaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lease'**
+  String get leaseTitle;
+
+  /// No description provided for @leaseScrollToSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Read to the end to sign'**
+  String get leaseScrollToSign;
+
+  /// No description provided for @leaseSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get leaseSign;
+
+  /// No description provided for @signNidaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NIDA number'**
+  String get signNidaLabel;
+
+  /// No description provided for @signNidaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The 20 digits on your national ID'**
+  String get signNidaHelp;
+
+  /// No description provided for @signCheckNida.
+  ///
+  /// In en, this message translates to:
+  /// **'Check NIDA'**
+  String get signCheckNida;
+
+  /// No description provided for @signVerifiedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'NIDA confirmed: {name}. We sent you a code by SMS.'**
+  String signVerifiedAs(String name);
+
+  /// No description provided for @signCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get signCodeLabel;
+
+  /// No description provided for @signSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the lease'**
+  String get signSubmit;
+
+  /// No description provided for @signDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You signed the lease'**
+  String get signDone;
+
+  /// No description provided for @myHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My home'**
+  String get myHomeTitle;
+
+  /// No description provided for @myHomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deals yet. After a viewing, tap \"Take this room\".'**
+  String get myHomeEmpty;
+
+  /// No description provided for @dealNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This deal was not found.'**
+  String get dealNotFound;
+
+  /// No description provided for @errorNotAttended.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take a room after you attend its viewing.'**
+  String get errorNotAttended;
+
+  /// No description provided for @errorDealExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open deal for this room.'**
+  String get errorDealExists;
+
+  /// No description provided for @errorOfferExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has expired.'**
+  String get errorOfferExpired;
+
+  /// No description provided for @errorDealState.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be done now. Pull down to refresh.'**
+  String get errorDealState;
+
+  /// No description provided for @errorNotSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the lease before you pay.'**
+  String get errorNotSigned;
+
+  /// No description provided for @errorInvalidNida.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 20-digit NIDA number.'**
+  String get errorInvalidNida;
+
+  /// No description provided for @errorNidaNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That NIDA number was not found.'**
+  String get errorNidaNotFound;
+
+  /// No description provided for @errorNidaMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on this NIDA doesn\'t match the name on your account.'**
+  String get errorNidaMismatch;
+
+  /// No description provided for @errorIdentityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'NIDA checks are unavailable. Please try again shortly.'**
+  String get errorIdentityUnavailable;
+
+  /// No description provided for @errorNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your full name before signing.'**
+  String get errorNameRequired;
+
+  /// No description provided for @errorNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your NIDA number first.'**
+  String get errorNotVerified;
 }
 
 class _AppLocalizationsDelegate

@@ -884,4 +884,250 @@ class AppLocalizationsSw extends AppLocalizations {
   String depositPaidFrom(String wallet, String phone) {
     return '$wallet $phone';
   }
+
+  @override
+  String get takeRoom => 'Nachukua chumba hiki';
+
+  @override
+  String get viewMyDeal => 'Angalia mkataba wangu';
+
+  @override
+  String get dealTitle => 'Mkataba wangu';
+
+  @override
+  String get dealRequestedTitle => 'Tunasubiri ofa';
+
+  @override
+  String get dealRequestedBody =>
+      'Tunakubaliana masharti na mwenye nyumba. Utapata SMS ofa yako ikiwa tayari.';
+
+  @override
+  String get dealMonthlyRent => 'Kodi kwa mwezi';
+
+  @override
+  String dealRentTotal(String months) {
+    return 'Kodi ya miezi $months';
+  }
+
+  @override
+  String get dealCommission => 'Ada ya huduma';
+
+  @override
+  String get dealCredit => 'Salio la kodi';
+
+  @override
+  String get dealTotal => 'Jumla ya kulipa';
+
+  @override
+  String dealMoveIn(String date) {
+    return 'Tarehe ya kuhamia: $date';
+  }
+
+  @override
+  String dealOfferExpires(String when) {
+    return 'Saini na ulipe kabla ya $when';
+  }
+
+  @override
+  String get dealReadAndSign => 'Soma na usaini';
+
+  @override
+  String dealPay(String amount) {
+    return 'Lipa $amount';
+  }
+
+  @override
+  String get dealSignedByYou =>
+      'Umesaini mkataba. Lipa sasa ili kushikilia chumba.';
+
+  @override
+  String get dealPaymentPending => 'Malipo yako yanashughulikiwa.';
+
+  @override
+  String get dealPaymentContinue => 'Angalia malipo';
+
+  @override
+  String get dealPaidTitle => 'Tunasubiri mwenye nyumba asaini';
+
+  @override
+  String dealPaidBody(String when) {
+    return 'Mwenye nyumba atasaini kabla ya $when. Asiposaini, utarudishiwa pesa zako zote.';
+  }
+
+  @override
+  String get dealClosedTitle => 'Chumba ni chako';
+
+  @override
+  String dealReference(String reference) {
+    return 'Kumbukumbu: $reference';
+  }
+
+  @override
+  String dealAmountPaid(String amount) {
+    return 'Umelipa: $amount';
+  }
+
+  @override
+  String get dealOpenLease => 'Fungua mkataba';
+
+  @override
+  String get dealExpiredTitle => 'Muda wa ofa umepita';
+
+  @override
+  String get dealCancelledTitle => 'Mkataba umesitishwa';
+
+  @override
+  String dealRefundInProgress(String amount) {
+    return 'Pesa zinarudishwa: $amount';
+  }
+
+  @override
+  String dealRefunded(String amount) {
+    return 'Umerudishiwa: $amount';
+  }
+
+  @override
+  String get dealStatusRequested => 'Imeombwa';
+
+  @override
+  String get dealStatusOffered => 'Ofa iko tayari';
+
+  @override
+  String get dealStatusTenantSigned => 'Umesaini';
+
+  @override
+  String get dealStatusPaid => 'Imelipwa';
+
+  @override
+  String get dealStatusSigned => 'Imesainiwa';
+
+  @override
+  String get dealStatusClosed => 'Imekamilika';
+
+  @override
+  String get dealStatusExpired => 'Muda umepita';
+
+  @override
+  String get dealStatusCancelled => 'Imesitishwa';
+
+  @override
+  String get dealPayTitle => 'Lipia chumba';
+
+  @override
+  String get dealPayMethod => 'Lipa kwa';
+
+  @override
+  String get dealPayBank => 'Uhamisho wa benki';
+
+  @override
+  String get dealWaitTitle => 'Tunasubiri malipo';
+
+  @override
+  String dealWaitWalletBody(String amount) {
+    return 'Angalia simu yako na uweke PIN kulipa $amount.';
+  }
+
+  @override
+  String dealWaitBankBody(String amount) {
+    return 'Hamisha $amount kwenda akaunti hii. Tumia kumbukumbu hii kama ilivyo ili tutambue malipo yako.';
+  }
+
+  @override
+  String get dealBankName => 'Benki';
+
+  @override
+  String get dealBankAccountName => 'Jina la akaunti';
+
+  @override
+  String get dealBankAccountNumber => 'Namba ya akaunti';
+
+  @override
+  String get dealBankReference => 'Kumbukumbu';
+
+  @override
+  String get dealCopied => 'Imenakiliwa';
+
+  @override
+  String get dealPaymentFailed =>
+      'Malipo hayakufanikiwa. Hakuna pesa iliyokatwa.';
+
+  @override
+  String get leaseTitle => 'Mkataba wa pango';
+
+  @override
+  String get leaseScrollToSign => 'Soma hadi mwisho ili usaini';
+
+  @override
+  String get leaseSign => 'Saini';
+
+  @override
+  String get signNidaLabel => 'Namba ya NIDA';
+
+  @override
+  String get signNidaHelp => 'Tarakimu 20 za kitambulisho chako cha taifa';
+
+  @override
+  String get signCheckNida => 'Hakiki NIDA';
+
+  @override
+  String signVerifiedAs(String name) {
+    return 'NIDA imethibitishwa: $name. Tumekutumia namba kwa SMS.';
+  }
+
+  @override
+  String get signCodeLabel => 'Namba ya tarakimu 6';
+
+  @override
+  String get signSubmit => 'Saini mkataba';
+
+  @override
+  String get signDone => 'Umesaini mkataba';
+
+  @override
+  String get myHomeTitle => 'Nyumba yangu';
+
+  @override
+  String get myHomeEmpty =>
+      'Bado huna mkataba. Baada ya kuangalia chumba, gusa \"Nachukua chumba hiki\".';
+
+  @override
+  String get dealNotFound => 'Mkataba huu haupatikani.';
+
+  @override
+  String get errorNotAttended =>
+      'Unaweza kuchukua chumba baada ya kuhudhuria kukiangalia.';
+
+  @override
+  String get errorDealExists =>
+      'Tayari una mkataba unaoendelea wa chumba hiki.';
+
+  @override
+  String get errorOfferExpired => 'Muda wa ofa hii umepita.';
+
+  @override
+  String get errorDealState =>
+      'Hili haliwezekani sasa. Vuta chini kuonyesha upya.';
+
+  @override
+  String get errorNotSigned => 'Saini mkataba kabla ya kulipa.';
+
+  @override
+  String get errorInvalidNida => 'Weka namba ya NIDA yenye tarakimu 20.';
+
+  @override
+  String get errorNidaNotFound => 'Namba hiyo ya NIDA haikupatikana.';
+
+  @override
+  String get errorNidaMismatch =>
+      'Jina la NIDA hii halilingani na jina la akaunti yako.';
+
+  @override
+  String get errorIdentityUnavailable =>
+      'Uhakiki wa NIDA haupatikani sasa. Jaribu tena baadaye.';
+
+  @override
+  String get errorNameRequired => 'Weka jina lako kamili kabla ya kusaini.';
+
+  @override
+  String get errorNotVerified => 'Hakiki namba yako ya NIDA kwanza.';
 }

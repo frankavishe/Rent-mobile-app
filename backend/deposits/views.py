@@ -58,8 +58,17 @@ class PaymentCallbackView(APIView):
                 v["request_id"], v["status"] == "succeeded",
                 provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
             )
-        except services.UnknownAttempt as exc:
-            raise NotFound() from exc
+        except services.UnknownAttempt:
+            # Phase 5: deal payments and landlord payouts share this callback (deals research R3).
+            from deals import services as deal_services
+
+            try:
+                result = deal_services.apply_result(
+                    v["request_id"], v["status"] == "succeeded",
+                    provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
+                )
+            except deal_services.UnknownAttempt as exc:
+                raise NotFound() from exc
         return Response({"result": result})
 
 

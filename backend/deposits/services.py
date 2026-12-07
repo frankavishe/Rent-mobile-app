@@ -32,6 +32,9 @@ class UnknownAttempt(Exception):
     pass
 
 
+CREDIT_IN_USE = "Credit is reserved or used by a deal."
+
+
 # --- Read helpers ------------------------------------------------------------------------------
 
 TENANT_STATUS = {
@@ -52,10 +55,23 @@ def mask_phone(phone: str) -> str:
 def credit_total(tenant) -> int:
     from django.db.models import Sum
 
-    total = RentCredit.objects.filter(tenant=tenant, voided_at__isnull=True).aggregate(
-        total=Sum("amount_tsh")
-    )["total"]
+    total = RentCredit.objects.filter(
+        tenant=tenant, voided_at__isnull=True, used_at__isnull=True
+    ).aggregate(total=Sum("amount_tsh"))["total"]
     return total or 0
+
+
+def available_credits(tenant, listing):
+    """Credits a new deal offer on ``listing`` may reserve (Phase 5, research R9)."""
+    return RentCredit.objects.filter(
+        tenant=tenant, listing=listing, voided_at__isnull=True, deal__isnull=True
+    )
+
+
+def _credit_in_use(deposit) -> bool:
+    return RentCredit.objects.filter(
+        deposit=deposit, voided_at__isnull=True, deal__isnull=False
+    ).exists()
 
 
 def _now(now):
@@ -265,6 +281,8 @@ def reverse(deposit, staff, reason, now=None):
         deposit = _locked(deposit)
         if deposit.status not in (S.FORFEITED, S.CREDITED):
             raise DepositActionRefused("Only forfeited or credited deposits can be reversed.")
+        if _credit_in_use(deposit):
+            raise DepositActionRefused(CREDIT_IN_USE)
         _void_credit(deposit, staff, reason, now)
         deposit.staff_note = reason[:300]
         deposit.save(update_fields=["staff_note", "updated_at"])
@@ -276,6 +294,8 @@ def report_not_as_advertised(deposit, staff, note, now=None):
     now = _now(now)
     with transaction.atomic():
         deposit = _locked(deposit)
+        if deposit.status == S.CREDITED and _credit_in_use(deposit):
+            raise DepositActionRefused(CREDIT_IN_USE)
         deposit.not_as_advertised = True
         deposit.staff_note = note[:300]
         deposit.settled_by = staff

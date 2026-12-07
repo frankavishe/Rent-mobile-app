@@ -25,6 +25,18 @@ def _test_settings(settings, tmp_path):
     settings.MOBILE_MONEY_BACKEND = "deposits.gateway.LocmemMobileMoneyBackend"
     settings.PAYMENT_CALLBACK_SECRET = CALLBACK_SECRET
     LocmemMobileMoneyBackend.reset()
+    # Phase 5: deal closing backends.
+    from deals.bank import LocmemBankTransferBackend
+    from deals.identity import LocmemIdentityBackend
+    from deals.payouts import LocmemPayoutBackend
+
+    settings.BANK_TRANSFER_BACKEND = "deals.bank.LocmemBankTransferBackend"
+    settings.PAYOUT_BACKEND = "deals.payouts.LocmemPayoutBackend"
+    settings.IDENTITY_BACKEND = "deals.identity.LocmemIdentityBackend"
+    settings.PUBLIC_BASE_URL = "http://testserver"
+    LocmemBankTransferBackend.reset()
+    LocmemPayoutBackend.reset()
+    LocmemIdentityBackend.reset()
 
 
 CALLBACK_SECRET = "test-secret"
@@ -327,3 +339,137 @@ def paid_booking(named_client, bookable_listing):
 
     res = book_and_pay(named_client, bookable_listing, local_at(1, 10))
     return ViewingBooking.objects.select_related("deposit").get(pk=res.json()["id"])
+
+
+# --- Phase 5: deals ---
+
+TENANT_NIDA = "19900101123450000123"
+LANDLORD_NIDA = "19650505987650000456"
+
+
+def register_nida(number, name):
+    from deals.identity import LocmemIdentityBackend
+
+    LocmemIdentityBackend.registry[number] = name
+
+
+def last_code(phone):
+    """The 6-digit code in the latest SMS to ``phone`` (locmem SMS backend)."""
+    import re
+
+    for to, body in reversed(LocmemSmsBackend.outbox):
+        if to == phone:
+            match = re.search(r"\b(\d{6})\b", body)
+            if match:
+                return match.group(1)
+    raise AssertionError(f"No code sent to {phone}")
+
+
+@pytest.fixture
+def attended_booking(paid_booking, staff):
+    """A past viewing marked "attended – taking the room": the tenant holds a TSh 5,000 credit."""
+    from datetime import timedelta
+
+    from viewings import services as viewing_services
+
+    later = paid_booking.starts_at + timedelta(hours=1)
+    viewing_services.mark_attended(paid_booking, staff, now=later, taking_room=True)
+    paid_booking.refresh_from_db()
+    return paid_booking
+
+
+@pytest.fixture
+def requested_deal(attended_booking):
+    from deals import services as deal_services
+
+    return deal_services.request_deal(attended_booking.tenant, attended_booking)
+
+
+def offer(deal, staff, months=6, rent=None, move_in_days=14):
+    from datetime import timedelta
+
+    from deals import services as deal_services
+
+    return deal_services.issue_offer(
+        deal, staff, move_in_date=timezone.localdate() + timedelta(days=move_in_days),
+        advance_months=months, rent_tsh=rent or deal.listing.rent_tsh,
+    )
+
+
+@pytest.fixture
+def offered_deal(requested_deal, staff):
+    return offer(requested_deal, staff)
+
+
+def sign_as_tenant_directly(deal):
+    """Record the tenant's signature without NIDA/OTP (US1 tests; US2 tests use the real flow)."""
+    from deals.models import Deal, Lease, LeaseSignature
+
+    lease = deal.lease
+    LeaseSignature.objects.create(
+        lease=lease, role="tenant", verified_name=deal.tenant.full_name, nida_number=TENANT_NIDA,
+        phone=deal.tenant.phone, terms_hash=lease.terms_hash, code_sent_at=timezone.now(),
+        signed_at=timezone.now(),
+    )
+    Lease.objects.filter(pk=lease.pk).update(status="tenant_signed")
+    Deal.objects.filter(pk=deal.pk).update(status="tenant_signed")
+    deal.refresh_from_db()
+    return deal
+
+
+@pytest.fixture
+def signed_by_tenant(offered_deal):
+    return sign_as_tenant_directly(offered_deal)
+
+
+def deal_payment(deal, direction="collect"):
+    from deals.models import DealPayment
+
+    return DealPayment.objects.filter(deal=deal, direction=direction).order_by("-created_at", "-id").first()
+
+
+def settle_deal(payment, ok=True, amount=None):
+    from deals import services as deal_services
+
+    return deal_services.apply_result(
+        payment.request_id, ok, provider_ref=f"REF-{payment.pk}",
+        amount_tsh=payment.amount_tsh if amount is None else amount,
+        error="" if ok else "Declined by payer",
+    )
+
+
+@pytest.fixture
+def paid_deal(signed_by_tenant):
+    from deals import services as deal_services
+
+    deal_services.start_payment(signed_by_tenant, "mpesa", PAYER_PHONE)
+    settle_deal(deal_payment(signed_by_tenant))
+    signed_by_tenant.refresh_from_db()
+    return signed_by_tenant
+
+
+@pytest.fixture
+def payout_account(landlord):
+    from deals.models import LandlordPayoutAccount
+
+    return LandlordPayoutAccount.objects.create(
+        landlord=landlord, kind="wallet", wallet_provider="mpesa", wallet_phone=landlord.phone
+    )
+
+
+def sign_as_landlord(deal, staff, nida=LANDLORD_NIDA):
+    from deals import services as deal_services
+
+    register_nida(nida, deal.listing.landlord.full_name)
+    deal_services.start_landlord_signing(deal, nida, staff)
+    deal_services.landlord_sign(deal, last_code(deal.listing.landlord.phone), staff)
+    deal.refresh_from_db()
+    return deal
+
+
+@pytest.fixture
+def run_commits(monkeypatch):
+    """Run on_commit callbacks at once (tests run inside one transaction that never commits)."""
+    from django.db import transaction
+
+    monkeypatch.setattr(transaction, "on_commit", lambda fn, using=None, robust=False: fn())

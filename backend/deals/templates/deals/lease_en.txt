@@ -1,0 +1,24 @@
+{% autoescape off %}TENANCY AGREEMENT — {{ reference }}
+
+1. Parties
+Landlord: {{ landlord_name }}
+Tenant: {{ tenant_name }}
+
+2. Premises
+{{ title }} ({{ listing_type }}), {{ neighborhood }}{% if landmark %}, {{ landmark }}{% endif %}.
+
+3. Term
+The tenancy starts on {{ move_in }} and the rent is paid in advance for {{ months }} month(s), up to and including {{ end }}.
+
+4. Rent
+Monthly rent is {{ rent }}. The advance rent of {{ advance }} is paid through Digital Dalali and passed in full to the landlord once both parties have signed.
+
+5. Electricity and water
+{{ luku }} {{ water }}
+
+6. Digital Dalali
+Digital Dalali is the broker that connected the parties and handles the payment. It is not a party to this tenancy. Either party may raise a dispute with Digital Dalali support within 14 days of move-in.
+
+7. Signatures
+Each party signs electronically after their NIDA identity is verified and they enter a one-time code sent by SMS to their phone.
+{% endautoescape %}

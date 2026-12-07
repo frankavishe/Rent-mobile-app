@@ -19,6 +19,12 @@ final viewingMapTileLayerProvider = Provider<Widget>(
   ),
 );
 
+/// An action shown under the viewing's details; deals plug "Take this room" in here
+/// (main.dart), so viewings never imports deals.
+final viewingDetailActionProvider = Provider<Widget? Function(MyViewing)?>(
+  (ref) => null,
+);
+
 class ViewingDetailScreen extends ConsumerWidget {
   const ViewingDetailScreen({super.key, required this.viewingId});
 
@@ -110,6 +116,7 @@ class _Body extends ConsumerWidget {
     final upcoming =
         (confirmed || awaiting) && viewing.startsAt.isAfter(DateTime.now());
     final deposit = viewing.deposit;
+    final action = ref.watch(viewingDetailActionProvider)?.call(viewing);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -157,6 +164,7 @@ class _Body extends ConsumerWidget {
               ),
             ),
         ],
+        if (action != null) ...[const SizedBox(height: 16), action],
         const SizedBox(height: 16),
         if (viewing.locationRevealed &&
             viewing.exactLat != null &&

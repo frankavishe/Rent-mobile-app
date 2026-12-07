@@ -117,7 +117,7 @@ class PaymentAttempt(models.Model):
 
 
 class RentCredit(models.Model):
-    """A credited deposit, to be consumed by the Phase 5 rent checkout."""
+    """A credited deposit, consumed by the Phase 5 rent checkout (deals)."""
 
     deposit = models.OneToOneField(Deposit, on_delete=models.PROTECT, related_name="credit")
     tenant = models.ForeignKey(
@@ -131,6 +131,11 @@ class RentCredit(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     void_reason = models.CharField(max_length=300, blank=True)
+    # Phase 5 (research R9): reserved by a deal offer, used when that deal's payment succeeds.
+    deal = models.ForeignKey(
+        "deals.Deal", null=True, blank=True, on_delete=models.SET_NULL, related_name="credits"
+    )
+    used_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

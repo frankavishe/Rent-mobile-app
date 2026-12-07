@@ -884,4 +884,248 @@ class AppLocalizationsEn extends AppLocalizations {
   String depositPaidFrom(String wallet, String phone) {
     return '$wallet $phone';
   }
+
+  @override
+  String get takeRoom => 'Take this room';
+
+  @override
+  String get viewMyDeal => 'View my deal';
+
+  @override
+  String get dealTitle => 'My deal';
+
+  @override
+  String get dealRequestedTitle => 'Waiting for the offer';
+
+  @override
+  String get dealRequestedBody =>
+      'We are agreeing the terms with the landlord. You will get an SMS when your offer is ready.';
+
+  @override
+  String get dealMonthlyRent => 'Monthly rent';
+
+  @override
+  String dealRentTotal(String months) {
+    return 'Rent for $months months';
+  }
+
+  @override
+  String get dealCommission => 'Service fee';
+
+  @override
+  String get dealCredit => 'Rent credit';
+
+  @override
+  String get dealTotal => 'Total to pay';
+
+  @override
+  String dealMoveIn(String date) {
+    return 'Move-in date: $date';
+  }
+
+  @override
+  String dealOfferExpires(String when) {
+    return 'Sign and pay by $when';
+  }
+
+  @override
+  String get dealReadAndSign => 'Read and sign';
+
+  @override
+  String dealPay(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get dealSignedByYou =>
+      'You signed the lease. Pay now to hold the room.';
+
+  @override
+  String get dealPaymentPending => 'Your payment is being processed.';
+
+  @override
+  String get dealPaymentContinue => 'See payment';
+
+  @override
+  String get dealPaidTitle => 'Waiting for the landlord to sign';
+
+  @override
+  String dealPaidBody(String when) {
+    return 'The landlord signs by $when. If they don\'t, you get all your money back.';
+  }
+
+  @override
+  String get dealClosedTitle => 'The room is yours';
+
+  @override
+  String dealReference(String reference) {
+    return 'Reference: $reference';
+  }
+
+  @override
+  String dealAmountPaid(String amount) {
+    return 'Paid: $amount';
+  }
+
+  @override
+  String get dealOpenLease => 'Open lease';
+
+  @override
+  String get dealExpiredTitle => 'The offer expired';
+
+  @override
+  String get dealCancelledTitle => 'The deal was cancelled';
+
+  @override
+  String dealRefundInProgress(String amount) {
+    return 'Refund in progress: $amount';
+  }
+
+  @override
+  String dealRefunded(String amount) {
+    return 'Refunded: $amount';
+  }
+
+  @override
+  String get dealStatusRequested => 'Requested';
+
+  @override
+  String get dealStatusOffered => 'Offer ready';
+
+  @override
+  String get dealStatusTenantSigned => 'Signed by you';
+
+  @override
+  String get dealStatusPaid => 'Paid';
+
+  @override
+  String get dealStatusSigned => 'Signed';
+
+  @override
+  String get dealStatusClosed => 'Closed';
+
+  @override
+  String get dealStatusExpired => 'Expired';
+
+  @override
+  String get dealStatusCancelled => 'Cancelled';
+
+  @override
+  String get dealPayTitle => 'Pay for the room';
+
+  @override
+  String get dealPayMethod => 'Pay with';
+
+  @override
+  String get dealPayBank => 'Bank transfer';
+
+  @override
+  String get dealWaitTitle => 'Waiting for payment';
+
+  @override
+  String dealWaitWalletBody(String amount) {
+    return 'Check your phone and enter your PIN to pay $amount.';
+  }
+
+  @override
+  String dealWaitBankBody(String amount) {
+    return 'Transfer $amount to this account. Use the reference exactly so we can match your payment.';
+  }
+
+  @override
+  String get dealBankName => 'Bank';
+
+  @override
+  String get dealBankAccountName => 'Account name';
+
+  @override
+  String get dealBankAccountNumber => 'Account number';
+
+  @override
+  String get dealBankReference => 'Reference';
+
+  @override
+  String get dealCopied => 'Copied';
+
+  @override
+  String get dealPaymentFailed =>
+      'The payment did not go through. No money was taken.';
+
+  @override
+  String get leaseTitle => 'Lease';
+
+  @override
+  String get leaseScrollToSign => 'Read to the end to sign';
+
+  @override
+  String get leaseSign => 'Sign';
+
+  @override
+  String get signNidaLabel => 'NIDA number';
+
+  @override
+  String get signNidaHelp => 'The 20 digits on your national ID';
+
+  @override
+  String get signCheckNida => 'Check NIDA';
+
+  @override
+  String signVerifiedAs(String name) {
+    return 'NIDA confirmed: $name. We sent you a code by SMS.';
+  }
+
+  @override
+  String get signCodeLabel => '6-digit code';
+
+  @override
+  String get signSubmit => 'Sign the lease';
+
+  @override
+  String get signDone => 'You signed the lease';
+
+  @override
+  String get myHomeTitle => 'My home';
+
+  @override
+  String get myHomeEmpty =>
+      'No deals yet. After a viewing, tap \"Take this room\".';
+
+  @override
+  String get dealNotFound => 'This deal was not found.';
+
+  @override
+  String get errorNotAttended =>
+      'You can take a room after you attend its viewing.';
+
+  @override
+  String get errorDealExists => 'You already have an open deal for this room.';
+
+  @override
+  String get errorOfferExpired => 'This offer has expired.';
+
+  @override
+  String get errorDealState => 'This can\'t be done now. Pull down to refresh.';
+
+  @override
+  String get errorNotSigned => 'Sign the lease before you pay.';
+
+  @override
+  String get errorInvalidNida => 'Enter the 20-digit NIDA number.';
+
+  @override
+  String get errorNidaNotFound => 'That NIDA number was not found.';
+
+  @override
+  String get errorNidaMismatch =>
+      'The name on this NIDA doesn\'t match the name on your account.';
+
+  @override
+  String get errorIdentityUnavailable =>
+      'NIDA checks are unavailable. Please try again shortly.';
+
+  @override
+  String get errorNameRequired => 'Add your full name before signing.';
+
+  @override
+  String get errorNotVerified => 'Check your NIDA number first.';
 }

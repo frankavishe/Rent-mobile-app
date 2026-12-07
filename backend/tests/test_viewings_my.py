@@ -99,3 +99,13 @@ def test_cancel_twice(named_client, named_tenant, bookable_listing):
     res = named_client.post(f"/api/v1/me/viewings/{booking.pk}/cancel/")
     assert res.status_code == 409
     assert res.json()["code"] == "not_cancellable"
+
+
+def test_take_room_fields(named_client, attended_booking):
+    body = named_client.get(f"/api/v1/me/viewings/{attended_booking.pk}/").json()
+    assert body["can_take_room"] is True and body["deal_id"] is None
+    deal = named_client.post("/api/v1/me/deals/", {"booking": attended_booking.pk}, format="json").json()
+    body = named_client.get(f"/api/v1/me/viewings/{attended_booking.pk}/").json()
+    assert body["can_take_room"] is False and body["deal_id"] == deal["id"]
+    listed = named_client.get("/api/v1/me/viewings/").json()["results"]
+    assert all("can_take_room" in v and "deal_id" in v for v in listed)

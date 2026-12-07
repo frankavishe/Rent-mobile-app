@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ reference }} — Digital Dalali</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; line-height: 1.5; color: #1b1b1b; }
+    h1 { font-size: 1.25rem; }
+    .status { display: inline-block; padding: .2rem .6rem; border-radius: 1rem; background: #e8f0e8; }
+    .void { background: #fde7e7; color: #8a1c1c; padding: .6rem; border-radius: .4rem; }
+    pre { white-space: pre-wrap; font-family: inherit; background: #f7f7f7; padding: 1rem; border-radius: .4rem; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>Digital Dalali · {{ reference }}</h1>
+  <p><span class="status">{{ status_sw }} / {{ status_en }}</span></p>
+  {% if void %}<p class="void">Mkataba huu umebatilishwa. / This lease is void.</p>{% endif %}
+  <h2>Kiswahili</h2>
+  <pre>{{ lease.body_sw }}</pre>
+  <h2>English</h2>
+  <pre>{{ lease.body_en }}</pre>
+  <h2>Sahihi / Signatures</h2>
+  {% if signatures %}
+  <table>
+    <tr><th>Mhusika / Party</th><th>Jina / Name</th><th>NIDA</th><th>Tarehe / Date</th></tr>
+    {% for s in signatures %}
+    <tr><td>{{ s.role }}</td><td>{{ s.name }}</td><td>{{ s.nida }}</td><td>{{ s.signed_at|date:"d/m/Y H:i" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>Bado haijasainiwa. / Not signed yet.</p>
+  {% endif %}
+</body>
+</html>

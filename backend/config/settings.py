@@ -11,6 +11,9 @@ env = environ.Env(
     SMS_BACKEND=(str, "accounts.sms.ConsoleSmsBackend"),
     WHATSAPP_BACKEND=(str, "viewings.messaging.ConsoleWhatsAppBackend"),
     MOBILE_MONEY_BACKEND=(str, "deposits.gateway.ConsoleMobileMoneyBackend"),
+    BANK_TRANSFER_BACKEND=(str, "deals.bank.ConsoleBankTransferBackend"),
+    PAYOUT_BACKEND=(str, "deals.payouts.ConsolePayoutBackend"),
+    IDENTITY_BACKEND=(str, "deals.identity.ConsoleIdentityBackend"),
 )
 environ.Env.read_env(BASE_DIR.parent / ".env", overwrite=False)
 
@@ -33,6 +36,7 @@ INSTALLED_APPS = [
     "scouting",
     "viewings",
     "deposits",
+    "deals",
 ]
 
 MIDDLEWARE = [
@@ -115,6 +119,16 @@ WHATSAPP_BACKEND = env("WHATSAPP_BACKEND")
 # that signs provider callbacks (POST /api/v1/payments/callback/).
 MOBILE_MONEY_BACKEND = env("MOBILE_MONEY_BACKEND")
 PAYMENT_CALLBACK_SECRET = env("PAYMENT_CALLBACK_SECRET", default="dev-secret")
+# Deal closing (Phase 5): bank-transfer collection, landlord payouts and NIDA identity checks
+# (deals.bank / deals.payouts / deals.identity), the platform account shown for bank transfers,
+# and the public base URL used in lease links.
+BANK_TRANSFER_BACKEND = env("BANK_TRANSFER_BACKEND")
+PAYOUT_BACKEND = env("PAYOUT_BACKEND")
+IDENTITY_BACKEND = env("IDENTITY_BACKEND")
+PLATFORM_BANK_NAME = env("PLATFORM_BANK_NAME", default="CRDB Bank")
+PLATFORM_BANK_ACCOUNT_NAME = env("PLATFORM_BANK_ACCOUNT_NAME", default="Digital Dalali Ltd")
+PLATFORM_BANK_ACCOUNT_NUMBER = env("PLATFORM_BANK_ACCOUNT_NUMBER", default="0150000000000")
+PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:8000")
 
 OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5

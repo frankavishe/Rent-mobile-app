@@ -12,6 +12,8 @@ import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
 import 'package:dalali/features/scout/models.dart';
 import 'package:dalali/features/scout/scout_repository.dart';
+import 'package:dalali/features/deals/deals_repository.dart';
+import 'package:dalali/features/deals/models.dart' as dl;
 import 'package:dalali/features/deposits/deposits_repository.dart';
 import 'package:dalali/features/deposits/models.dart' as dep;
 import 'package:dalali/features/viewings/models.dart';
@@ -470,6 +472,8 @@ Map<String, dynamic> viewingJson({
   int listingId = 1,
   Map<String, dynamic>? deposit,
   String? holdExpiresAt,
+  bool canTakeRoom = false,
+  int? dealId,
 }) {
   final start = startsAt != null
       ? DateTime.parse(startsAt)
@@ -492,6 +496,8 @@ Map<String, dynamic> viewingJson({
     'exact_lng': revealed ? 39.224987 : null,
     'hold_expires_at': holdExpiresAt,
     'deposit': deposit,
+    'can_take_room': canTakeRoom,
+    'deal_id': dealId,
     'created_at': '2026-12-04T09:00:00+03:00',
   };
 }
@@ -680,5 +686,164 @@ class FakeDepositsRepository extends DepositsRepository {
       hasNext: false,
       creditTotalTsh: creditTotalTsh,
     );
+  }
+}
+
+// --- Phase 5: deals ---
+
+const testNida = '19900101123450000123';
+
+/// A deal as `GET /me/deals/<id>/` returns it. Amounts are null while `requested`.
+Map<String, dynamic> dealJson({
+  int id = 7,
+  String status = 'offered',
+  int rent = 150000,
+  int months = 6,
+  int commission = 37500,
+  int credit = 5000,
+  Map<String, dynamic>? payment,
+  Map<String, dynamic>? refund,
+  String leaseStatus = 'draft',
+  String? cancelReason,
+  String? landlordSignBy,
+}) {
+  final requested = status == 'requested';
+  return {
+    'id': id,
+    'reference': 'DL-2026-${id.toString().padLeft(6, '0')}',
+    'status': status,
+    'listing': {
+      'id': 1,
+      'title': 'Master room near Shekilango',
+      'neighborhood': {'slug': 'sinza-mori', 'name': 'Sinza Mori'},
+      'landmark': '3 mins from Shekilango Rd',
+      'thumbnail_url': null,
+    },
+    'move_in_date': requested ? null : '2026-12-21',
+    'rent_tsh': requested ? null : rent,
+    'advance_months': requested ? null : months,
+    'commission_tsh': requested ? null : commission,
+    'credit_tsh': requested ? null : credit,
+    'total_tsh': requested ? null : rent * months + commission - credit,
+    'offer_expires_at': requested
+        ? null
+        : DateTime.now().toUtc().add(const Duration(hours: 40)).toIso8601String(),
+    'landlord_sign_by': landlordSignBy,
+    'lease': requested
+        ? null
+        : {
+            'status': leaseStatus,
+            'body_sw': 'MKATABA WA PANGO\nKodi: TSh 150,000 kwa mwezi.',
+            'body_en': 'TENANCY AGREEMENT\nRent: TSh 150,000 per month.',
+            'url': 'http://testserver/lease/abc/',
+            'signatures': <dynamic>[],
+          },
+    'payment': payment,
+    'refund': refund,
+    'cancel_reason': cancelReason,
+    'created_at': '2026-12-04T09:00:00+03:00',
+  };
+}
+
+Map<String, dynamic> dealPaymentJson({
+  String status = 'pending',
+  String method = 'mpesa',
+  int amount = 932500,
+}) => {
+  'status': status,
+  'method': method,
+  'payer_phone_masked': method == 'bank' ? null : '•••• 678',
+  'bank': method == 'bank'
+      ? {
+          'bank_name': 'CRDB Bank',
+          'account_name': 'Digital Dalali Ltd',
+          'account_number': '0150000000000',
+          'reference': 'DD-7-AB12',
+        }
+      : null,
+  'amount_tsh': amount,
+};
+
+/// In-memory deals API. Accepts code `123456`; NIDA numbers come from [nidaRegistry].
+class FakeDealsRepository extends DealsRepository {
+  FakeDealsRepository({List<Map<String, dynamic>>? deals, this.profileName = 'Asha Mwinyi'})
+    : deals = {for (final d in deals ?? <Map<String, dynamic>>[]) d['id'] as int: d},
+      super(Dio());
+
+  final Map<int, Map<String, dynamic>> deals;
+  final Map<String, String> nidaRegistry = {testNida: 'Asha Mwinyi'};
+  final String profileName;
+  final Set<int> _verified = {};
+  final List<int> created = [];
+  final List<(int, dl.DealMethod, String?)> payments = [];
+  ApiException? createError;
+  ApiException? payError;
+
+  Map<String, dynamic> _find(int id) =>
+      deals[id] ?? (throw ApiException('not_found', 'Not found.', 404));
+
+  @override
+  Future<PageResult<dl.DealSummary>> list({int page = 1}) async {
+    final items = deals.values.toList()..sort((a, b) => (b['id'] as int).compareTo(a['id'] as int));
+    return PageResult(
+      items: [for (final d in items) dl.DealSummary.fromJson(d)],
+      hasNext: false,
+      count: items.length,
+    );
+  }
+
+  @override
+  Future<dl.Deal> get(int id) async => dl.Deal.fromJson(_find(id));
+
+  @override
+  Future<dl.Deal> create(int bookingId) async {
+    if (createError != null) throw createError!;
+    created.add(bookingId);
+    final id = 500 + created.length;
+    deals[id] = dealJson(id: id, status: 'requested');
+    return dl.Deal.fromJson(deals[id]!);
+  }
+
+  @override
+  Future<dl.SignStart> signStart(int id, String nida) async {
+    _find(id);
+    final digits = nida.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\d{20}$').hasMatch(digits)) throw ApiException('invalid_nida', null, 400);
+    final name = nidaRegistry[digits];
+    if (name == null) throw ApiException('nida_not_found', null, 404);
+    if (name.split(' ').last != profileName.split(' ').last) {
+      throw ApiException('nida_name_mismatch', null, 409);
+    }
+    _verified.add(id);
+    return dl.SignStart(verifiedName: name, codeSent: true);
+  }
+
+  @override
+  Future<dl.Deal> sign(int id, String code) async {
+    final d = _find(id);
+    if (!_verified.contains(id)) throw ApiException('not_verified', null, 409);
+    if (code != '123456') throw ApiException('invalid_code', null, 400);
+    d['status'] = 'tenant_signed';
+    (d['lease'] as Map)['status'] = 'tenant_signed';
+    return dl.Deal.fromJson(d);
+  }
+
+  @override
+  Future<dl.Deal> pay(int id, dl.DealMethod method, String? payerPhone) async {
+    if (payError != null) throw payError!;
+    final d = _find(id);
+    payments.add((id, method, payerPhone));
+    d['payment'] = dealPaymentJson(method: method.api, amount: d['total_tsh'] as int);
+    return dl.Deal.fromJson(d);
+  }
+
+  /// Settles the pending payment as the provider would.
+  void settle(int id, {bool ok = true}) {
+    final d = _find(id);
+    (d['payment'] as Map)['status'] = ok ? 'succeeded' : 'failed';
+    if (ok) {
+      d['status'] = 'paid';
+      d['landlord_sign_by'] = DateTime.now().toUtc().add(const Duration(days: 3)).toIso8601String();
+    }
   }
 }

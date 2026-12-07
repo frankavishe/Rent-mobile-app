@@ -78,3 +78,17 @@ def test_seed_demo_deposits_and_reset_with_payments():
     call_command("seed_demo", reset=True)
     assert Deposit.objects.count() == 2 and RentCredit.objects.count() == 1
     assert counts() == {"verified": 20, "draft": 3, "rented": 1}
+
+
+def test_seed_demo_deals_and_reset():
+    from deals.models import Deal, LandlordPayoutAccount
+    from deposits.models import RentCredit
+
+    call_command("seed_demo")
+    deal = Deal.objects.get()
+    assert deal.status == "offered" and deal.tenant.phone == "+255700000097"
+    assert deal.credit_tsh == 5000 and RentCredit.objects.get().deal == deal
+    assert LandlordPayoutAccount.objects.count() == Landlord.objects.count()
+    call_command("seed_demo", reset=True)
+    assert Deal.objects.count() == 1 and RentCredit.objects.get().deal == Deal.objects.get()
+    assert counts() == {"verified": 20, "draft": 3, "rented": 1}

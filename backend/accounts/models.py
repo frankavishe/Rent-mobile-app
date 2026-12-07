@@ -59,10 +59,12 @@ class OTPCode(models.Model):
     class Purpose(models.TextChoices):
         LOGIN = "login", "Login"
         CONSENT = "consent", "Landlord consent"
+        LEASE = "lease", "Lease signature"
 
     phone = models.CharField(max_length=16, db_index=True)
     purpose = models.CharField(max_length=10, choices=Purpose.choices, default=Purpose.LOGIN)
-    # For consent codes: the LandlordRequest id, so a code for one request can't confirm another.
+    # For consent codes: the LandlordRequest id; for lease codes: the deals.Lease id. Scoping by
+    # subject means a code for one request or lease can't confirm another.
     subject_id = models.PositiveIntegerField(null=True, blank=True)
     code_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(default=timezone.now)

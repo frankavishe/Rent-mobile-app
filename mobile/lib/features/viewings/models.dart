@@ -152,6 +152,8 @@ class MyViewing {
     this.exactLng,
     this.holdExpiresAt,
     this.deposit,
+    this.canTakeRoom = false,
+    this.dealId,
   });
 
   final int id;
@@ -172,6 +174,12 @@ class MyViewing {
   /// Null for bookings made before deposits existed.
   final DepositSummary? deposit;
 
+  /// Phase 5: the tenant attended and may start a deal for this room.
+  final bool canTakeRoom;
+
+  /// Phase 5: the tenant's latest deal started from this viewing, if any.
+  final int? dealId;
+
   factory MyViewing.fromJson(Map<String, dynamic> json) => MyViewing(
     id: json['id'] as int,
     status: ViewingStatus.fromApi(json['status'] as String?),
@@ -188,5 +196,7 @@ class MyViewing {
     deposit: json['deposit'] == null
         ? null
         : DepositSummary.fromJson(json['deposit'] as Map<String, dynamic>),
+    canTakeRoom: json['can_take_room'] as bool? ?? false,
+    dealId: json['deal_id'] as int?,
   );
 }

@@ -47,6 +47,34 @@ docker compose run --rm api pytest        # all green, including tests/test_deal
 - **Cancel deal** on a deal whose payout is pending is refused. On a paid, unsigned deal it refunds the tenant. For a bank-paid deal, "Mark refunded manually" asks for a reference.
 - **Offer expiry**: set `offer_expires_at` in the past and run `process_deals`. The deal becomes `expired` and the credit is released.
 
+## Results (2026-12-07)
+
+Sections 1–3 were run against the Docker stack (console SMS, mobile-money, bank, payout and identity backends; `seed_demo --reset`). A host script called the API over HTTP on `localhost:8000`, read codes and request ids from `docker compose logs api`, ran `simulate_payment`/`process_deals`, and drove the admin views and actions with a logged-in staff session. 46/46 checks passed.
+
+Deviations:
+- The tenant's token was minted directly instead of going through the login OTP (proven in Phase 1).
+- The extra deals were started from attended bookings created directly in the database rather than through a real viewing.
+- The script signs five deals for one tenant, so earlier OTP rows were aged before each new code to stay under the 60 s / 5-per-hour limits.
+- Deadlines (`landlord_sign_by`, `offer_expires_at`) were moved into the past instead of waiting.
+
+Results:
+- **Section 1**: `makemigrations --check` found no changes and migrations were applied. `seed_demo --reset` gives the demo tenant an `offered` deal (TSh 1,587,500 including the −5,000 credit), and `pytest` passed (379 tests).
+- **Section 2**:
+  - Steps 1–2: the offered deal's total is rent × months + commission − 5,000 with `credit_tsh` 5,000, and no landlord or caretaker phone, payout field or NIDA number is in the JSON. Paying before signing gives 409 `not_signed`.
+  - Steps 3–4: a `0000…` NIDA gives 404 `nida_not_found`. `sign/start` gives 200 and logs `[NIDA lookup …]` and the lease SMS. A login OTP gives 400 `invalid_code`. The lease code gives `tenant_signed`, and the lease page shows both languages with `•••• 0123`.
+  - Step 5: M-Pesa pay gives 202 and logs `[MobileMoney collect …]`. Approving makes the deal `paid` with `landlord_sign_by` about 72 h ahead, sends the `deal_paid` SMS, and `/me/deposits/` `credit_total_tsh` becomes 0.
+  - Step 6: bank pay shows the platform account and a `DD-…` reference and logs `[BankTransfer …]`. Approving makes the deal `paid`.
+  - Step 7: a replayed callback gives `duplicate` and the deal is unchanged. An unknown id gives 404. A short amount does not mark the deal paid and starts a refund.
+- **Section 3**:
+  - Offers: "Issue offer" makes a deal `offered` and sends an SMS. Flat TSh 30,000 applies only to offers issued after the change.
+  - Landlord signature: the code goes to the landlord's phone and not the caretaker's. Signing makes the deal `closed` with payout `pending`, and the listing becomes `rented` and leaves `/listings/`. Another tenant's confirmed booking is cancelled with its deposit refunding. `lease_signed` goes to both parties and `[Payout …]` is logged.
+  - Cancel and payouts: cancel is refused while the payout is pending. A declined payout becomes `failed`, "Retry payout" sends a new attempt, and approving gives `paid_out` with a `payout_sent` message (amount and tenant name, no tenant phone).
+  - No payout account: the deal is `signed`/`needs_details`; after the account is added, "Send payout" makes it `closed`/`pending`.
+  - Deadlines: when the signing window passes, the deal is `cancelled` with a full refund and a void lease. When the offer expires, the deal is `expired`.
+  - Bank refund: cancelling a bank-paid deal starts a refund, and "Mark refunded manually" records it as `manual` with the reference.
+  - All deal admin pages render.
+- **Section 4** (emulator) is left to the maintainer.
+
 ## 4. Mobile
 ```bash
 cd mobile

@@ -143,3 +143,54 @@ def test_deposit_endpoints_are_private(named_client, paid_booking, landlord, nam
                     "request_id", "not_as_advertised"} & keys
         assert "754123456" not in body and named_tenant.phone not in body
         assert ref not in body and "internal note" not in body
+
+
+def test_deal_endpoints_are_private(named_client, paid_deal, staff, landlord, named_tenant, run_commits):
+    """Phase 5: no landlord phone, payout account, full NIDA, provider refs or staff fields.
+
+    The landlord's name appears only inside the lease text (spec FR-024 exception)."""
+    from deals.models import DealPayment, LandlordPayoutAccount
+
+    from .conftest import TENANT_NIDA, sign_as_landlord
+
+    LandlordPayoutAccount.objects.create(
+        landlord=landlord, kind="bank", bank_name="CRDB", account_name="Juma Bakari",
+        account_number="0152233445566",
+    )
+    sign_as_landlord(paid_deal, staff)
+    ref = DealPayment.objects.filter(direction="collect").first().provider_ref
+    responses = [
+        named_client.get("/api/v1/me/deals/").data,
+        named_client.get(f"/api/v1/me/deals/{paid_deal.pk}/").data,
+        named_client.get(f"/api/v1/me/viewings/{paid_deal.booking_id}/").data,
+    ]
+    for payload in responses:
+        data = json.loads(json.dumps(payload, default=str))
+        lease = data.get("lease") or {}
+        bodies = [lease.pop("body_sw", ""), lease.pop("body_en", "")]
+        # Signer names belong to the lease too (FR-024 exception); masked NIDA only.
+        bodies.append(json.dumps(lease.pop("signatures", [])))
+        # A deal's cancel reason is shown to its tenant (contracts/api.md), unlike booking reasons.
+        data.pop("cancel_reason", None)
+        assert_private(data, landlord)
+        body = json.dumps(data)
+        keys = set(walk_keys(data))
+        assert not {"payer_phone", "provider_ref", "request_id", "nida_number", "payout_status",
+                    "account_number", "wallet_phone", "payout", "commission"} & keys
+        assert "754123456" not in body and named_tenant.phone not in body
+        assert ref not in body and TENANT_NIDA not in body and "0152233445566" not in body
+        for text in bodies:
+            assert landlord.phone not in text and landlord.phone[4:] not in text
+            assert TENANT_NIDA not in text and "0152233445566" not in text
+
+
+def test_lease_text_only_for_own_tenant_after_offer(api_client, named_client, requested_deal, staff):
+    from accounts.models import User
+
+    from .conftest import offer
+
+    assert named_client.get(f"/api/v1/me/deals/{requested_deal.pk}/").json()["lease"] is None
+    offer(requested_deal, staff)
+    assert named_client.get(f"/api/v1/me/deals/{requested_deal.pk}/").json()["lease"]["body_en"]
+    api_client.force_authenticate(User.objects.create_user("+255713444555", full_name="Other Person"))
+    assert api_client.get(f"/api/v1/me/deals/{requested_deal.pk}/").status_code == 404

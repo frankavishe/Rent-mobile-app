@@ -98,6 +98,11 @@ class Command(BaseCommand):
             demo_requests.delete()
             # Deposits protect their bookings, so money rows go first (Phase 4).
             on_demo = {"listing__landlord__in": demo_landlords}
+            # Phase 5: deals protect bookings and listings; payments, leases and payouts cascade.
+            from deals.models import Deal
+
+            RentCredit.objects.filter(**on_demo).update(deal=None, used_at=None)
+            Deal.objects.filter(**on_demo).delete()
             RentCredit.objects.filter(**on_demo).delete()
             PaymentAttempt.objects.filter(deposit__listing__landlord__in=demo_landlords).delete()
             Deposit.objects.filter(**on_demo).delete()
@@ -176,6 +181,7 @@ class Command(BaseCommand):
         ViewingSettings.current()
         assigned = self.seed_scouting()
         self.seed_deposits(staff)
+        self.seed_deals(staff)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
@@ -183,7 +189,8 @@ class Command(BaseCommand):
             f"{plan.count(Listing.Status.RENTED)} rented listings, "
             f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE}); "
             f"viewing windows Mon–Sat 09:00–12:00 and 15:00–18:00; "
-            f"demo tenant {SEED_TENANT_PHONE} with a held and a credited deposit."
+            f"demo tenant {SEED_TENANT_PHONE} with a held and a credited deposit and an offered deal; "
+            f"demo landlords get an M-Pesa payout account."
         ))
 
     def seed_scouting(self) -> int:
@@ -251,3 +258,23 @@ class Command(BaseCommand):
             )
             if settled:
                 RentCredit.objects.create(deposit=deposit, tenant=tenant, listing=listing, amount_tsh=amount)
+
+    def seed_deals(self, staff) -> None:
+        """Phase 5: payout accounts for demo landlords and an offered deal for the demo tenant."""
+        from deals import services as deal_services
+        from deals.models import LandlordPayoutAccount
+
+        for landlord in Landlord.objects.filter(notes=SEED_TAG):
+            LandlordPayoutAccount.objects.update_or_create(
+                landlord=landlord,
+                defaults={"kind": "wallet", "wallet_provider": "mpesa", "wallet_phone": landlord.phone},
+            )
+        credit = RentCredit.objects.filter(tenant__phone=SEED_TENANT_PHONE, listing__landlord__notes=SEED_TAG).first()
+        if credit is None:
+            return
+        booking = credit.deposit.booking
+        deal = deal_services.request_deal(booking.tenant, booking)
+        deal_services.issue_offer(
+            deal, staff, move_in_date=timezone.localdate() + timedelta(days=14),
+            advance_months=booking.listing.advance_months, rent_tsh=booking.listing.rent_tsh,
+        )

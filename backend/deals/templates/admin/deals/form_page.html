@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:deals_deal_changelist' %}">Deals</a>
+  &rsaquo; <a href="{% url 'admin:deals_deal_change' deal.pk %}">{{ deal.reference }}</a>
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+{% block content %}
+<p>{{ deal.reference }} · {{ deal.listing.title }} · tenant {{ deal.tenant }} · {{ deal.get_status_display }}</p>
+{% for note in notes %}<p>{{ note }}</p>{% endfor %}
+{% for f in forms %}
+<form method="post" style="margin-bottom:1.5rem">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    <h2>{{ f.heading }}</h2>
+    {{ f.form.as_p }}
+  </fieldset>
+  <input type="hidden" name="step" value="{{ f.step }}">
+  <input type="submit" class="default" value="{{ f.submit }}">
+</form>
+{% endfor %}
+<p><a href="{% url 'admin:deals_deal_change' deal.pk %}">Back to the deal</a></p>
+{% endblock %}

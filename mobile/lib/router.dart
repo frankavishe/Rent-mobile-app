@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
+import 'features/deals/deal_payment_wait_screen.dart';
+import 'features/deals/deal_screen.dart';
+import 'features/deals/my_home_screen.dart';
 import 'features/deposits/deposits_screen.dart';
 import 'features/favourites/favourites_screen.dart';
 import 'features/landlord_request/my_requests_screen.dart';
@@ -98,6 +101,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/viewing/:id', builder: (_, state) => ViewingDetailScreen(viewingId: _id(state))),
       GoRoute(path: '/viewing/:id/pay', builder: (_, state) => PaymentWaitScreen(viewingId: _id(state))),
       GoRoute(path: '/deposits', builder: (_, _) => const DepositsScreen()),
+      GoRoute(path: '/deal/:id', builder: (_, state) => DealScreen(dealId: _id(state))),
+      GoRoute(path: '/deal/:id/pay', builder: (_, state) => DealPaymentWaitScreen(dealId: _id(state))),
+      GoRoute(path: '/my-home', builder: (_, _) => const MyHomeScreen()),
       GoRoute(path: '/landlord-request', builder: (_, _) => const RequestScreen()),
       GoRoute(path: '/my-requests', builder: (_, _) => const MyRequestsScreen()),
       GoRoute(path: '/login', builder: (_, _) => const PhoneScreen()),

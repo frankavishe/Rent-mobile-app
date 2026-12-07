@@ -1,0 +1,24 @@
+{% autoescape off %}MKATABA WA PANGO — {{ reference }}
+
+1. Wahusika
+Mwenye nyumba: {{ landlord_name }}
+Mpangaji: {{ tenant_name }}
+
+2. Mahali
+{{ title }} ({{ listing_type }}), {{ neighborhood }}{% if landmark %}, {{ landmark }}{% endif %}.
+
+3. Muda
+Upangaji unaanza tarehe {{ move_in }} na kodi inalipwa mapema kwa miezi {{ months }}, hadi tarehe {{ end }}.
+
+4. Kodi
+Kodi ya mwezi ni {{ rent }}. Kodi ya mapema ya {{ advance }} inalipwa kupitia Digital Dalali na kupelekwa yote kwa mwenye nyumba baada ya pande zote mbili kusaini.
+
+5. Umeme na maji
+{{ luku }} {{ water }}
+
+6. Digital Dalali
+Digital Dalali ni dalali aliyewaunganisha wahusika na anashughulikia malipo. Si mhusika wa mkataba huu wa pango. Mhusika yeyote anaweza kuwasilisha malalamiko kwa huduma ya Digital Dalali ndani ya siku 14 baada ya kuhamia.
+
+7. Sahihi
+Kila mhusika anasaini kielektroniki baada ya utambulisho wake wa NIDA kuthibitishwa na kuingiza msimbo wa mara moja uliotumwa kwa SMS kwenye simu yake.
+{% endautoescape %}

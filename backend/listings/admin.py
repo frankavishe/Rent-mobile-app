@@ -49,8 +49,13 @@ class NeighborhoodAdmin(GISModelAdmin):
 
 @admin.register(Landlord)
 class LandlordAdmin(admin.ModelAdmin):
-    list_display = ["full_name", "phone", "caretaker_name", "caretaker_phone", "created_at"]
+    list_display = ["full_name", "phone", "caretaker_name", "caretaker_phone", "payout_account_display", "created_at"]
     search_fields = ["full_name", "phone", "caretaker_name", "caretaker_phone"]
+
+    @admin.display(description="Payout account")
+    def payout_account_display(self, obj):
+        account = getattr(obj, "payout_account", None)  # Phase 5 (deals); inline added by deals.admin
+        return account.masked() if account else "—"
     fieldsets = [
         (None, {"fields": ["full_name", "phone", "channel", "language"]}),
         ("Caretaker / mlinzi (gets viewing alerts instead of the landlord)", {

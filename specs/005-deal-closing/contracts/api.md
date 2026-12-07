@@ -27,10 +27,10 @@ Gains two fields:
 | 409 | `deal_exists` | the caller already has an open deal on that listing |
 
 ### GET /me/deals/
-Paginated (20 per page) and newest first. Returns `DealSummary` items:
+Paginated (20 per page) and newest first. Returns `DealSummary` items (`total_tsh` is `null` while `requested`):
 ```json
 {"id": 9, "reference": "DL-2026-000009", "status": "offered",
- "listing": {"id": 7, "title": "...", "neighborhood": {...}, "thumbnail_url": "..."},
+ "listing": {"id": 7, "title": "...", "neighborhood": {...}, "landmark": "...", "thumbnail_url": "..."},
  "total_tsh": 1525000, "offer_expires_at": "...", "created_at": "..."}
 ```
 
@@ -57,8 +57,10 @@ Returns `Deal`:
 - `status`: `requested`, `offered`, `tenant_signed`, `paid`, `signed`, `closed`, `expired` or `cancelled`.
 - Amounts, `move_in_date` and `lease` are `null` while the deal is `requested`.
 - `lease.body_*` contain the landlord's name and the property address: this is the only tenant-facing place they appear (spec FR-024). The response never includes the landlord's phone, NIDA number, payout account, or the exact location.
-- `payment`: the latest collect, or `null`. For a bank transfer, `bank` is `{"bank_name", "account_name", "account_number", "reference"}`, which is the platform's account, not the landlord's.
-- `refund`: `{"status": "in_progress|refunded", "amount_tsh"}` once a paid deal is cancelled, otherwise `null`.
+- `payment`: the latest collect, or `null`. `payment.status` is `pending`, `succeeded` or `failed`; a pending collect the tenant replaced (a new `pay` call) shows as `failed`. `payer_phone_masked` is `null` for a bank transfer. For a bank transfer, `bank` is `{"bank_name", "account_name", "account_number", "reference"}`, which is the platform's account, not the landlord's.
+- `refund`: the latest refund as `{"status": "in_progress|refunded", "amount_tsh"}`, otherwise `null`. A refund appears when a paid deal is cancelled, and also when a payment arrives with the wrong amount or after the offer expired (that money is sent back automatically).
+- `cancel_reason`: the staff reason, or the automatic one ("Landlord did not sign in time", "Room taken"), for `cancelled` deals; otherwise `null`.
+- `credit_tsh` is the Phase 4 rent credit reserved for this deal (`0` if none); it is released if the offer expires and restored if the deal is cancelled.
 - The tenant never sees the payout status.
 
 ### POST /me/deals/{id}/sign/start/
@@ -74,7 +76,8 @@ The server looks up the NIDA number and checks the name against the tenant's `fu
 | 400 | `name_required` | the tenant has no full name on file |
 | 404 | `nida_not_found` | lookup found nothing |
 | 409 | `nida_name_mismatch` | the first or last name differs from the profile |
-| 409 | `invalid_state` | the deal is not `offered`, or the offer has expired (`offer_expired`) |
+| 409 | `invalid_state` | the deal is not `offered` |
+| 409 | `offer_expired` | the offer window has passed |
 | 429 | `otp_rate_limited` | code requested too often |
 | 503 | `identity_unavailable` | the identity service is down; nothing recorded |
 
@@ -83,7 +86,7 @@ Body: `{"code": "123456"}`
 
 → **200** `Deal` with `status=tenant_signed`. After this the terms are frozen.
 
-Errors: `invalid_code` (400), `code_expired` (400), `too_many_attempts` (429), `invalid_state` (409), and `not_verified` (409) if `sign/start` has not succeeded.
+Errors: `invalid_code` (400), `code_expired` (400), `too_many_attempts` (429), `invalid_state` (409), `offer_expired` (409), and `not_verified` (409) if `sign/start` has not succeeded. A login code never signs a lease, and a lease code never logs in (OTP purpose `lease`).
 
 ### POST /me/deals/{id}/pay/
 Body: `{"method": "mpesa", "payer_phone": "0754123456"}`. `method` is `mpesa`, `airtel`, `mixx` or `bank`. `payer_phone` is required for the wallets and ignored for `bank`.
@@ -100,7 +103,8 @@ The app polls `GET /me/deals/{id}/` until `status` becomes `paid`, or `payment.s
 | 400 | `invalid_phone` | payer phone isn't a Tanzanian mobile number |
 | 409 | `not_signed` | the tenant hasn't signed yet |
 | 409 | `offer_expired` | the offer window has passed |
-| 409 | `payment_in_progress` | a collect for this deal (or another of the tenant's deals) is pending |
+| 409 | `payment_in_progress` | another of the tenant's deals has a pending collect, or a wallet collect for this deal was requested less than 5 minutes ago and is still pending (a pending bank transfer can be replaced at once) |
+| 409 | `invalid_state` | the deal is no longer `tenant_signed` |
 | 503 | `payment_unavailable` | the gateway couldn't be reached; nothing was created |
 
 ## Payment callback (changed routing, same contract)
