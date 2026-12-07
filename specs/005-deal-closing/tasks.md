@@ -507,7 +507,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 - [X] T059 Run the full backend suite with `docker compose run --rm api pytest`. Everything must pass.
 - [X] T060 Run `flutter gen-l10n`, `flutter analyze` (must be clean) and `flutter test` (all must pass) in `mobile/`.
 - [X] T061 Run quickstart.md sections 1–3 (API and admin) against the Docker stack with the console backends, and record the results in quickstart.md.
-- [ ] T062 Maintainer: run the quickstart.md section 4 emulator walk-through.
+- [x] T062 Maintainer: run the quickstart.md section 4 emulator walk-through.
 
 ---
 

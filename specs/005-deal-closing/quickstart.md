@@ -73,7 +73,24 @@ Results:
   - Deadlines: when the signing window passes, the deal is `cancelled` with a full refund and a void lease. When the offer expires, the deal is `expired`.
   - Bank refund: cancelling a bank-paid deal starts a refund, and "Mark refunded manually" records it as `manual` with the reference.
   - All deal admin pages render.
-- **Section 4** (emulator) is left to the maintainer.
+- **Section 4** (emulator): see below.
+
+### Section 4 (2026-12-07, Pixel 10 Pro XL emulator)
+
+`flutter gen-l10n`, `flutter analyze` (no issues) and `flutter test` (136 passed) ran first. Then the app ran with `API_BASE_URL=http://10.0.2.2:8000` against the Docker stack after `seed_demo --reset`. It was driven with `adb` input, and the demo tenant `+255700000097` logged in with the OTP from the logs.
+
+Deviations:
+- The attended "taking the room" viewing was created in the database, and `mark_attended` was called through the service (no real viewing).
+- The offer and the landlord signature used the services behind the admin views (`issue_offer`, `start_landlord_signing`/`landlord_sign`), which section 3 already covered.
+- The app has no deep-link intent filter, so another tenant's deal id cannot be opened in the app. `GET /me/deals/<id>/` for another tenant's deal returned 404 (200 for the tenant's own), and the widget test "another tenant's deal is not found" covers the screen.
+
+Results:
+1. **Take this room** on the attended viewing opened the deal as Requested with "Waiting for the offer". After the offer, the screen showed rent × months (630,000 × 6), the service fee (157,500), the −5,000 credit, a total of TSh 3,932,500, the move-in date and the sign-by deadline.
+2. The lease showed the same terms in Kiswahili and English, and **Sign** enabled only after scrolling to the end. The NIDA check confirmed "Demo Tenant" and logged `[NIDA lookup …0123]`. The SMS code signed the lease, and the deal became "Signed by you" with **Pay**.
+3. The pay sheet showed M-Pesa, Airtel Money, Mixx by Yas and Bank transfer. The pre-filled login number `+255700000097` pre-selected nothing (070 is not a wallet prefix), and `0754123456` pre-selected M-Pesa. Paying showed the waiting screen and logged `[MobileMoney collect TSh 3,932,500 …]`. `simulate_payment … approve` moved the deal to Paid, "Waiting for the landlord to sign", with the deadline (now + 3 days).
+4. After the landlord signed, the deal showed Closed ("The room is yours"), the reference, "Paid: TSh 3,932,500" and **Open lease**. The backend had the deal `closed` with payout `pending`, the listing `rented`, `lease_signed` sent to both parties and `[Payout TSh 3,780,000 …]` logged. An open Paid screen does not refresh on its own; reopening it or pulling to refresh shows Closed.
+5. Settings → **My home** listed the deal as Closed with its reference and total.
+6. In Kiswahili, My home ("Nyumba yangu"), the deal screen ("Mkataba wangu"), the pay sheet ("Lipia chumba", "Uhamisho wa benki"), the lease ("Mkataba wa pango", Kiswahili tab first) and the sign sheet ("Saini mkataba", "Hakiki NIDA") were translated, and amounts showed whole TSh with separators.
 
 ## 4. Mobile
 ```bash
