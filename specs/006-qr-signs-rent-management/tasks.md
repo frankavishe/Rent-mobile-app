@@ -412,15 +412,15 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ## Phase 9: Polish & Cross-Cutting
 
-- [ ] T064 Extend `backend/listings/management/commands/seed_demo.py` and update `backend/tests/test_seed_demo.py`:
+- [X] T064 Extend `backend/listings/management/commands/seed_demo.py` and update `backend/tests/test_seed_demo.py`:
   - create an active gate sign on one verified demo listing, and print its link;
-  - create a closed demo deal for the demo tenant `+255700000097` on another listing, with an active tenancy (confirmed directly by the seed) that has one month due today and one month 8 days overdue;
+  - create a closed demo deal for the demo tenant `+255700000097` on another listing, with an active tenancy (confirmed directly by the seed) that has one month due today and one month 8 days overdue (as built: the oldest month is 8 days overdue and later months are monthly from it, because the schedule cannot hold two months 8 days apart);
   - `--reset` deletes rent payout attempts, payouts, payments, months, tenancies, sign scans and signs before the Phase 5 rows.
-- [ ] T065 [P] Extend `backend/tests/test_privacy.py`:
+- [X] T065 [P] Extend `backend/tests/test_privacy.py`:
   - `SignResolutionSerializer` (every state), the public sign page HTML (every state) and the three rent serializers never contain the landlord's name, phone or caretaker phone, payout account fields, exact `location` or verified-location coordinates, or `provider_ref`;
   - no landlord message in `NotificationLog` with a `rent_*` kind contains the tenant's phone.
-- [ ] T066 [P] Sync `specs/006-qr-signs-rent-management/contracts/api.md` with the final serializers, error codes and routes, including the final wait-screen route.
-- [ ] T067 [P] Update `CLAUDE.md`:
+- [X] T066 [P] Sync `specs/006-qr-signs-rent-management/contracts/api.md` with the final serializers, error codes and routes, including the final wait-screen route.
+- [X] T067 [P] Update `CLAUDE.md`:
   - the `signs` app (codes, page, API, assetlinks, admin print and actions, scan counting);
   - the `rent` app (models, `services.py` functions, `process_rent`, the callback fallback, `simulate_payment`);
   - the new settings and `segno`;
@@ -429,10 +429,10 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - the commands list (`process_rent`, `--today`);
   - the seed data;
   - the Phase 6 status line.
-- [ ] T068 [P] If `README.md` lists the scheduler commands, add `process_rent` there; otherwise mark this task done with "no README change needed".
-- [ ] T069 Run the full backend suite with `docker compose run --rm api pytest`. Everything must pass.
-- [ ] T070 Run `flutter gen-l10n`, `flutter analyze` (must be clean) and `flutter test` (all must pass) in `mobile/`.
-- [ ] T071 Run quickstart.md sections 1, 2, 4, 5 and 7 (tests, browser, admin, logs) against the Docker stack with the console backends, and record the results in quickstart.md.
+- [X] T068 [P] If `README.md` lists the scheduler commands, add `process_rent` there; otherwise mark this task done with "no README change needed". Done: no README change needed.
+- [X] T069 Run the full backend suite with `docker compose run --rm api pytest`. Everything must pass.
+- [X] T070 Run `flutter gen-l10n`, `flutter analyze` (must be clean) and `flutter test` (all must pass) in `mobile/`.
+- [X] T071 Run quickstart.md sections 1, 2, 4, 5 and 7 (tests, browser, admin, logs) against the Docker stack with the console backends, and record the results in quickstart.md.
 - [ ] T072 Maintainer: run the quickstart.md sections 3 and 6 emulator walk-throughs (app link and paying rent in the app).
 
 ---

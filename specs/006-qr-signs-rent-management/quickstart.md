@@ -9,7 +9,7 @@ docker compose up -d --build
 docker compose exec api python manage.py migrate
 docker compose exec api python manage.py seed_demo --reset
 ```
-`seed_demo` adds an active gate sign on one verified listing. It also adds a closed demo deal that is already under management for the demo tenant `+255700000097`, with one month due today and one 8 days overdue.
+`seed_demo` adds an active gate sign on one verified listing. It also adds a closed demo deal that is already under management for the demo tenant `+255700000097`, with its oldest month 8 days overdue (months are monthly from that date, so the next is due about three weeks from today).
 
 ## 1. Automated checks
 ```bash
@@ -66,3 +66,46 @@ docker compose exec api python manage.py process_rent --today <due date + 7 days
 - Pause, then resume, a tenancy: the tenant's card shows "paused" and Pay is disabled while it is paused.
 - End a tenancy with "Cancel open months" unchecked: open months stay payable in the app but get no reminders. End another with it checked: they are cancelled. Both parties are told.
 - Make a payout fail (decline its attempt): "Retry payout" sends one new attempt, and the month is never paid out twice.
+
+## Results (2026-12-08)
+
+Sections 1, 2, 4, 5 and 7 were run against the Docker stack, with the console SMS, mobile-money, bank, payout and identity backends and `seed_demo --reset`. A host script did the following:
+- drove the admin through a logged-in staff session (the listing, gate sign, tenancy, month, payment and payout-attempt actions and their reason and note forms);
+- called the API and the public pages over HTTP on `localhost:8000`;
+- read OTP codes and log lines from `docker compose logs api`;
+- ran `process_rent --today …` and `simulate_payment`;
+- checked the database state and `NotificationLog`.
+
+59/59 checks passed. The API side of section 6 ran too, because section 7 needs paid months; the in-app walk-through of section 6 is still T072.
+
+- **Section 1**: `makemigrations --check` found no changes, and migrations were up to date. `pytest` passed (550 tests). `flutter gen-l10n` ran, `flutter analyze` found no issues, and `flutter test` passed (157 tests).
+- **Section 2**:
+  - "Create gate sign" gave an 8-character code on a verified listing and was refused ("not verified") on a draft.
+  - The print view showed "Inapangishwa", the QR SVG, the `ABCD-EFGH` code and the link. The QR encodes the sign link at error level Q (checked with `segno`; a real phone scan is still for the maintainer).
+  - `/s/<code>/` returned 200 with the title and rent, `no-store` and `noindex`, and no landlord name, landlord or caretaker phone, or 3-decimal coordinates in the source. `?lang=en` switched the language.
+  - Web scans counted 1, stayed 1 on reload (cookie) and reached 2 from a cookie-less browser. `?scan=1` on the API recorded a `via=app` scan.
+  - After "Unpublish", the sign API gave `unavailable` with `listing_id: null` and up to 3 same-neighbourhood suggestions, without the old listing. After "Mark verified" it was available again.
+  - "Revoke" without a reason re-showed the form; with one, the state became `revoked`. "Reissue" takes an active sign (a revoked one is refused as "already revoked"), so a new sign was created and then reissued. The old code was revoked, and the new one resolved as available with 0 scans.
+  - `/s/ZZZZZZZZ/` returned 404, and the API returned 404 `sign_not_found`.
+- **Section 4**:
+  - The Start form listed the closed deal with the suggested first due date (move-in + advance) and did not offer the `offered` deal or the already managed one. Posting the offered deal was refused. `start_management` refused a landlord without a payout account and an already managed deal, with a reason code.
+  - Start (first due date set to today + 10) created a `pending_confirmation` tenancy and redirected to Confirm. The code went by SMS to the landlord's own phone, and nothing went to the caretaker.
+  - A wrong code gave "That code is not right." The right one made the tenancy `active` with its months. `rent_started` went to the tenant and the landlord, and the landlord's message had "5%" and no tenant phone.
+- **Section 5**:
+  - `process_rent --today <due − 3>` sent one tenant reminder, and a re-run sent nothing.
+  - `--today <due + 7>` sent one reminder (not three) and one overdue notice to the caretaker, without the tenant's phone. A re-run sent nothing.
+  - While paused, `--today <due + 10>` sent nothing.
+- **Section 6 (API side)**:
+  - `/me/rent/` showed the demo tenant's month 8 days late and payable.
+  - An M-Pesa payment returned 201 `pending` with a masked phone and logged `[MobileMoney collect …]`. `simulate_payment … approve` marked the month paid (the poll showed `succeeded`/`paid`), split a 5% fee from the payout (rent − fee), and logged the `rent_paid` receipt. A second approve answered `duplicate`, with no second payout.
+  - Paying a newer month while an older one was open gave `not_oldest`.
+  - A bank transfer showed the platform account and an `RM-<month>-…` reference. When declined, the month stayed open and payable.
+  - After the next month was paid by Airtel, a month due more than a month ahead gave `too_early`.
+- **Section 7**:
+  - The "Overdue" filter showed the demo month with 8 days late.
+  - Pause made the tenant's card `paused` with `payable: false`, and paying returned 409 `management_paused`. Resume made the card active and payable again.
+  - "Record off-platform payment" without a note re-showed the form. With a note, the month became `paid_outside` with no payout, and no reminders followed.
+  - A declined payout attempt plus "Retry payout" created exactly one new attempt. After that attempt was approved (`paid_out`), "Retry payout" was refused, with no third attempt. The landlord's `rent_payout` message had no tenant or payer phone.
+  - "End management" without "Cancel open months" kept the open months, told both parties and sent no more reminders. The kept-open month (due in 41 days) answered `too_early` today and is payable two days before its due date. Ending the demo tenancy with the box ticked cancelled its open months and told both parties.
+
+Sections 3 and 6 (in the app on the emulator) are for the maintainer (T072).
