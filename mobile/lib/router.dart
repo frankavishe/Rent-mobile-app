@@ -20,7 +20,9 @@ import 'features/scout/checklist_screen.dart';
 import 'features/scout/earnings_screen.dart';
 import 'features/scout/scout_providers.dart';
 import 'features/scout/slip_capture_screen.dart';
+import 'features/rent/rent_payment_wait_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/signs/sign_screen.dart';
 import 'features/viewings/my_viewings_screen.dart';
 import 'features/viewings/payment_wait_screen.dart';
 import 'features/viewings/slot_picker_screen.dart';
@@ -104,6 +106,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/deal/:id', builder: (_, state) => DealScreen(dealId: _id(state))),
       GoRoute(path: '/deal/:id/pay', builder: (_, state) => DealPaymentWaitScreen(dealId: _id(state))),
       GoRoute(path: '/my-home', builder: (_, _) => const MyHomeScreen()),
+      GoRoute(
+        path: '/rent/pay/:paymentId',
+        builder: (_, state) =>
+            RentPaymentWaitScreen(paymentId: int.parse(state.pathParameters['paymentId']!)),
+      ),
+      // Gate sign links (App Links open the app here, also on a cold start).
+      GoRoute(path: '/s/:code', builder: (_, state) => SignScreen(code: state.pathParameters['code']!)),
       GoRoute(path: '/landlord-request', builder: (_, _) => const RequestScreen()),
       GoRoute(path: '/my-requests', builder: (_, _) => const MyRequestsScreen()),
       GoRoute(path: '/login', builder: (_, _) => const PhoneScreen()),

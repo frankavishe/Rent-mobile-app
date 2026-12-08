@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from viewings import services as viewing_services
+from signs.inlines import GateSignInline
 from viewings.inlines import BlockedDateInline, VisitingWindowInline
 
 from .models import Favourite, Landlord, Listing, ListingMedia, Neighborhood
@@ -85,8 +86,8 @@ class ListingAdmin(GISModelAdmin):
         "status", "verified_by", "verified_at", "verified_scout", "verified_location",
         "verified_captured_at", "created_at", "updated_at",
     ]
-    inlines = [ListingMediaInline, VisitingWindowInline, BlockedDateInline]
-    actions = ["action_mark_verified", "action_mark_rented", "action_unpublish"]
+    inlines = [ListingMediaInline, VisitingWindowInline, BlockedDateInline, GateSignInline]
+    actions = ["action_mark_verified", "action_mark_rented", "action_unpublish", "action_create_sign"]
     gis_widget_kwargs = {"attrs": DAR_MAP}
     fieldsets = [
         (None, {"fields": ["title", "description", "listing_type", "neighborhood", "landmark"]}),
@@ -172,6 +173,24 @@ class ListingAdmin(GISModelAdmin):
                 request, listing, viewing_services.upcoming_for_listing(listing), "is unpublished"
             )
         self.message_user(request, f"{queryset.count()} listing(s) unpublished.", messages.SUCCESS)
+
+
+    @admin.action(description="Create gate sign (QR)")
+    def action_create_sign(self, request, queryset):
+        from signs import services as sign_services
+
+        done = 0
+        for listing in queryset:
+            try:
+                sign_services.create_sign(listing, request.user)
+                done += 1
+            except sign_services.ActionRefused as exc:
+                self.message_user(request, exc.detail, messages.ERROR)
+        if done:
+            self.message_user(
+                request, f"{done} gate sign(s) created. Print them from the Gate sign rows below each listing.",
+                messages.SUCCESS,
+            )
 
 
 @admin.register(Favourite)

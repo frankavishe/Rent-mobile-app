@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  &rsaquo; <a href="{% url 'admin:rent_managedtenancy_changelist' %}">Managed tenancies</a>
+  {% if tenancy %}&rsaquo; <a href="{% url 'admin:rent_managedtenancy_change' tenancy.pk %}">{{ tenancy.deal.reference }}</a>{% endif %}
+  &rsaquo; {{ title }}
+</div>
+{% endblock %}
+{% block content %}
+{% for note in notes %}{% if note %}<p>{{ note }}</p>{% endif %}{% endfor %}
+{% for f in forms %}
+<form method="post" style="margin-bottom:1.5rem">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    <h2>{{ f.heading }}</h2>
+    {{ f.form.as_p }}
+  </fieldset>
+  <input type="hidden" name="step" value="{{ f.step }}">
+  <input type="submit" class="default" value="{{ f.submit }}">
+</form>
+{% endfor %}
+{% if tenancy %}<p><a href="{% url 'admin:rent_managedtenancy_change' tenancy.pk %}">Back to the tenancy</a></p>{% endif %}
+{% endblock %}

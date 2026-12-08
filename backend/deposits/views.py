@@ -67,8 +67,17 @@ class PaymentCallbackView(APIView):
                     v["request_id"], v["status"] == "succeeded",
                     provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
                 )
-            except deal_services.UnknownAttempt as exc:
-                raise NotFound() from exc
+            except deal_services.UnknownAttempt:
+                # Phase 6: rent payments and rent payouts come last (rent research R10).
+                from rent import services as rent_services
+
+                try:
+                    result = rent_services.apply_result(
+                        v["request_id"], v["status"] == "succeeded",
+                        provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
+                    )
+                except rent_services.UnknownAttempt as exc:
+                    raise NotFound() from exc
         return Response({"result": result})
 
 

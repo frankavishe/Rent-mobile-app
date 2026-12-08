@@ -1128,4 +1128,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotVerified => 'Check your NIDA number first.';
+
+  @override
+  String get signLoading => 'Opening the room…';
+
+  @override
+  String get signUnavailableTitle => 'This room is no longer available';
+
+  @override
+  String get signUnavailableBody =>
+      'It has been rented or taken off the app. These verified rooms are nearby:';
+
+  @override
+  String get signUnavailableNone => 'It has been rented or taken off the app.';
+
+  @override
+  String get signRevokedTitle => 'This sign is no longer active';
+
+  @override
+  String get signNotFoundTitle => 'We couldn\'t find this sign';
+
+  @override
+  String get signBrowseRooms => 'Browse rooms';
+
+  @override
+  String get rentTitle => 'Rent';
+
+  @override
+  String rentNextDue(String amount, String date) {
+    return 'Next rent: $amount on $date';
+  }
+
+  @override
+  String rentDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentDueToday => 'Due today';
+
+  @override
+  String rentDaysLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentAllPaid => 'All rent is paid. Nothing is due right now.';
+
+  @override
+  String get rentPay => 'Pay rent';
+
+  @override
+  String get rentPayTitle => 'Pay rent';
+
+  @override
+  String get rentStatusActive => 'Collecting';
+
+  @override
+  String get rentStatusPaused => 'Paused';
+
+  @override
+  String get rentStatusEnded => 'Ended';
+
+  @override
+  String get rentPausedNote =>
+      'Rent collection is paused. You can\'t pay in the app for now.';
+
+  @override
+  String get rentEndedNote => 'Rent collection has ended.';
+
+  @override
+  String get rentHistory => 'Past months';
+
+  @override
+  String get rentHistoryEmpty => 'No past months yet.';
+
+  @override
+  String rentMonthPaid(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get rentMonthPaidOutside => 'Paid outside the app';
+
+  @override
+  String get rentMonthCancelled => 'Cancelled';
+
+  @override
+  String get rentMonthOpen => 'Not paid';
+
+  @override
+  String get rentWaitTitle => 'Waiting for payment';
+
+  @override
+  String get rentPaidTitle => 'Rent paid';
+
+  @override
+  String get rentPaidSnack => 'Rent paid. Thank you!';
+
+  @override
+  String get rentPaymentFailed =>
+      'The payment did not go through. Any money taken is being refunded.';
+
+  @override
+  String get errorNotOldest => 'Pay the oldest unpaid month first.';
+
+  @override
+  String get errorTooEarly => 'This month can\'t be paid yet.';
+
+  @override
+  String get errorRentPaused => 'Rent collection is paused for this home.';
+
+  @override
+  String get errorNotPayable => 'This month can\'t be paid.';
+
+  @override
+  String get errorPaymentPending =>
+      'A payment for this month is already in progress.';
 }

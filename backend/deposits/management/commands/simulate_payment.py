@@ -11,8 +11,9 @@ def _console_active() -> bool:
 
 class Command(BaseCommand):
     help = (
-        "Dev only: settle a pending mobile-money, bank-transfer or payout request as the provider "
-        "would. The request id is in the [MobileMoney ...], [BankTransfer ...] or [Payout ...] log line."
+        "Dev only: settle a pending mobile-money, bank-transfer or payout request (deposit, deal or "
+        "rent) as the provider would. The request id is in the [MobileMoney ...], [BankTransfer ...] "
+        "or [Payout ...] log line."
     )
 
     def add_arguments(self, parser):
@@ -27,16 +28,24 @@ class Command(BaseCommand):
         from deals import services as deal_services
         from deals.models import DealPayment, PayoutAttempt
         from deposits.models import PaymentAttempt
+        from rent import services as rent_services
+        from rent.models import RentPayment, RentPayoutAttempt
 
         ok = outcome == "approve"
         try:
             attempt = PaymentAttempt.objects.filter(request_id=request_id).first()
             deal_payment = None if attempt else DealPayment.objects.filter(request_id=request_id).first()
             payout = None if attempt or deal_payment else PayoutAttempt.objects.filter(request_id=request_id).first()
+            found = attempt or deal_payment or payout
+            rent_payment = None if found else RentPayment.objects.filter(request_id=request_id).first()
+            rent_payout = (
+                None if found or rent_payment
+                else RentPayoutAttempt.objects.filter(request_id=request_id).first()
+            )
         except Exception as exc:  # malformed UUID
             raise CommandError(f"No payment request {request_id}.") from exc
 
-        target = attempt or deal_payment or payout
+        target = attempt or deal_payment or payout or rent_payment or rent_payout
         if target is None:
             raise CommandError(f"No payment request {request_id}.")
         reported = (target.amount_tsh if amount is None else amount) if ok else None
@@ -50,6 +59,16 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"{attempt.get_direction_display()} {attempt.request_id}: {result}, "
                 f"deposit #{attempt.deposit_id} is now {attempt.deposit.status}."
+            )
+            return
+        if rent_payment is not None or rent_payout is not None:
+            result = rent_services.apply_result(target.request_id, ok, **kwargs)
+            target.refresh_from_db()
+            month = target.month if rent_payment is not None else target.payout.month
+            month.refresh_from_db()
+            self.stdout.write(
+                f"{target} {target.request_id}: {result}, rent month due {month.due_date:%d/%m/%Y} "
+                f"is now {month.status}."
             )
             return
         result = deal_services.apply_result(target.request_id, ok, **kwargs)

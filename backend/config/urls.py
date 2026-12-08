@@ -1,9 +1,10 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 
 from deals.views import lease_page
+from signs.views import assetlinks, sign_page
 
 admin.site.site_header = "Digital Dalali — Staff"
 admin.site.site_title = "Digital Dalali"
@@ -16,7 +17,12 @@ urlpatterns = [
     path("api/v1/", include("viewings.urls")),
     path("api/v1/", include("deposits.urls")),
     path("api/v1/", include("deals.urls")),
+    path("api/v1/", include("signs.urls")),
+    path("api/v1/", include("rent.urls")),
     path("lease/<uuid:token>/", lease_page, name="lease-page"),
+    # Printed links have no trailing slash; answer both forms without a redirect.
+    re_path(r"^s/(?P<code>[A-Za-z0-9-]+)/?$", sign_page, name="sign-page"),
+    path(".well-known/assetlinks.json", assetlinks, name="assetlinks"),
 ]
 
 if settings.DEBUG:

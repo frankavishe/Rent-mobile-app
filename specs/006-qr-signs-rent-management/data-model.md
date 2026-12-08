@@ -46,6 +46,7 @@ No personal data (R4).
 | started_by / created_at | staff / DateTime | |
 | code_sent_at / confirmed_at / confirmed_by | DateTime null / DateTime null / staff | landlord agreement (R8) |
 | paused_at / paused_by / pause_reason | | last pause |
+| resumed_at / resumed_by / resume_reason | | last resume |
 | ended_at / ended_by / end_reason / cancelled_open_months | … / Bool | |
 
 `OneToOne` means one tenancy per deal. Re-enrolling after `ended` is not supported in this phase: a new deal is needed.
@@ -71,6 +72,7 @@ Transitions (all in `rent.services`):
 | landlord_notice_sent_at | DateTime null | once (clarified) |
 
 Display status (serializer, not stored): an open month is shown as `upcoming` if today < due − 3 days, `due` if today ≤ due, and `overdue` if today > due. `days_late` = max(0, today − due).
+Schedule horizon (R7): open-ended tenancies get months up to `max(today, first_due_date) + horizon_months`, so a first due date far ahead still shows its first months.
 Transitions: `open → paid` (apply_result), `open → paid_outside` (staff), `open → cancelled` (end with cancel, staff). All final.
 
 ## rent.RentPayment
@@ -86,7 +88,7 @@ The fields mirror `deals.DealPayment`.
 | request_id | UUID unique | |
 | provider_ref | Char(64) | |
 | amount_tsh / received_amount_tsh | PositiveInteger / null | |
-| status | `pending` \| `succeeded` \| `failed` \| `closed` | |
+| status | `pending` \| `succeeded` \| `failed` \| `closed` \| `manual` | `closed`: a pending collect replaced by a new one (a late success on it is refunded); `manual`: a bank refund staff completed by hand |
 | error / duplicate_results | Char(300) / PositiveSmallInteger | |
 | refund_of | FK self, null | for refunds |
 | created_at / resolved_at | | |

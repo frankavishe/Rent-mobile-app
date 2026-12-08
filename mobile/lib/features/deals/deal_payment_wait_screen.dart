@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/formatters.dart';
 import '../../l10n/app_localizations.dart';
+import 'bank_instructions.dart';
 import 'deals_providers.dart';
 import 'labels.dart';
 import 'models.dart';
@@ -94,35 +94,12 @@ class _BankDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final amount = formatTsh(deal.payment?.amountTsh ?? deal.totalTsh ?? 0);
-    Widget row(String key, String label, String value) => ListTile(
-      key: ValueKey('deal-bank-$key'),
-      contentPadding: EdgeInsets.zero,
-      title: Text(label, style: theme.textTheme.bodySmall),
-      subtitle: Text(value, style: theme.textTheme.titleMedium),
-      trailing: IconButton(
-        tooltip: t.dealCopied,
-        icon: const Icon(Icons.copy_outlined),
-        onPressed: () async {
-          await Clipboard.setData(ClipboardData(text: value));
-          if (context.mounted) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(t.dealCopied)));
-          }
-        },
-      ),
-    );
     return ListView(
       key: const ValueKey('deal-wait-bank'),
       padding: const EdgeInsets.all(16),
       children: [
-        Text(t.dealWaitBankBody(amount), style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 12),
-        row('name', t.dealBankName, bank.bankName),
-        row('account-name', t.dealBankAccountName, bank.accountName),
-        row('account-number', t.dealBankAccountNumber, bank.accountNumber),
-        row('reference', t.dealBankReference, bank.reference),
+        BankInstructionsCard(bank: bank, intro: t.dealWaitBankBody(amount)),
         const SizedBox(height: 16),
         const LinearProgressIndicator(),
       ],

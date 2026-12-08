@@ -194,3 +194,69 @@ def test_lease_text_only_for_own_tenant_after_offer(api_client, named_client, re
     assert named_client.get(f"/api/v1/me/deals/{requested_deal.pk}/").json()["lease"]["body_en"]
     api_client.force_authenticate(User.objects.create_user("+255713444555", full_name="Other Person"))
     assert api_client.get(f"/api/v1/me/deals/{requested_deal.pk}/").status_code == 404
+
+
+# --- Phase 6 -----------------------------------------------------------------------------------------
+
+RENT_FORBIDDEN = {
+    "fee_percent", "fee_tsh", "landlord_tsh", "payout", "payout_account", "provider_ref", "payer_phone",
+    "wallet_phone", "destination_phone", "account_number", "outside_note", "reminders_sent",
+}
+
+
+@pytest.mark.parametrize("state", ["available", "unavailable", "revoked"])
+def test_sign_api_and_page_are_private(api_client, client, make_listing, landlord, gate_sign, state):
+    from signs.models import GateSign
+
+    landlord.caretaker_phone = "+255788111222"
+    landlord.save()
+    listing = make_listing(title="Signed room")
+    make_listing(title="Neighbour room")
+    gate_sign(listing, status=GateSign.Status.REVOKED if state == "revoked" else GateSign.Status.ACTIVE)
+    if state == "unavailable":
+        listing.mark_rented()
+    payload = api_client.get("/api/v1/signs/ABCDEFGH/").json()
+    assert payload["state"] == state
+    assert_private(payload, landlord)
+    assert "788111222" not in json.dumps(payload)
+    for lang in ("sw", "en"):
+        html = client.get(f"/s/ABCDEFGH/?lang={lang}").content.decode()
+        assert landlord.full_name not in html and landlord.phone[4:] not in html
+        assert "788111222" not in html
+        assert f"{listing.location.y:.3f}" not in html and f"{listing.location.x:.3f}" not in html
+
+
+def test_rent_endpoints_are_private(managed_tenancy, landlord, run_commits):
+    from rest_framework.test import APIClient
+
+    from rent import services
+    from viewings.models import NotificationLog
+
+    from .conftest import PAYER_PHONE, open_month, pay_rent, rent_payment, settle_rent
+
+    landlord.caretaker_phone = "+255788111222"
+    landlord.save()
+    tenant = managed_tenancy.deal.tenant
+    client = APIClient()
+    client.force_authenticate(tenant)
+    month = open_month(managed_tenancy)
+    paid = pay_rent(client, month).json()
+    settle_rent(rent_payment(month))
+    payloads = [
+        client.get("/api/v1/me/rent/").json(),
+        client.get(f"/api/v1/me/rent/{managed_tenancy.pk}/months/").json(),
+        paid,
+        client.get(f"/api/v1/me/rent/payments/{paid['id']}/").json(),
+    ]
+    for payload in payloads:
+        assert_private(payload, landlord)
+        assert not RENT_FORBIDDEN & set(walk_keys(payload))
+        assert PAYER_PHONE not in json.dumps(payload) and "788111222" not in json.dumps(payload)
+
+    # Landlord-side rent messages never carry the tenant's phone.
+    services.process(services.at_local(month.due_date + __import__("datetime").timedelta(days=40)))
+    services.end_management(managed_tenancy, None, "Moved out", cancel_open_months=False)
+    landlord_logs = NotificationLog.objects.filter(kind__startswith="rent_").exclude(recipient_role="tenant")
+    assert landlord_logs.exists()
+    for log in landlord_logs:
+        assert tenant.phone[4:] not in log.body and PAYER_PHONE[4:] not in log.body

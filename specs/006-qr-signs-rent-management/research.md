@@ -72,7 +72,7 @@ Every open question from the Technical Context is answered below. The spec's fou
   - `add_months(d, n, anchor_day)` uses integer year/month arithmetic and clamps to `calendar.monthrange`'s last day. It always clamps from the original anchor day, so 31 Jan → 28/29 Feb → 31 Mar.
   - The default `first_due_date` is `add_months(deal.move_in_date, deal.advance_months, move_in.day)`. Staff can override it before confirming.
   - `RentMonth.period_index` starts at 0, and `due_date = add_months(first_due, i, first_due.day)`. The amount is `deal.rent_tsh`.
-  - **Horizon**: with an `end_date`, every month whose due date ≤ `end_date` is created at once. Open-ended tenancies keep months created up to `today + 2 months`; `process_rent` extends them, idempotently through the unique (`tenancy`, `period_index`).
+  - **Horizon**: with an `end_date`, every month whose due date ≤ `end_date` is created at once. Open-ended tenancies keep months created up to `max(today, first_due_date) + 2 months`; `process_rent` extends them, idempotently through the unique (`tenancy`, `period_index`).
   - Paused tenancies still get months, which are just not reminded or payable. Ended tenancies get no new months.
 - **Rationale**: This meets FR-013 and the month-end edge case with no new library, and the bounded horizon keeps open-ended tenancies finite.
 - **Alternatives**: `python-dateutil.relativedelta`, rejected because it clamps relative to the previous date (31 Jan → 28 Feb → 28 Mar) unless it is used carefully, and it would be one more dependency. Storing no months and computing them on read, rejected because months carry payment, reminder and payout state.
@@ -95,7 +95,7 @@ Every open question from the Technical Context is answered below. The spec's fou
     - the tenancy is `active`, or `ended` with the month kept open (else `management_paused`; an ended tenancy's cancelled month gives `not_payable`);
     - the month is `open` (else `not_payable`);
     - it is the oldest open month (else `not_oldest`);
-    - its due date ≤ `add_months(next open due, 1)` (else `too_early`);
+    - its due date ≤ `add_months(today, 1)` (else `too_early`; the oldest-open rule already makes it the next open month, so the limit is taken from today);
     - there is no pending collect younger than 5 minutes (else `payment_pending`).
   - **Collecting**: mobile money calls `deposits.gateway.get_backend().collect` inside the transaction. `GatewayUnavailable` gives 503 `payment_unavailable` and nothing is saved. Bank transfer returns `deals.bank` instructions with a reference `RM-<month id>-<4 chars of request_id>`.
   - **On a successful result** (`apply_result`):

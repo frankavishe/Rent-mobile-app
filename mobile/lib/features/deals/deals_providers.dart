@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_providers.dart';
@@ -141,3 +142,7 @@ class DealActions {
 }
 
 final dealActionsProvider = Provider<DealActions>(DealActions.new);
+
+/// Extra content shown at the top of My home (Phase 6: the rent section), plugged in from
+/// `main.dart` so `deals` never imports `rent`. Null shows nothing.
+final myHomeExtraProvider = Provider<WidgetBuilder?>((ref) => null);

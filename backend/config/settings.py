@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "viewings",
     "deposits",
     "deals",
+    "signs",
+    "rent",
 ]
 
 MIDDLEWARE = [
@@ -129,6 +131,13 @@ PLATFORM_BANK_NAME = env("PLATFORM_BANK_NAME", default="CRDB Bank")
 PLATFORM_BANK_ACCOUNT_NAME = env("PLATFORM_BANK_ACCOUNT_NAME", default="Digital Dalali Ltd")
 PLATFORM_BANK_ACCOUNT_NUMBER = env("PLATFORM_BANK_ACCOUNT_NUMBER", default="0150000000000")
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:8000")
+# QR gate signs (Phase 6): the "Get the app" link on the public sign page, and the Android app
+# identity published at /.well-known/assetlinks.json so sign links open the app (App Links).
+PLAY_STORE_URL = env(
+    "PLAY_STORE_URL", default="https://play.google.com/store/apps/details?id=tz.dalali.dalali"
+)
+ANDROID_APP_PACKAGE = env("ANDROID_APP_PACKAGE", default="")
+ANDROID_CERT_SHA256 = env.list("ANDROID_CERT_SHA256", default=[])
 
 OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5

@@ -1130,4 +1130,134 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorNotVerified => 'Hakiki namba yako ya NIDA kwanza.';
+
+  @override
+  String get signLoading => 'Inafungua chumba…';
+
+  @override
+  String get signUnavailableTitle => 'Chumba hiki hakipatikani tena';
+
+  @override
+  String get signUnavailableBody =>
+      'Kimeshapangishwa au kimeondolewa kwenye programu. Vyumba hivi vilivyothibitishwa viko karibu:';
+
+  @override
+  String get signUnavailableNone =>
+      'Kimeshapangishwa au kimeondolewa kwenye programu.';
+
+  @override
+  String get signRevokedTitle => 'Bango hili halitumiki tena';
+
+  @override
+  String get signNotFoundTitle => 'Hatukupata bango hili';
+
+  @override
+  String get signBrowseRooms => 'Tazama vyumba';
+
+  @override
+  String get rentTitle => 'Kodi';
+
+  @override
+  String rentNextDue(String amount, String date) {
+    return 'Kodi inayofuata: $amount tarehe $date';
+  }
+
+  @override
+  String rentDueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Inadaiwa baada ya siku $days',
+      one: 'Inadaiwa kesho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentDueToday => 'Inadaiwa leo';
+
+  @override
+  String rentDaysLate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Imechelewa siku $days',
+      one: 'Imechelewa siku 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentAllPaid => 'Kodi yote imelipwa. Hakuna kinachodaiwa sasa.';
+
+  @override
+  String get rentPay => 'Lipa kodi';
+
+  @override
+  String get rentPayTitle => 'Lipa kodi';
+
+  @override
+  String get rentStatusActive => 'Inakusanywa';
+
+  @override
+  String get rentStatusPaused => 'Imesitishwa';
+
+  @override
+  String get rentStatusEnded => 'Imeisha';
+
+  @override
+  String get rentPausedNote =>
+      'Ukusanyaji wa kodi umesitishwa. Huwezi kulipa kwenye programu kwa sasa.';
+
+  @override
+  String get rentEndedNote => 'Ukusanyaji wa kodi umeisha.';
+
+  @override
+  String get rentHistory => 'Miezi iliyopita';
+
+  @override
+  String get rentHistoryEmpty => 'Bado hakuna miezi iliyopita.';
+
+  @override
+  String rentMonthPaid(String date) {
+    return 'Imelipwa $date';
+  }
+
+  @override
+  String get rentMonthPaidOutside => 'Imelipwa nje ya programu';
+
+  @override
+  String get rentMonthCancelled => 'Imeghairiwa';
+
+  @override
+  String get rentMonthOpen => 'Haijalipwa';
+
+  @override
+  String get rentWaitTitle => 'Inasubiri malipo';
+
+  @override
+  String get rentPaidTitle => 'Kodi imelipwa';
+
+  @override
+  String get rentPaidSnack => 'Kodi imelipwa. Asante!';
+
+  @override
+  String get rentPaymentFailed =>
+      'Malipo hayakufanikiwa. Pesa yoyote iliyokatwa inarudishwa.';
+
+  @override
+  String get errorNotOldest =>
+      'Lipa kwanza mwezi wa zamani zaidi ambao haujalipwa.';
+
+  @override
+  String get errorTooEarly => 'Mwezi huu hauwezi kulipwa bado.';
+
+  @override
+  String get errorRentPaused => 'Ukusanyaji wa kodi wa nyumba hii umesitishwa.';
+
+  @override
+  String get errorNotPayable => 'Mwezi huu hauwezi kulipwa.';
+
+  @override
+  String get errorPaymentPending => 'Malipo ya mwezi huu tayari yanaendelea.';
 }

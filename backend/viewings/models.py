@@ -123,6 +123,16 @@ class NotificationLog(models.Model):
         DEAL_CANCELLED = "deal_cancelled", "Deal cancelled"
         ROOM_TAKEN = "room_taken", "Room taken"
         PAYOUT_SENT = "payout_sent", "Payout sent"
+        # Phase 6: rent management messages, logged against the deal's viewing booking.
+        RENT_STARTED = "rent_started", "Rent management started"
+        RENT_REMINDER = "rent_reminder", "Rent reminder"
+        RENT_PAID = "rent_paid", "Rent received"
+        RENT_OVERDUE = "rent_overdue", "Rent overdue (landlord)"
+        RENT_PAYOUT = "rent_payout", "Rent payout sent"
+        RENT_REFUNDED = "rent_refunded", "Rent payment refunded"
+        RENT_PAUSED = "rent_paused", "Rent management paused"
+        RENT_RESUMED = "rent_resumed", "Rent management resumed"
+        RENT_ENDED = "rent_ended", "Rent management ended"
 
     class Role(models.TextChoices):
         LANDLORD = "landlord", "Landlord"

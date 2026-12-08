@@ -41,29 +41,29 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the two new apps, each with `__init__.py`, `apps.py`, `urls.py`, `migrations/__init__.py` and `templates/<app>/`:
+- [X] T001 Create the two new apps, each with `__init__.py`, `apps.py`, `urls.py`, `migrations/__init__.py` and `templates/<app>/`:
   - `backend/signs/` (`SignsConfig`, name `signs`);
   - `backend/rent/` (`RentConfig`, name `rent`), which also gets `management/__init__.py` and `management/commands/__init__.py`.
-- [ ] T002 In `backend/config/settings.py`:
+- [X] T002 In `backend/config/settings.py`:
   - add `"signs"` and `"rent"` to `INSTALLED_APPS` after `"deals"`;
   - read `PLAY_STORE_URL` (default `"https://play.google.com/store/apps/details?id=tz.dalali.app"`), `ANDROID_APP_PACKAGE` (default `""`) and `ANDROID_CERT_SHA256` (default `""`, comma-separated) through `environ.Env`.
 
   Add all three to `.env.example` with comments.
-- [ ] T003 [P] Add the QR dependency: `cd backend && uv add segno`, which updates `backend/pyproject.toml` and `backend/uv.lock` (research R5). Rebuild the image with `docker compose build api scheduler`.
-- [ ] T004 In `backend/config/urls.py`:
+- [X] T003 [P] Add the QR dependency: `cd backend && uv add segno`, which updates `backend/pyproject.toml` and `backend/uv.lock` (research R5). Rebuild the image with `docker compose build api scheduler`.
+- [X] T004 In `backend/config/urls.py`:
   - mount `signs.urls` and `rent.urls` under `api/v1/`;
   - add `path("s/<str:code>/", signs.views.sign_page, name="sign-page")` and `path(".well-known/assetlinks.json", signs.views.assetlinks, name="assetlinks")`.
 
   Until T024/T025 fill them in, use stub views that return 404.
-- [ ] T005 [P] Change the `scheduler` command in `docker-compose.yml` to `sh -c "while true; do python manage.py send_viewing_reminders; python manage.py process_deposits; python manage.py process_deals; python manage.py process_rent; sleep 60; done"` (research R11). Until T052 implements it, add a placeholder `backend/rent/management/commands/process_rent.py` that does nothing.
+- [X] T005 [P] Change the `scheduler` command in `docker-compose.yml` to `sh -c "while true; do python manage.py send_viewing_reminders; python manage.py process_deposits; python manage.py process_deals; python manage.py process_rent; sleep 60; done"` (research R11). Until T052 implements it, add a placeholder `backend/rent/management/commands/process_rent.py` that does nothing.
 
 ---
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T006 In `backend/accounts/models.py`, add `MANAGEMENT = "management", "Management agreement"` to `OtpCode.Purpose`. Update the `subject_id` comment: for management codes it is the `ManagedTenancy.id`. Generate the accounts migration (R8).
-- [ ] T007 In `backend/viewings/models.py`, add these to `NotificationLog.Kind` under a "Phase 6: rent management" comment: `RENT_STARTED = "rent_started"`, `RENT_REMINDER = "rent_reminder"`, `RENT_PAID = "rent_paid"`, `RENT_OVERDUE = "rent_overdue"`, `RENT_PAYOUT = "rent_payout"`, `RENT_REFUNDED = "rent_refunded"`, `RENT_PAUSED = "rent_paused"`, `RENT_RESUMED = "rent_resumed"` and `RENT_ENDED = "rent_ended"`. All fit `max_length=15`. Generate the viewings migration.
-- [ ] T008 [P] Create `GateSign` and `SignScan` in `backend/signs/models.py` exactly as in data-model.md, then generate the migration.
+- [X] T006 In `backend/accounts/models.py`, add `MANAGEMENT = "management", "Management agreement"` to `OtpCode.Purpose`. Update the `subject_id` comment: for management codes it is the `ManagedTenancy.id`. Generate the accounts migration (R8).
+- [X] T007 In `backend/viewings/models.py`, add these to `NotificationLog.Kind` under a "Phase 6: rent management" comment: `RENT_STARTED = "rent_started"`, `RENT_REMINDER = "rent_reminder"`, `RENT_PAID = "rent_paid"`, `RENT_OVERDUE = "rent_overdue"`, `RENT_PAYOUT = "rent_payout"`, `RENT_REFUNDED = "rent_refunded"`, `RENT_PAUSED = "rent_paused"`, `RENT_RESUMED = "rent_resumed"` and `RENT_ENDED = "rent_ended"`. All fit `max_length=15`. Generate the viewings migration.
+- [X] T008 [P] Create `GateSign` and `SignScan` in `backend/signs/models.py` exactly as in data-model.md, then generate the migration.
   - **GateSign**:
     - `listing` FK `listings.Listing` PROTECT, related `signs`;
     - `code` "Char(8), unique";
@@ -74,7 +74,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
     - Constraint: `UniqueConstraint(fields=["listing"], condition=Q(status="active"), name="one_active_sign_per_listing")`.
     - Properties: `link` (`settings.PUBLIC_BASE_URL.rstrip("/") + "/s/" + code`) and `display_code` (`ABCD-EFGH`).
   - **SignScan**: `sign` FK CASCADE related `scans`; `at` auto_now_add, indexed; `via` "`web` | `app`".
-- [ ] T009 Create the six models in `backend/rent/models.py` exactly as in data-model.md, then generate the migration:
+- [X] T009 Create the six models in `backend/rent/models.py` exactly as in data-model.md, then generate the migration:
   - **`ManagementSettings`**: a singleton like `DealSettings` (`save()` forces pk=1; `current()`).
     - Fields: `fee_percent` default 5 "1–20"; `reminder_offsets` JSON default `[-3, 0, 3, 7]` with `clean()` requiring "sorted, unique, −14…30"; `landlord_notice_days` default 7 "1–60"; `horizon_months` default 2 "1–12".
   - **`ManagedTenancy`**:
@@ -96,7 +96,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
     - properties `provider` (= method) and `phone` (= payer_phone), for the `deposits.gateway` backends.
   - **`RentPayout`**: `month` OneToOne, related `payout`; `amount_tsh`; `status` "`needs_details|pending|paid_out|failed`".
   - **`RentPayoutAttempt`**: the same field names as `deals.PayoutAttempt`, so the `deals.payouts` backends accept it.
-- [ ] T010 [P] Implement `backend/rent/schedule.py` (R7):
+- [X] T010 [P] Implement `backend/rent/schedule.py` (R7):
   - `add_months(d, n, anchor_day)`: integer year/month arithmetic, clamping to `calendar.monthrange`;
   - `default_first_due(deal)` = `add_months(move_in, advance_months, move_in.day)`;
   - `due_date(first_due, i)`;
@@ -107,18 +107,18 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - 30 Nov + 3 months;
   - an advance of 6 months from 15 Jun;
   - `split_fee(250000, 5) == (12500, 237500)`, `split_fee(10010, 5) == (501, 9509)`, and fee + landlord == amount for a range of values.
-- [ ] T011 [P] Create `backend/rent/messages.py` with sw/en templates and `render(kind, lang, **ctx)`, following the pattern of `deals/messages.py`. Amounts are formatted `TSh 250,000` and dates `1 Mar 2027`/`1 Machi 2027`.
+- [X] T011 [P] Create `backend/rent/messages.py` with sw/en templates and `render(kind, lang, **ctx)`, following the pattern of `deals/messages.py`. Amounts are formatted `TSh 250,000` and dates `1 Mar 2027`/`1 Machi 2027`.
   - **Tenant**: `tenant_started` (first due date, amount), `tenant_reminder_before` (in N days), `tenant_reminder_due` (today), `tenant_reminder_late` (N days late), `tenant_receipt`, `tenant_refunded`, `tenant_paused`, `tenant_resumed`, `tenant_ended`.
   - **Landlord**: `landlord_started` (first due, amount, fee %, landlord share), `landlord_overdue` (month, amount), `landlord_payout` (month, collected, fee, sent), `landlord_ended`.
   - **Code**: `management_code` (the SMS with the code).
   - No landlord template takes the tenant's phone.
-- [ ] T012 Create `backend/rent/services.py` scaffolding:
+- [X] T012 Create `backend/rent/services.py` scaffolding:
   - `RentError(code, detail)` with subclasses `NotEligible`, `ManagementPaused`, `NotPayable`, `NotOldest`, `TooEarly`, `PaymentPending`, `ActionRefused`, and `UnknownAttempt`;
   - `_now`, `_today_eat` (Dar es Salaam date);
   - `_lock_tenancy`, `_lock_month`;
   - `_tell_tenant(tenancy, kind, log_kind, **ctx)` and `_tell_landlord(tenancy, kind, log_kind, *, to="owner"|"recipient", **ctx)`. Both send on commit through `viewings.services._deliver` with `booking=deal.booking`. `"owner"` means the landlord's own phone and channel; `"recipient"` means `viewings.services.recipient(listing)` (R11).
-- [ ] T013 Extend the callback in `backend/deposits/views.py`: after `deal_services.UnknownAttempt`, try `rent.services.apply_result` (function-level import), and answer 404 only if it raises `rent.services.UnknownAttempt` (R10). In `rent/services.py`, add an `apply_result(request_id, ok, *, provider_ref, amount_tsh, error, now=None)` stub that raises `UnknownAttempt` unless the id belongs to a `RentPayment` or a `RentPayoutAttempt`; T048/T050 fill it in. Apply the same fallback in `backend/deposits/management/commands/simulate_payment.py` and add rent ids to its lookup.
-- [ ] T014 Add fixtures and helpers to `backend/tests/conftest.py`:
+- [X] T013 Extend the callback in `backend/deposits/views.py`: after `deal_services.UnknownAttempt`, try `rent.services.apply_result` (function-level import), and answer 404 only if it raises `rent.services.UnknownAttempt` (R10). In `rent/services.py`, add an `apply_result(request_id, ok, *, provider_ref, amount_tsh, error, now=None)` stub that raises `UnknownAttempt` unless the id belongs to a `RentPayment` or a `RentPayoutAttempt`; T048/T050 fill it in. Apply the same fallback in `backend/deposits/management/commands/simulate_payment.py` and add rent ids to its lookup.
+- [X] T014 Add fixtures and helpers to `backend/tests/conftest.py`:
   - the autouse reset of locmem backends stays as it is;
   - `gate_sign(listing)` (a direct `GateSign.objects.create` with a fixed code `"ABCDEFGH"`);
   - `closed_deal` (built from `paid_deal` + `payout_account` + `sign_as_landlord`; assert the deal status is `closed`);
@@ -128,15 +128,15 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `rent_payment(month, direction="collect")`;
   - `settle_rent(payment, ok=True, amount=None)`;
   - `rent_payout_attempt(month)`.
-- [ ] T015 [P] Mobile models: `mobile/lib/features/signs/models.dart` (`SignResolution` with `state`, `listingId`, `suggestions` as `List<ListingCard>`) and `mobile/lib/features/rent/models.dart` (`ManagedTenancy`, `RentMonth`, `RentPayment` with `BankInstructions?`), parsed from the shapes in contracts/api.md.
-- [ ] T016 [P] Mobile repositories:
+- [X] T015 [P] Mobile models: `mobile/lib/features/signs/models.dart` (`SignResolution` with `state`, `listingId`, `suggestions` as `List<ListingCard>`) and `mobile/lib/features/rent/models.dart` (`ManagedTenancy`, `RentMonth`, `RentPayment` with `BankInstructions?`), parsed from the shapes in contracts/api.md.
+- [X] T016 [P] Mobile repositories:
   - `mobile/lib/features/signs/signs_repository.dart`: `resolve(code, {bool scan})` calls `GET /signs/<code>/`, and a 404 becomes `ApiException` with code `sign_not_found`;
   - `mobile/lib/features/rent/rent_repository.dart`: `myRent()`, `months(tenancyId, page)`, `pay(monthId, method, payerPhone)`, `payment(id)`.
 
   Each is wrapped in a Riverpod provider.
-- [ ] T017 [P] Add fakes to `mobile/test/helpers.dart`: `signJson({state, listingId, suggestions})`, `FakeSignsRepository` (a map from code to resolution; it records `scan` calls), `rentJson(...)`, `rentMonthJson(...)`, `rentPaymentJson(...)` and `FakeRentRepository` (`payments`, `settle(id, ok:)`, `paused` flag).
-- [ ] T018 [P] Add every Phase 6 string to `mobile/lib/l10n/app_en.arb` and `app_sw.arb`: sign screen states, the rent section, the pay sheet, the wait screen and status chips. Run `flutter gen-l10n`.
-- [ ] T019 Mobile plug points and a shared widget:
+- [X] T017 [P] Add fakes to `mobile/test/helpers.dart`: `signJson({state, listingId, suggestions})`, `FakeSignsRepository` (a map from code to resolution; it records `scan` calls), `rentJson(...)`, `rentMonthJson(...)`, `rentPaymentJson(...)` and `FakeRentRepository` (`payments`, `settle(id, ok:)`, `paused` flag).
+- [X] T018 [P] Add every Phase 6 string to `mobile/lib/l10n/app_en.arb` and `app_sw.arb`: sign screen states, the rent section, the pay sheet, the wait screen and status chips. Run `flutter gen-l10n`.
+- [X] T019 Mobile plug points and a shared widget:
   - Add `myHomeExtraProvider` (`Provider<WidgetBuilder?>`, default `null`) in `mobile/lib/features/deals/deals_providers.dart`, and render it above the deals list in `my_home_screen.dart`.
   - Extract the bank-instructions block from `deal_pay_sheet.dart` into `mobile/lib/features/deals/bank_instructions.dart` (`BankInstructionsCard`), and use it from `deal_pay_sheet.dart` with no visual change. Existing deal tests must stay green.
 
@@ -150,7 +150,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: With the `gate_sign` fixture on a verified listing, open `/s/<code>/` and `GET /api/v1/signs/<code>/?scan=1`. Check the page content and the absence of private data, and check that the scan count goes 0 → 1, stays at 1 on a reload with the cookie, and goes to 2 with `via=app`.
 
-- [ ] T020 [P] [US1] Write the tests in `backend/tests/test_signs_page.py` (available state):
+- [X] T020 [P] [US1] Write the tests in `backend/tests/test_signs_page.py` (available state):
   - status 200, `Cache-Control: no-store`, `X-Robots-Tag: noindex`;
   - the page contains the title, the neighbourhood name, the rent formatted as `250,000`, the video `poster` with `preload="none"` (or the photos when there is no video), and the `PLAY_STORE_URL` link;
   - sw by default, English text with `?lang=en`;
@@ -158,32 +158,32 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - the first open sets the `dd_s_<code>` cookie and counts one scan (`via=web`), and a second open with the cookie doesn't count;
   - lowercase and dashed codes resolve;
   - the available page's HTML is under 30 KB (SC-002) and its `<video>` has `preload="none"` and a `poster`.
-- [ ] T021 [P] [US1] Write the tests in `backend/tests/test_signs_api.py` (available state):
+- [X] T021 [P] [US1] Write the tests in `backend/tests/test_signs_api.py` (available state):
   - `GET /api/v1/signs/<code>/` without auth → 200 with `state=available`, `listing_id`, `code` as `ABCD-EFGH` and empty `suggestions`;
   - without `?scan=1`, nothing is counted; with it, one `SignScan(via="app")` and `scan_count` = 1;
   - an unknown code → 404 `sign_not_found`;
   - the response keys never include landlord, phone, `location` or verification keys.
-- [ ] T022 [US1] Implement in `backend/signs/services.py`:
+- [X] T022 [US1] Implement in `backend/signs/services.py`:
   - `normalize_code(raw)` (uppercase, strip `-` and spaces);
   - `get_sign(code)` (raises `SignNotFound`);
   - `resolve(sign)` → `("available", listing)` when `Listing.verified.filter(pk=sign.listing_id)` exists and the sign is active, otherwise `("unavailable" | "revoked", None)` (suggestions arrive in T037);
   - `record_scan(sign, via)`, which in one transaction creates a `SignScan` and runs `GateSign.objects.filter(pk=…).update(scan_count=F("scan_count") + 1, last_scan_at=now)`.
-- [ ] T023 [US1] Implement `SignResolutionSerializer` in `backend/signs/serializers.py` (reusing `listings.serializers.ListingCardSerializer` for suggestions) and `SignView` (`AllowAny`, `GET /signs/<code>/`) in `backend/signs/views.py`, wired in `signs/urls.py`. Map `SignNotFound` to 404 with code `sign_not_found` through the existing `config/exceptions.py` shape.
-- [ ] T024 [US1] Implement `sign_page(request, code)` in `backend/signs/views.py` and `backend/signs/templates/signs/sign_page.html` (R3):
+- [X] T023 [US1] Implement `SignResolutionSerializer` in `backend/signs/serializers.py` (reusing `listings.serializers.ListingCardSerializer` for suggestions) and `SignView` (`AllowAny`, `GET /signs/<code>/`) in `backend/signs/views.py`, wired in `signs/urls.py`. Map `SignNotFound` to 404 with code `sign_not_found` through the existing `config/exceptions.py` shape.
+- [X] T024 [US1] Implement `sign_page(request, code)` in `backend/signs/views.py` and `backend/signs/templates/signs/sign_page.html` (R3):
   - available state: inline CSS, no JS, the native `<video controls preload="none" poster=…>` from the listing's first video media (or up to 4 photo thumbnails), title, type label, neighbourhood, landmark, `rent_tsh` with thousands separators, and the "Get the app" button;
   - an sw/en switch built from a small dict of strings in the view (`?lang=en`);
   - the headers from T020;
   - the cookie de-dup (`max_age=600`, `samesite="Lax"`).
 
   Use only fields already exposed by `ListingDetailSerializer`.
-- [ ] T025 [P] [US1] Implement `assetlinks(request)` in `backend/signs/views.py`. It returns `[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": ANDROID_APP_PACKAGE, "sha256_cert_fingerprints": [...]}}]`, or `[]` when the package is unset. Add a test to `test_signs_page.py`.
-- [ ] T026 [US1] Android App Link (R2):
+- [X] T025 [P] [US1] Implement `assetlinks(request)` in `backend/signs/views.py`. It returns `[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": ANDROID_APP_PACKAGE, "sha256_cert_fingerprints": [...]}}]`, or `[]` when the package is unset. Add a test to `test_signs_page.py`.
+- [X] T026 [US1] Android App Link (R2):
   - In `mobile/android/app/src/main/AndroidManifest.xml`, add a second `<intent-filter android:autoVerify="true">` on `MainActivity` with `VIEW`, `DEFAULT`, `BROWSABLE` and `<data android:scheme="${signScheme}" android:host="${signHost}" android:pathPrefix="/s/"/>`.
   - In `mobile/android/app/build.gradle(.kts)`, set `manifestPlaceholders`: debug `signScheme=http`, `signHost=10.0.2.2`; release `signScheme=https` and `signHost` from a Gradle property `dalaliSignHost` (default `dalali.co.tz`).
   - Make sure Flutter deep linking is enabled. It is on by default; if the manifest sets `flutter_deeplinking_enabled=false`, remove that.
-- [ ] T027 [US1] Add `signResolutionProvider` (`FutureProvider.family<SignResolution, ({String code, bool scan})>`) in `mobile/lib/features/signs/signs_providers.dart`. In memory, remember codes counted in the last 10 minutes and pass `scan: false` for those (R4).
-- [ ] T028 [US1] Create `mobile/lib/features/signs/sign_screen.dart` (`SignScreen(code)`). While loading it shows a spinner. When the state is `available`, it calls `context.go('/listing/$id')` after the frame (other states arrive in T039). Add the top-level `GoRoute(path: '/s/:code', builder: …)` in `mobile/lib/router.dart`. The route must work when the app starts from the link.
-- [ ] T029 [P] [US1] Write the tests in `mobile/test/signs_test.dart`:
+- [X] T027 [US1] Add `signResolutionProvider` (`FutureProvider.family<SignResolution, ({String code, bool scan})>`) in `mobile/lib/features/signs/signs_providers.dart`. In memory, remember codes counted in the last 10 minutes and pass `scan: false` for those (R4).
+- [X] T028 [US1] Create `mobile/lib/features/signs/sign_screen.dart` (`SignScreen(code)`). While loading it shows a spinner. When the state is `available`, it calls `context.go('/listing/$id')` after the frame (other states arrive in T039). Add the top-level `GoRoute(path: '/s/:code', builder: …)` in `mobile/lib/router.dart`. The route must work when the app starts from the link.
+- [X] T029 [P] [US1] Write the tests in `mobile/test/signs_test.dart`:
   - an available sign goes to the listing route (use `testRouterApp` with `/s/ABCDEFGH` as the initial location and a stub `/listing/:id`);
   - the first resolve sends `scan: true`, and a second open within 10 minutes sends `scan: false`.
 
@@ -197,7 +197,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Through the admin client, create a sign for a verified listing (an 8-character code), check it is refused for a draft, check the print page contains an SVG that encodes the link, revoke it (the reason is required; the page then says the sign is not active) and reissue it (new code, count 0, the old row is kept).
 
-- [ ] T030 [P] [US2] Write the tests in `backend/tests/test_signs_admin.py`:
+- [X] T030 [P] [US2] Write the tests in `backend/tests/test_signs_admin.py`:
   - `create_sign` on a verified listing gives an 8-character code from the R1 alphabet, not containing the listing id;
   - on a draft or rented listing it raises `ActionRefused`;
   - a second active sign is refused (by the service, with the DB constraint as backup);
@@ -205,24 +205,24 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `reissue_sign` gives exactly one active sign with a new code, and the revoked sign keeps its scans;
   - the admin "Create gate sign" listing action and the GateSign "Revoke"/"Reissue" actions call these services;
   - the print view returns 200 for staff with `<svg`, `Inapangishwa — Scan Kuona Ndani` and the `display_code`; it is 403 or a redirect for non-staff and refused for a revoked sign.
-- [ ] T031 [P] [US2] Implement `backend/signs/codes.py`:
+- [X] T031 [P] [US2] Implement `backend/signs/codes.py`:
   - `ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"`;
   - `new_code()`, which retries up to 5 times on collision;
   - `qr_svg(link)` using `segno.make(link, error="q")`, returning an inline SVG string (`svg_inline` with `scale` and `border=4`).
-- [ ] T032 [US2] Implement in `backend/signs/services.py`:
+- [X] T032 [US2] Implement in `backend/signs/services.py`:
   - `create_sign(listing, staff)`: lock the listing, require `status=verified`, refuse when an active sign exists;
   - `revoke_sign(sign, staff, reason)`: the reason is required and must be ≤300 characters;
   - `reissue_sign(sign, staff, reason)`: revoke then create, atomically.
 
   All raise `ActionRefused(code, detail)`.
-- [ ] T033 [US2] Implement the GateSign admin in `backend/signs/admin.py`:
+- [X] T033 [US2] Implement the GateSign admin in `backend/signs/admin.py`:
   - list: listing, display code, status, scan count, last scan, created;
   - filter by status;
   - read-only fields;
   - "Revoke" and "Reissue" actions with an intermediate reason form (template under `backend/signs/templates/admin/signs/`);
   - a "Print" link column.
-- [ ] T034 [US2] Implement the print view `admin/signs/gatesign/<id>/print/`. It goes through `get_urls`, wrapped in `admin_site.admin_view`, and renders `backend/signs/templates/signs/sign_print.html` (R5): A4 `@page`, the bilingual heading, the QR at about 12 cm, `display_code`, "Digital Dalali" and the Play Store hint.
-- [ ] T035 [US2] In `backend/listings/admin.py`, add a read-only `GateSignInline` (code, status, scans, print link) to the Listing admin and a "Create gate sign" action that calls `signs.services.create_sign` and reports refusals with `message_user`. Use a function-level import so `listings` does not import `signs` at module load.
+- [X] T034 [US2] Implement the print view `admin/signs/gatesign/<id>/print/`. It goes through `get_urls`, wrapped in `admin_site.admin_view`, and renders `backend/signs/templates/signs/sign_print.html` (R5): A4 `@page`, the bilingual heading, the QR at about 12 cm, `display_code`, "Digital Dalali" and the Play Store hint.
+- [X] T035 [US2] In `backend/listings/admin.py`, add a read-only `GateSignInline` (code, status, scans, print link) to the Listing admin and a "Create gate sign" action that calls `signs.services.create_sign` and reports refusals with `message_user`. Use a function-level import so `listings` does not import `signs` at module load.
 
 **Checkpoint M3**: `test_signs_admin.py` passes, and a printed sign scans correctly with a phone (manual check).
 
@@ -234,7 +234,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Mark the listing behind a sign rented. The page and the API say "unavailable" and list up to 3 verified listings from the same neighbourhood, with none of the old listing's rent, media or location. Revoked and unknown codes give their own messages.
 
-- [ ] T036 [P] [US3] Extend `test_signs_page.py` and `test_signs_api.py`:
+- [X] T036 [P] [US3] Extend `test_signs_page.py` and `test_signs_api.py`:
   - **rented and unpublished/draft listing**:
     - `state=unavailable`, `listing_id=null`;
     - at most 3 suggestions, all `Listing.verified`, from the same neighbourhood, newest first, never the old listing;
@@ -243,9 +243,9 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - **revoked sign**: `state=revoked` and a "not active" page that is still counted;
   - **unknown code**: a 404 page with the same layout that counts nothing;
   - **a rented listing verified again**: shows as available again through its existing active sign.
-- [ ] T037 [US3] In `backend/signs/services.py`, implement `suggestions(listing, limit=3)` (`Listing.verified.filter(neighborhood=listing.neighborhood).exclude(pk=listing.pk).order_by("-verified_at")[:limit]`, with `select_related` and `prefetch_related` matching the feed). Use it in `resolve` for the unavailable state, then complete the serializer and the page template for the unavailable, revoked and not-found states.
-- [ ] T038 [US3] In `sign_page.html`, add the unavailable, revoked and not-found sections in sw and en. Suggestion cards show the thumbnail, title, rent and neighbourhood and link to the Play Store (no per-listing public page). Use status 404 for not found.
-- [ ] T039 [US3] Complete `SignScreen`:
+- [X] T037 [US3] In `backend/signs/services.py`, implement `suggestions(listing, limit=3)` (`Listing.verified.filter(neighborhood=listing.neighborhood).exclude(pk=listing.pk).order_by("-verified_at")[:limit]`, with `select_related` and `prefetch_related` matching the feed). Use it in `resolve` for the unavailable state, then complete the serializer and the page template for the unavailable, revoked and not-found states.
+- [X] T038 [US3] In `sign_page.html`, add the unavailable, revoked and not-found sections in sw and en. Suggestion cards show the thumbnail, title, rent and neighbourhood and link to the Play Store (no per-listing public page). Use status 404 for not found.
+- [X] T039 [US3] Complete `SignScreen`:
   - unavailable: the message plus `ListingCard`s for the suggestions (tap → `/listing/<id>`), or a "Browse rooms" button to `/` when there are none;
   - revoked and not found (`ApiException` code `sign_not_found`): the message plus "Browse rooms";
   - a network error: retry.
@@ -262,7 +262,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: For the `closed_deal` fixture, start management. The code goes to the landlord's own phone. A wrong code is refused and the right one activates the tenancy. The months start at move-in + advance months, with month-end clamping. Both parties are told, and the landlord's message has no tenant phone.
 
-- [ ] T040 [P] [US4] Write the tests in `backend/tests/test_rent_manage.py`:
+- [X] T040 [P] [US4] Write the tests in `backend/tests/test_rent_manage.py`:
   - `start_management` is refused with `not_eligible` for:
     - a deal that is not `closed`;
     - a landlord without a `LandlordPayoutAccount`;
@@ -281,16 +281,16 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `extend_schedules` is idempotent and adds months as time passes, never for `ended` tenancies.
   - The tenant gets `tenant_started` (`rent_started` log), and the landlord gets `landlord_started` with the fee % and share, and no tenant phone.
   - Changing `ManagementSettings.fee_percent` later doesn't change an existing tenancy.
-- [ ] T041 [US4] Implement `start_management(deal, staff, *, first_due_date=None, end_date=None, now=None)`, `send_confirmation_code(tenancy, staff)` (through the `accounts.otp` helpers with purpose `management`; an SMS using the `management_code` template, in the landlord's language) and `resend_code` in `backend/rent/services.py` (R8).
-- [ ] T042 [US4] Implement `confirm_management(tenancy, code, staff, now=None)`: verify the code with `otp.check_code(phone, code, purpose="management", subject_id=tenancy.pk)`, activate, `_build_months`, pre-record already-passed reminder offsets (and the landlord notice if its point has passed) on months already due (research R11), then tell both parties on commit. Also implement `extend_schedules(now)` (R7). Switch the `managed_tenancy` fixture to use these services.
-- [ ] T043 [US4] In `backend/rent/admin.py`, register the ManagedTenancy admin:
+- [X] T041 [US4] Implement `start_management(deal, staff, *, first_due_date=None, end_date=None, now=None)`, `send_confirmation_code(tenancy, staff)` (through the `accounts.otp` helpers with purpose `management`; an SMS using the `management_code` template, in the landlord's language) and `resend_code` in `backend/rent/services.py` (R8).
+- [X] T042 [US4] Implement `confirm_management(tenancy, code, staff, now=None)`: verify the code with `otp.check_code(phone, code, purpose="management", subject_id=tenancy.pk)`, activate, `_build_months`, pre-record already-passed reminder offsets (and the landlord notice if its point has passed) on months already due (research R11), then tell both parties on commit. Also implement `extend_schedules(now)` (R7). Switch the `managed_tenancy` fixture to use these services.
+- [X] T043 [US4] In `backend/rent/admin.py`, register the ManagedTenancy admin:
   - list: deal reference, tenant, listing, status, first due, next open month, fee %;
   - a read-only `RentMonth` inline;
   - a custom "Start management" add view whose form offers only eligible deals (closed, with a payout account, no tenancy), plus first due date (prefilled through a "suggest" link or JS-free default help text) and end date;
   - "Confirm management" (code entry) and "Resend code" object views, following the Phase 5 "Landlord signature" admin view in `backend/deals/admin.py`.
 
   `deals` is never changed to import `rent`.
-- [ ] T044 [P] [US4] Add admin tests to `backend/tests/test_rent_admin.py`: the start form lists only eligible deals; confirm with a wrong code shows an error; confirm with the right code activates the tenancy.
+- [X] T044 [P] [US4] Add admin tests to `backend/tests/test_rent_admin.py`: the start form lists only eligible deals; confirm with a wrong code shows an error; confirm with the right code activates the tenancy.
 
 **Checkpoint M5**: `test_rent_schedule.py`, `test_rent_manage.py` and the US4 part of `test_rent_admin.py` pass.
 
@@ -302,7 +302,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: Run `process` on a fixed "today" for each reminder point (one message each, and a catch-up sends one). Pay a month with the locmem gateway, settle it, then settle it again (duplicate). The month is paid once, `fee_tsh + landlord_tsh == amount_tsh`, and one payout attempt goes to the locmem payout outbox.
 
-- [ ] T045 [P] [US5] Write the tests in `backend/tests/test_rent_reminders.py`:
+- [X] T045 [P] [US5] Write the tests in `backend/tests/test_rent_reminders.py`:
   - for an open month with due date D, `process(now)` on D−3, D, D+3 and D+7 sends exactly one tenant reminder each (`rent_reminder` logs, tenant phone, tenant language);
   - running again on the same day sends nothing;
   - starting on D+7 with nothing sent sends one reminder (`tenant_reminder_late`) and records all passed offsets;
@@ -311,7 +311,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - the settings offsets are honoured;
   - `process` extends open-ended schedules;
   - management confirmed at D+5 sends no reminder for D+3 or earlier; the next run on D+7 sends exactly one.
-- [ ] T046 [P] [US5] Write the tests in `backend/tests/test_rent_pay.py`:
+- [X] T046 [P] [US5] Write the tests in `backend/tests/test_rent_pay.py`:
   - **wallet pay**: creates a pending `RentPayment` with `amount_tsh == month.amount_tsh` and calls the locmem gateway `collect`;
   - **gateway down**: `fail_next` gives 503 `payment_unavailable` and no rows;
   - **bank pay**: returns instructions with reference `RM-<month>-xxxx` and makes no gateway call;
@@ -323,15 +323,15 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - **already paid or cancelled month**: success on it is refunded in full;
   - **decline**: the month stays open, and the tenant can pay again;
   - **paused tenancy**: a success that arrives while paused is still applied.
-- [ ] T047 [P] [US5] Write the tests in `backend/tests/test_rent_payout.py`:
+- [X] T047 [P] [US5] Write the tests in `backend/tests/test_rent_payout.py`:
   - a paid month sends one `RentPayoutAttempt` to the landlord's payout account destination (a copy), with `amount_tsh == landlord_tsh`, to the locmem payout outbox;
   - a succeeded result → `paid_out` and the landlord gets `landlord_payout` (collected, fee, sent; no tenant phone; on the landlord's own phone);
   - a failed result → `failed`;
   - payout account deleted → `needs_details` with no attempt, and the month appears under the admin "Payout needs details" filter;
   - duplicate payout results count once;
   - a month is never paid out twice.
-- [ ] T048 [US5] Implement `start_payment(month, tenant, method, payer_phone="", now=None)` in `backend/rent/services.py` per R9: lock order tenancy → month; all the checks in order with the error codes from contracts/api.md; `deposits.gateway.get_backend().collect(payment)` inside the transaction; `deals.bank.get_backend().instructions(payment)` for bank, with a reference `RM-<month id>-<request_id hex[:4]>`.
-- [ ] T049 [US5] Implement payment results in `rent.services.apply_result` for `RentPayment` (R9):
+- [X] T048 [US5] Implement `start_payment(month, tenant, method, payer_phone="", now=None)` in `backend/rent/services.py` per R9: lock order tenancy → month; all the checks in order with the error codes from contracts/api.md; `deposits.gateway.get_backend().collect(payment)` inside the transaction; `deals.bank.get_backend().instructions(payment)` for bank, with a reference `RM-<month id>-<request_id hex[:4]>`.
+- [X] T049 [US5] Implement payment results in `rent.services.apply_result` for `RentPayment` (R9):
   - lock tenancy → month → payment;
   - final payments count duplicates;
   - an exact amount on an open month → `_mark_paid` (split, stamp, receipt, payout on commit);
@@ -339,15 +339,15 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - decline → `failed`.
 
   Results for refund rows update only that row. Also add `retry_refund(payment, staff)`.
-- [ ] T050 [US5] Implement `send_payout(month, staff=None)`. It copies the destination from `deal.listing.landlord.payout_account`, or sets `needs_details` when there is none, creates a `RentPayoutAttempt` and calls `deals.payouts.get_backend().send(attempt)` on commit. Also implement payout results in `apply_result` (`paid_out`/`failed`, landlord message, duplicates) and `retry_payout(month, staff)`, which is allowed only when the payout is `failed` or `needs_details`.
-- [ ] T051 [US5] Implement `process(now=None)` in `backend/rent/services.py` (R11):
+- [X] T050 [US5] Implement `send_payout(month, staff=None)`. It copies the destination from `deal.listing.landlord.payout_account`, or sets `needs_details` when there is none, creates a `RentPayoutAttempt` and calls `deals.payouts.get_backend().send(attempt)` on commit. Also implement payout results in `apply_result` (`paid_out`/`failed`, landlord message, duplicates) and `retry_payout(month, staff)`, which is allowed only when the payout is `failed` or `needs_details`.
+- [X] T051 [US5] Implement `process(now=None)` in `backend/rent/services.py` (R11):
   1. extend schedules;
   2. iterate open months of active tenancies with `due_date <= today + 3`, each in its own transaction with `select_for_update(skip_locked=True)`;
   3. send only the latest passed offset not yet in `reminders_sent`, choosing the before, due or late template by sign;
   4. record every passed offset;
   5. send the landlord notice once at `landlord_notice_days` with `to="recipient"`.
-- [ ] T052 [US5] Replace the placeholder `backend/rent/management/commands/process_rent.py`. It calls `services.process()`. Its `--today YYYY-MM-DD` option is allowed only when `settings.DEBUG`; it builds `now` at 09:00 Dar es Salaam time on that date. It prints counts.
-- [ ] T053 [P] [US5] Write the tests in `backend/tests/test_rent_api.py`:
+- [X] T052 [US5] Replace the placeholder `backend/rent/management/commands/process_rent.py`. It calls `services.process()`. Its `--today YYYY-MM-DD` option is allowed only when `settings.DEBUG`; it builds `now` at 09:00 Dar es Salaam time on that date. It prints counts.
+- [X] T053 [P] [US5] Write the tests in `backend/tests/test_rent_api.py`:
   - every `/me/rent/**` endpoint needs auth (401);
   - `GET /me/rent/` and the months list are paginated (`count`, `next`, `previous`, `results`, 20 per page);
   - `GET /me/rent/` returns only the caller's tenancies, excludes `pending_confirmation`, and gives `next_month` with `display_status`, `days_left`, `days_late` and `payable` per the R9 rules;
@@ -358,9 +358,9 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - the response never contains the fee %, `landlord_tsh`, payout account fields, landlord phones or `provider_ref`;
   - the callback routes a rent payment id and a rent payout id, and an id unknown everywhere gives 404;
   - `simulate_payment` settles a rent payment and a rent payout attempt with the console backends.
-- [ ] T054 [US5] Implement `ManagedTenancySerializer`, `RentMonthSerializer` and `RentPaymentSerializer` in `backend/rent/serializers.py`, and `MyRentView`, `MyRentMonthsView`, `PayRentMonthView` and `RentPaymentStatusView` in `backend/rent/views.py`, with `rent/urls.py`. `MyRentView` and `MyRentMonthsView` use the default page-number pagination (constitution III). Map `RentError` codes to the HTTP statuses in contracts/api.md through `ERROR_STATUS`, as `deals.views` does.
-- [ ] T055 [US5] Add `rentProvider` (the tenancies) and `rentMonthsProvider` (paged) to `mobile/lib/features/rent/rent_providers.dart`, plus `rentPaymentPollProvider(id)`, modelled on `dealPollProvider`.
-- [ ] T056 [US5] Create `mobile/lib/features/rent/rent_section.dart` (`RentSection`). For each tenancy it shows:
+- [X] T054 [US5] Implement `ManagedTenancySerializer`, `RentMonthSerializer` and `RentPaymentSerializer` in `backend/rent/serializers.py`, and `MyRentView`, `MyRentMonthsView`, `PayRentMonthView` and `RentPaymentStatusView` in `backend/rent/views.py`, with `rent/urls.py`. `MyRentView` and `MyRentMonthsView` use the default page-number pagination (constitution III). Map `RentError` codes to the HTTP statuses in contracts/api.md through `ERROR_STATUS`, as `deals.views` does.
+- [X] T055 [US5] Add `rentProvider` (the tenancies) and `rentMonthsProvider` (paged) to `mobile/lib/features/rent/rent_providers.dart`, plus `rentPaymentPollProvider(id)`, modelled on `dealPollProvider`.
+- [X] T056 [US5] Create `mobile/lib/features/rent/rent_section.dart` (`RentSection`). For each tenancy it shows:
   - the listing title;
   - a status chip (active, paused, ended);
   - the next due date in Dar es Salaam time, the amount, and "in N days" or "N days late";
@@ -368,8 +368,8 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - an expandable history (paid date, method, "paid outside", "cancelled").
 
   It renders nothing when there are no tenancies. Override `myHomeExtraProvider` in `mobile/lib/main.dart` to show it.
-- [ ] T057 [US5] Create `mobile/lib/features/rent/rent_pay_sheet.dart` (wallet chips from `wallets.dart`, phone check, a bank option showing `BankInstructionsCard` after the pay call) and `rent_payment_wait_screen.dart` (route `/rent/pay/:paymentId` in `router.dart`; polls every 3 s; succeeded → back to My home with a snackbar; failed or refunded → message with "Try again").
-- [ ] T058 [P] [US5] Write the tests in `mobile/test/rent_test.dart`:
+- [X] T057 [US5] Create `mobile/lib/features/rent/rent_pay_sheet.dart` (wallet chips from `wallets.dart`, phone check, a bank option showing `BankInstructionsCard` after the pay call) and `rent_payment_wait_screen.dart` (route `/rent/pay/:paymentId` in `router.dart`; polls every 3 s; succeeded → back to My home with a snackbar; failed or refunded → message with "Try again").
+- [X] T058 [P] [US5] Write the tests in `mobile/test/rent_test.dart`:
   - the rent section shows the next due date and amount and "N days late" for an overdue month;
   - no Pay button when it is not payable;
   - wallet pay → wait screen → `settle(ok: true)` shows paid (use `pump(duration)`, not `pumpAndSettle`);
@@ -387,7 +387,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: With one overdue month: the overdue filter shows it. Recording an off-platform payment with a note → `paid_outside`, no payout, no more reminders. Pausing → no reminders and no pay. Ending with and without "cancel open months" behaves as specified.
 
-- [ ] T059 [P] [US6] Extend `backend/tests/test_rent_admin.py`:
+- [X] T059 [P] [US6] Extend `backend/tests/test_rent_admin.py`:
   - the `OverdueFilter` lists only open months past due, with days late;
   - "Record off-platform payment" without a note is refused; with a note → `paid_outside` with `outside_by`, `paid_at`, `method="outside"`, no fee, no payout, and later `process` runs send nothing for it;
   - pause and resume need a reason, notify the tenant (`rent_paused`), and the tenant's pay call returns 409 `management_paused` while paused;
@@ -396,15 +396,15 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - "Retry refund" on a failed refund;
   - simulate approve/decline is offered only with the console backend;
   - every action stores who, when and why.
-- [ ] T060 [US6] Implement `pause(tenancy, staff, reason)`, `resume(tenancy, staff, reason)`, `end_management(tenancy, staff, reason, *, cancel_open_months)` and `record_offline_payment(month, staff, note)` in `backend/rent/services.py`, with the state checks from data-model.md and messages on commit.
-- [ ] T061 [US6] Complete `backend/rent/admin.py`:
+- [X] T060 [US6] Implement `pause(tenancy, staff, reason)`, `resume(tenancy, staff, reason)`, `end_management(tenancy, staff, reason, *, cancel_open_months)` and `record_offline_payment(month, staff, note)` in `backend/rent/services.py`, with the state checks from data-model.md and messages on commit.
+- [X] T061 [US6] Complete `backend/rent/admin.py`:
   - ManagedTenancy actions Pause, Resume and End, with intermediate reason forms (End adds the "Cancel open months" checkbox);
   - the RentMonth admin (list: tenant, listing, due date, amount, status, days late; `OverdueFilter` and a "Payout needs details" filter; the "Record off-platform payment" action with a note form);
   - the RentPayment admin (read-only; "Simulate approve/decline" when `deposits.gateway.is_console()`; "Retry refund");
   - the RentPayoutAttempt admin ("Retry payout"; simulate when `deals.payouts.is_console()`);
   - the ManagementSettings admin (single row).
-- [ ] T062 [US6] Mobile: show "Rent collection is paused" and "Rent collection has ended" states in `RentSection`. Disable Pay while paused, and keep Pay for months kept open after ending.
-- [ ] T063 [P] [US6] Add cases to `mobile/test/rent_test.dart`: the paused tenancy chip, with Pay hidden; an ended tenancy with a kept open month still shows Pay.
+- [X] T062 [US6] Mobile: show "Rent collection is paused" and "Rent collection has ended" states in `RentSection`. Disable Pay while paused, and keep Pay for months kept open after ending.
+- [X] T063 [P] [US6] Add cases to `mobile/test/rent_test.dart`: the paused tenancy chip, with Pay hidden; an ended tenancy with a kept open month still shows Pay.
 
 **Checkpoint M7**: all `test_rent_*.py` pass, and `flutter test` passes.
 

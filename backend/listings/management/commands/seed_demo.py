@@ -101,6 +101,18 @@ class Command(BaseCommand):
             # Phase 5: deals protect bookings and listings; payments, leases and payouts cascade.
             from deals.models import Deal
 
+            # Phase 6: rent management and gate signs protect deals and listings.
+            from rent.models import ManagedTenancy, RentPayment, RentPayoutAttempt
+            from signs.models import GateSign, SignScan
+
+            on_tenancy = {"deal__listing__landlord__in": demo_landlords}
+            RentPayoutAttempt.objects.filter(payout__month__tenancy__deal__listing__landlord__in=demo_landlords).delete()
+            RentPayment.objects.filter(month__tenancy__deal__listing__landlord__in=demo_landlords, refund_of__isnull=False).delete()
+            RentPayment.objects.filter(month__tenancy__deal__listing__landlord__in=demo_landlords).delete()
+            ManagedTenancy.objects.filter(**on_tenancy).delete()  # months and payouts cascade
+            SignScan.objects.filter(sign__listing__landlord__in=demo_landlords).delete()
+            GateSign.objects.filter(listing__landlord__in=demo_landlords).delete()
+
             RentCredit.objects.filter(**on_demo).update(deal=None, used_at=None)
             Deal.objects.filter(**on_demo).delete()
             RentCredit.objects.filter(**on_demo).delete()
@@ -182,6 +194,8 @@ class Command(BaseCommand):
         assigned = self.seed_scouting()
         self.seed_deposits(staff)
         self.seed_deals(staff)
+        sign = self.seed_signs(staff)
+        self.seed_rent(staff)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
@@ -190,7 +204,9 @@ class Command(BaseCommand):
             f"{len(REQUESTS)} landlord requests ({assigned} assigned to demo scout {SEED_SCOUT_PHONE}); "
             f"viewing windows Mon–Sat 09:00–12:00 and 15:00–18:00; "
             f"demo tenant {SEED_TENANT_PHONE} with a held and a credited deposit and an offered deal; "
-            f"demo landlords get an M-Pesa payout account."
+            f"demo landlords get an M-Pesa payout account; "
+            f"gate sign {sign.display_code} ({sign.link}); "
+            f"a managed tenancy for {SEED_TENANT_PHONE} with one month 8 days overdue."
         ))
 
     def seed_scouting(self) -> int:
@@ -278,3 +294,54 @@ class Command(BaseCommand):
             deal, staff, move_in_date=timezone.localdate() + timedelta(days=14),
             advance_months=booking.listing.advance_months, rent_tsh=booking.listing.rent_tsh,
         )
+
+    def seed_signs(self, staff):
+        """Phase 6: an active gate sign on the newest demo listing still for rent."""
+        from signs import services as sign_services
+
+        listing = Listing.verified.filter(landlord__notes=SEED_TAG).order_by("-id").first()
+        return sign_services.create_sign(listing, staff)
+
+    def seed_rent(self, staff) -> None:
+        """Phase 6: a closed demo deal under rent management, its oldest month 8 days overdue."""
+        from deals.models import Deal, Lease
+        from rent import services as rent_services
+        from rent.models import ManagedTenancy
+        from rent.schedule import add_months
+
+        tenant = User.objects.get(phone=SEED_TENANT_PHONE)
+        used = Deal.objects.values_list("listing_id", flat=True)
+        listing = (
+            Listing.verified.filter(landlord__notes=SEED_TAG).exclude(pk__in=used)
+            .exclude(signs__status="active").order_by("id")[2:3].first()
+        )
+        today = timezone.localdate()
+        now = timezone.now()
+        tz = timezone.get_current_timezone()
+        start = datetime.combine(today - timedelta(days=60), time(10), tzinfo=tz)
+        booking = ViewingBooking.objects.create(
+            tenant=tenant, listing=listing, starts_at=start, ends_at=start + timedelta(minutes=30),
+            status=ViewingBooking.Status.ATTENDED,
+        )
+        from deals import services as deal_services
+
+        deal = deal_services.request_deal(tenant, booking)
+        overdue_due = today - timedelta(days=8)
+        advance = 3
+        deal_services.issue_offer(
+            deal, staff, move_in_date=add_months(overdue_due, -advance), advance_months=advance,
+            rent_tsh=listing.rent_tsh,
+        )
+        # Shortcut for demo data: signed by both parties, paid and closed (no payment rows).
+        Deal.objects.filter(pk=deal.pk).update(
+            status=Deal.Status.CLOSED, paid_at=now, signed_at=now, closed_at=now,
+            payout_status=Deal.PayoutStatus.PAID_OUT,
+        )
+        Lease.objects.filter(deal=deal).update(status=Lease.Status.SIGNED, locked_at=now)
+        listing.mark_rented()
+        tenancy = ManagedTenancy.objects.create(
+            deal=deal, status=ManagedTenancy.Status.ACTIVE, fee_percent=5, rent_tsh=listing.rent_tsh,
+            first_due_date=overdue_due, started_by=staff, confirmed_by=staff, confirmed_at=now, code_sent_at=now,
+        )
+        rent_services._build_months(tenancy, now)
+

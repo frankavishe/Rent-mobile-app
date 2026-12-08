@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Gate sign {{ sign.display_code }}</title>
+<style>
+@page { size: A4 portrait; margin: 12mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #111; }
+.sheet { width: 186mm; min-height: 270mm; margin: 0 auto; border: 3mm solid #0b6b3a; border-radius: 6mm;
+         padding: 10mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+h1 { font-size: 40pt; line-height: 1.05; margin: 0 0 3mm; color: #0b6b3a; }
+h2 { font-size: 20pt; font-weight: 600; margin: 0 0 8mm; color: #333; }
+.qr { width: 120mm; height: 120mm; }
+.qr svg { width: 100%; height: 100%; }
+.code { font-family: "Courier New", monospace; font-size: 26pt; letter-spacing: 2mm; margin: 6mm 0 2mm; }
+.hint { font-size: 14pt; margin: 2mm 0; }
+.brand { margin-top: auto; font-size: 22pt; font-weight: 700; color: #0b6b3a; }
+.noprint { margin: 8px; text-align: center; font-family: sans-serif; }
+@media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+<p class="noprint"><button onclick="window.print()">Print</button> · {{ sign.listing.title }} · {{ link }}</p>
+<div class="sheet">
+  <h1>Inapangishwa — Scan Kuona Ndani</h1>
+  <h2>For Rent — Scan to View Inside</h2>
+  <div class="qr">{{ qr|safe }}</div>
+  <div class="code">{{ sign.display_code }}</div>
+  <p class="hint">Scan kwa kamera ya simu yako. Hakuna dalali, hakuna ada ya kuona.</p>
+  <p class="hint">Scan with your phone camera. No broker, no viewing fee.</p>
+  <p class="hint">Pakua programu: Digital Dalali (Google Play)</p>
+  <div class="brand">Digital Dalali</div>
+</div>
+</body>
+</html>

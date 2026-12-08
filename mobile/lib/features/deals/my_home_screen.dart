@@ -16,6 +16,7 @@ class MyHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final deals = ref.watch(dealsListProvider);
+    final extra = ref.watch(myHomeExtraProvider);
     return Scaffold(
       appBar: AppBar(title: Text(t.myHomeTitle)),
       body: deals.when(
@@ -46,6 +47,7 @@ class MyHomeScreen extends ConsumerWidget {
               key: const ValueKey('my-home-list'),
               padding: const EdgeInsets.all(16),
               children: [
+                if (extra != null) extra(context),
                 if (state.items.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(24),

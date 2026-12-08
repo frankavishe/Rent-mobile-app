@@ -26,10 +26,24 @@ android {
     }
 
     buildTypes {
+        // Gate sign links {scheme}://{host}/s/<code> open the app (Phase 6 App Links).
+        // Debug: the emulator's alias for the dev API, unverified (quickstart uses `adb am start`).
+        debug {
+            manifestPlaceholders["signScheme"] = "http"
+            manifestPlaceholders["signHost"] = "10.0.2.2"
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["signScheme"] = "https"
+            manifestPlaceholders["signHost"] =
+                (project.findProperty("dalaliSignHost") as String?) ?: "dalali.co.tz"
+        }
+        getByName("profile") {
+            manifestPlaceholders["signScheme"] = "https"
+            manifestPlaceholders["signHost"] =
+                (project.findProperty("dalaliSignHost") as String?) ?: "dalali.co.tz"
         }
     }
 }

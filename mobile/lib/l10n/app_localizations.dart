@@ -2071,6 +2071,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check your NIDA number first.'**
   String get errorNotVerified;
+
+  /// No description provided for @signLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the room…'**
+  String get signLoading;
+
+  /// No description provided for @signUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is no longer available'**
+  String get signUnavailableTitle;
+
+  /// No description provided for @signUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It has been rented or taken off the app. These verified rooms are nearby:'**
+  String get signUnavailableBody;
+
+  /// No description provided for @signUnavailableNone.
+  ///
+  /// In en, this message translates to:
+  /// **'It has been rented or taken off the app.'**
+  String get signUnavailableNone;
+
+  /// No description provided for @signRevokedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign is no longer active'**
+  String get signRevokedTitle;
+
+  /// No description provided for @signNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find this sign'**
+  String get signNotFoundTitle;
+
+  /// No description provided for @signBrowseRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse rooms'**
+  String get signBrowseRooms;
+
+  /// No description provided for @rentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get rentTitle;
+
+  /// No description provided for @rentNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next rent: {amount} on {date}'**
+  String rentNextDue(String amount, String date);
+
+  /// No description provided for @rentDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Due tomorrow} other{Due in {days} days}}'**
+  String rentDueInDays(int days);
+
+  /// No description provided for @rentDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get rentDueToday;
+
+  /// No description provided for @rentDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day late} other{{days} days late}}'**
+  String rentDaysLate(int days);
+
+  /// No description provided for @rentAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'All rent is paid. Nothing is due right now.'**
+  String get rentAllPaid;
+
+  /// No description provided for @rentPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay rent'**
+  String get rentPay;
+
+  /// No description provided for @rentPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay rent'**
+  String get rentPayTitle;
+
+  /// No description provided for @rentStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Collecting'**
+  String get rentStatusActive;
+
+  /// No description provided for @rentStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get rentStatusPaused;
+
+  /// No description provided for @rentStatusEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get rentStatusEnded;
+
+  /// No description provided for @rentPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent collection is paused. You can\'t pay in the app for now.'**
+  String get rentPausedNote;
+
+  /// No description provided for @rentEndedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent collection has ended.'**
+  String get rentEndedNote;
+
+  /// No description provided for @rentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past months'**
+  String get rentHistory;
+
+  /// No description provided for @rentHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No past months yet.'**
+  String get rentHistoryEmpty;
+
+  /// No description provided for @rentMonthPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String rentMonthPaid(String date);
+
+  /// No description provided for @rentMonthPaidOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid outside the app'**
+  String get rentMonthPaidOutside;
+
+  /// No description provided for @rentMonthCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get rentMonthCancelled;
+
+  /// No description provided for @rentMonthOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get rentMonthOpen;
+
+  /// No description provided for @rentWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get rentWaitTitle;
+
+  /// No description provided for @rentPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent paid'**
+  String get rentPaidTitle;
+
+  /// No description provided for @rentPaidSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent paid. Thank you!'**
+  String get rentPaidSnack;
+
+  /// No description provided for @rentPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through. Any money taken is being refunded.'**
+  String get rentPaymentFailed;
+
+  /// No description provided for @errorNotOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the oldest unpaid month first.'**
+  String get errorNotOldest;
+
+  /// No description provided for @errorTooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'This month can\'t be paid yet.'**
+  String get errorTooEarly;
+
+  /// No description provided for @errorRentPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent collection is paused for this home.'**
+  String get errorRentPaused;
+
+  /// No description provided for @errorNotPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'This month can\'t be paid.'**
+  String get errorNotPayable;
+
+  /// No description provided for @errorPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment for this month is already in progress.'**
+  String get errorPaymentPending;
 }
 
 class _AppLocalizationsDelegate

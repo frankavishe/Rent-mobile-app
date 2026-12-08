@@ -13,18 +13,22 @@ Future<DealPayChoice?> showDealPaySheet(
   BuildContext context, {
   required int totalTsh,
   required String phone,
+  String? title,
 }) => showModalBottomSheet<DealPayChoice>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => DealPaySheet(totalTsh: totalTsh, phone: phone),
+  builder: (_) => DealPaySheet(totalTsh: totalTsh, phone: phone, title: title),
 );
 
 class DealPaySheet extends StatefulWidget {
-  const DealPaySheet({super.key, required this.totalTsh, required this.phone});
+  const DealPaySheet({super.key, required this.totalTsh, required this.phone, this.title});
 
   final int totalTsh;
   final String phone;
+
+  /// Defaults to "Pay for the room"; the rent pay sheet passes its own title.
+  final String? title;
 
   @override
   State<DealPaySheet> createState() => _DealPaySheetState();
@@ -94,7 +98,7 @@ class _DealPaySheetState extends State<DealPaySheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.dealPayTitle, style: theme.textTheme.titleLarge),
+          Text(widget.title ?? t.dealPayTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text('${t.dealTotal}: $amount', style: theme.textTheme.titleMedium),
           const SizedBox(height: 16),

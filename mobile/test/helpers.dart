@@ -16,6 +16,10 @@ import 'package:dalali/features/deals/deals_repository.dart';
 import 'package:dalali/features/deals/models.dart' as dl;
 import 'package:dalali/features/deposits/deposits_repository.dart';
 import 'package:dalali/features/deposits/models.dart' as dep;
+import 'package:dalali/features/rent/models.dart' as rt;
+import 'package:dalali/features/rent/rent_repository.dart';
+import 'package:dalali/features/signs/models.dart';
+import 'package:dalali/features/signs/signs_repository.dart';
 import 'package:dalali/features/viewings/models.dart';
 import 'package:dalali/features/viewings/viewings_repository.dart';
 import 'package:dalali/l10n/app_localizations.dart';
@@ -847,3 +851,175 @@ class FakeDealsRepository extends DealsRepository {
     }
   }
 }
+
+// --- Phase 6: gate signs ---
+
+Map<String, dynamic> signJson({
+  String code = 'ABCD-EFGH',
+  String state = 'available',
+  int? listingId = 7,
+  List<Map<String, dynamic>> suggestions = const [],
+}) => {
+  'code': code,
+  'state': state,
+  'listing_id': state == 'available' ? listingId : null,
+  'suggestions': suggestions,
+};
+
+/// In-memory sign lookups keyed by normalized code; records each call's `scan` flag.
+class FakeSignsRepository extends SignsRepository {
+  FakeSignsRepository([Map<String, Map<String, dynamic>>? signs])
+    : signs = signs ?? {'ABCDEFGH': signJson()},
+      super(Dio());
+
+  final Map<String, Map<String, dynamic>> signs;
+  final List<(String, bool)> calls = [];
+  ApiException? error;
+
+  @override
+  Future<SignResolution> resolve(String code, {bool scan = false}) async {
+    calls.add((code, scan));
+    if (error != null) throw error!;
+    final key = code.toUpperCase().replaceAll(RegExp(r'[\s-]'), '');
+    final json = signs[key];
+    if (json == null) throw ApiException('sign_not_found', 'Sign not found.', 404);
+    return SignResolution.fromJson(json);
+  }
+}
+
+// --- Phase 6: rent management ---
+
+Map<String, dynamic> rentMonthJson({
+  int id = 41,
+  String dueDate = '2027-03-01',
+  int amount = 250000,
+  String status = 'open',
+  String displayStatus = 'due',
+  String? paidAt,
+  String method = '',
+  int daysLeft = 2,
+  int daysLate = 0,
+  bool payable = true,
+}) => {
+  'id': id,
+  'due_date': dueDate,
+  'amount_tsh': amount,
+  'status': status,
+  'display_status': displayStatus,
+  'paid_at': paidAt,
+  'method': method,
+  'days_left': daysLeft,
+  'days_late': daysLate,
+  'payable': payable,
+};
+
+Map<String, dynamic> rentJson({
+  int id = 3,
+  String status = 'active',
+  int rent = 250000,
+  Map<String, dynamic>? nextMonth,
+  bool noNextMonth = false,
+}) => {
+  'id': id,
+  'deal_id': 9,
+  'deal_reference': 'DL-2026-000009',
+  'listing': {
+    'id': 7,
+    'title': 'Master room near Shekilango',
+    'neighborhood': {'slug': 'sinza-mori', 'name': 'Sinza Mori'},
+    'landmark': '',
+    'thumbnail_url': null,
+  },
+  'status': status,
+  'rent_tsh': rent,
+  'next_month': noNextMonth ? null : (nextMonth ?? rentMonthJson()),
+  'ended_at': status == 'ended' ? '2027-04-01T09:00:00+03:00' : null,
+};
+
+Map<String, dynamic> rentPaymentJson({
+  int id = 55,
+  int monthId = 41,
+  String status = 'pending',
+  String monthStatus = 'open',
+  String method = 'mpesa',
+  int amount = 250000,
+}) => {
+  'id': id,
+  'month_id': monthId,
+  'status': status,
+  'month_status': monthStatus,
+  'method': method,
+  'amount_tsh': amount,
+  'payer_phone_masked': method == 'bank' ? null : '+255 7•• ••• 678',
+  'bank': method == 'bank'
+      ? {
+          'bank_name': 'CRDB Bank',
+          'account_name': 'Digital Dalali Ltd',
+          'account_number': '0150000000000',
+          'reference': 'RM-41-9F2C',
+        }
+      : null,
+  'created_at': '2027-02-27T09:00:00+03:00',
+};
+
+/// In-memory rent API: tenancies, their months and payments; [settle] plays the provider.
+class FakeRentRepository extends RentRepository {
+  FakeRentRepository({List<Map<String, dynamic>>? tenancies, Map<int, List<Map<String, dynamic>>>? months})
+    : tenancies = tenancies ?? [rentJson()],
+      monthsByTenancy = months ?? {},
+      super(Dio());
+
+  final List<Map<String, dynamic>> tenancies;
+  final Map<int, List<Map<String, dynamic>>> monthsByTenancy;
+  final Map<int, Map<String, dynamic>> paymentsById = {};
+  final List<(int, dl.DealMethod, String?)> payments = [];
+  ApiException? payError;
+
+  @override
+  Future<PageResult<rt.ManagedTenancy>> myRent({int page = 1}) async => PageResult(
+    items: [for (final t in tenancies) rt.ManagedTenancy.fromJson(t)],
+    hasNext: false,
+    count: tenancies.length,
+  );
+
+  @override
+  Future<PageResult<rt.RentMonth>> months(int tenancyId, {int page = 1}) async {
+    final items = monthsByTenancy[tenancyId] ?? const [];
+    return PageResult(
+      items: [for (final m in items) rt.RentMonth.fromJson(m)],
+      hasNext: false,
+      count: items.length,
+    );
+  }
+
+  @override
+  Future<rt.RentPayment> pay(int monthId, dl.DealMethod method, String? payerPhone) async {
+    if (payError != null) throw payError!;
+    payments.add((monthId, method, payerPhone));
+    final id = 55 + paymentsById.length;
+    final amount = tenancies
+            .map((t) => t['next_month'] as Map<String, dynamic>?)
+            .firstWhere((m) => m?['id'] == monthId, orElse: () => null)?['amount_tsh'] as int? ??
+        250000;
+    paymentsById[id] = rentPaymentJson(id: id, monthId: monthId, method: method.api, amount: amount);
+    return rt.RentPayment.fromJson(paymentsById[id]!);
+  }
+
+  @override
+  Future<rt.RentPayment> payment(int id) async =>
+      rt.RentPayment.fromJson(paymentsById[id] ?? (throw ApiException('not_found', null, 404)));
+
+  /// Settles a pending payment; a success marks its month paid.
+  void settle(int id, {bool ok = true}) {
+    final p = paymentsById[id]!;
+    p['status'] = ok ? 'succeeded' : 'failed';
+    if (ok) {
+      p['month_status'] = 'paid';
+      for (final t in tenancies) {
+        final next = t['next_month'] as Map<String, dynamic>?;
+        if (next?['id'] == p['month_id']) t['next_month'] = null;
+      }
+    }
+  }
+}
+

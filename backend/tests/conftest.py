@@ -473,3 +473,76 @@ def run_commits(monkeypatch):
     from django.db import transaction
 
     monkeypatch.setattr(transaction, "on_commit", lambda fn, using=None, robust=False: fn())
+
+
+# --- Phase 6: gate signs ---
+
+
+@pytest.fixture
+def gate_sign(db):
+    """A sign written directly (US1 tests; US2 tests use signs.services.create_sign)."""
+    from signs.models import GateSign
+
+    def _make(listing, code="ABCDEFGH", **extra):
+        return GateSign.objects.create(listing=listing, code=code, **extra)
+    return _make
+
+
+# --- Phase 6: rent management ---
+
+
+@pytest.fixture
+def closed_deal(paid_deal, payout_account, staff):
+    """A deal signed by both parties with the landlord payout requested (status closed)."""
+    deal = sign_as_landlord(paid_deal, staff)
+    assert deal.status == "closed"
+    return deal
+
+
+def start_tenancy(deal, staff, first_due=None, end_date=None):
+    """Start management and confirm it with the code the landlord received."""
+    from rent import services as rent_services
+
+    tenancy = rent_services.start_management(deal, staff, first_due_date=first_due, end_date=end_date)
+    rent_services.confirm_management(tenancy, last_code(deal.listing.landlord.phone), staff)
+    tenancy.refresh_from_db()
+    return tenancy
+
+
+@pytest.fixture
+def managed_tenancy(closed_deal, staff):
+    """An active tenancy whose first month is due today."""
+    return start_tenancy(closed_deal, staff, first_due=timezone.localdate())
+
+
+def open_month(tenancy, i=0):
+    return tenancy.months.get(period_index=i)
+
+
+def pay_rent(client, month, method="mpesa", payer_phone=PAYER_PHONE):
+    body = {"method": method}
+    if method != "bank":
+        body["payer_phone"] = payer_phone
+    return client.post(f"/api/v1/me/rent/months/{month.pk}/pay/", body, format="json")
+
+
+def rent_payment(month, direction="collect"):
+    from rent.models import RentPayment
+
+    return RentPayment.objects.filter(month=month, direction=direction).order_by("-created_at", "-id").first()
+
+
+def settle_rent(payment, ok=True, amount=None):
+    from rent import services as rent_services
+
+    return rent_services.apply_result(
+        payment.request_id, ok, provider_ref=f"REF-R{payment.pk}",
+        amount_tsh=payment.amount_tsh if amount is None else amount,
+        error="" if ok else "Declined by payer",
+    )
+
+
+def rent_payout_attempt(month):
+    from rent.models import RentPayoutAttempt
+
+    return RentPayoutAttempt.objects.filter(payout__month=month).order_by("-created_at", "-id").first()
