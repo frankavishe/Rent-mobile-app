@@ -349,11 +349,15 @@ def recipient(listing):
     return NotificationLog.Role.LANDLORD, landlord.phone, landlord.channel, landlord.language
 
 
-def _deliver(booking, kind, role, phone, channel, lang, body):
-    """Send one message and log the attempt. Never raises: a failed send never undoes a booking."""
+def _deliver(booking, kind, role, phone, channel, lang, body, subject=""):
+    """Send one message and log the attempt. Never raises: a failed send never undoes a booking.
+
+    ``booking`` may be None for messages that are not about a viewing (Phase 7 add-ons); then
+    ``subject`` (e.g. ``bill:12``) says what the message is about.
+    """
     log = NotificationLog(
         booking=booking, kind=kind, recipient_role=role, channel=channel,
-        phone=(phone or "")[:16], language=lang, body=body,
+        phone=(phone or "")[:16], language=lang, body=body, subject=subject[:32],
     )
     try:
         log.phone = normalize_tz_phone(phone)
@@ -362,7 +366,7 @@ def _deliver(booking, kind, role, phone, channel, lang, body):
     except InvalidPhone:
         log.error = "Invalid or missing phone number."
     except Exception as exc:  # provider failure: record it for staff to resend
-        logger.exception("Viewing message failed for booking %s", booking.pk)
+        logger.exception("Message failed (booking %s, %s)", getattr(booking, "pk", None), subject)
         log.error = str(exc)[:300] or exc.__class__.__name__
     log.save()
     return log
@@ -371,7 +375,8 @@ def _deliver(booking, kind, role, phone, channel, lang, body):
 def resend(log):
     """Send a logged message again; creates a new log entry."""
     return _deliver(
-        log.booking, log.kind, log.recipient_role, log.phone, log.channel, log.language, log.body
+        log.booking, log.kind, log.recipient_role, log.phone, log.channel, log.language, log.body,
+        subject=log.subject,
     )
 
 

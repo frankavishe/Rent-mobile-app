@@ -19,6 +19,9 @@ urlpatterns = [
     path("api/v1/", include("deals.urls")),
     path("api/v1/", include("signs.urls")),
     path("api/v1/", include("rent.urls")),
+    path("api/v1/", include("bills.urls")),
+    path("api/v1/", include("moving.urls")),
+    path("api/v1/", include("financing.urls")),
     path("lease/<uuid:token>/", lease_page, name="lease-page"),
     # Printed links have no trailing slash; answer both forms without a redirect.
     re_path(r"^s/(?P<code>[A-Za-z0-9-]+)/?$", sign_page, name="sign-page"),

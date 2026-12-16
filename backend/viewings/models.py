@@ -133,18 +133,34 @@ class NotificationLog(models.Model):
         RENT_PAUSED = "rent_paused", "Rent management paused"
         RENT_RESUMED = "rent_resumed", "Rent management resumed"
         RENT_ENDED = "rent_ended", "Rent management ended"
+        # Phase 7: add-on services. Bill and move messages have no booking (see ``subject``);
+        # financing messages are logged against the deal's viewing booking.
+        BILL_DELIVERED = "bill_delivered", "Bill token/receipt"
+        BILL_REFUNDED = "bill_refunded", "Bill payment refunded"
+        MOVE_QUOTED = "move_quoted", "Move quote"
+        MOVE_BOOKED = "move_booked", "Move booked"
+        MOVE_JOB = "move_job", "Move job sheet (mover)"
+        MOVE_CANCELLED = "move_cancelled", "Move cancelled"
+        MOVE_EXPIRED = "move_expired", "Move quote expired"
+        MOVER_PAYOUT = "mover_payout", "Mover payout sent"
+        FINANCE_DECIDED = "finance_decided", "Financing decision"
+        FINANCE_FUNDED = "finance_funded", "Financing funded"
 
     class Role(models.TextChoices):
         LANDLORD = "landlord", "Landlord"
         CARETAKER = "caretaker", "Caretaker"
         TENANT = "tenant", "Tenant"
+        MOVER = "mover", "Partner mover"  # Phase 7
 
     class Channel(models.TextChoices):
         SMS = "sms", "SMS"
         WHATSAPP = "whatsapp", "WhatsApp"
 
     booking = models.ForeignKey(
-        ViewingBooking, on_delete=models.CASCADE, related_name="notifications"
+        ViewingBooking, on_delete=models.CASCADE, related_name="notifications", null=True, blank=True
+    )
+    subject = models.CharField(
+        max_length=32, blank=True, help_text="What a message without a booking is about, e.g. bill:12."
     )
     kind = models.CharField(max_length=15, choices=Kind.choices)
     recipient_role = models.CharField(max_length=10, choices=Role.choices)

@@ -114,12 +114,12 @@ class ViewingBookingAdmin(admin.ModelAdmin):
 
 @admin.register(NotificationLog)
 class NotificationLogAdmin(admin.ModelAdmin):
-    list_display = ["created_at", "booking", "kind", "recipient_role", "channel", "ok", "error"]
+    list_display = ["created_at", "booking", "subject", "kind", "recipient_role", "channel", "ok", "error"]
     list_filter = ["ok", "kind", "channel", "recipient_role"]
-    search_fields = ["phone", "booking__id"]
+    search_fields = ["phone", "booking__id", "subject"]
     readonly_fields = [
-        "booking", "kind", "recipient_role", "channel", "phone", "language", "body", "ok", "error",
-        "created_at",
+        "booking", "subject", "kind", "recipient_role", "channel", "phone", "language", "body", "ok",
+        "error", "created_at",
     ]
     fields = readonly_fields
     actions = ["action_resend"]

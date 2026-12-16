@@ -1,6 +1,7 @@
 """Deposit endpoints (contracts/api.md): the provider callback and the tenant's deposit history."""
 import hashlib
 import hmac
+from importlib import import_module
 
 from django.conf import settings
 from rest_framework import generics, serializers, status
@@ -36,6 +37,17 @@ def _valid_signature(request) -> bool:
     return bool(given) and hmac.compare_digest(given, expected)
 
 
+# One provider callback URL serves every payment kind. Each module's ``apply_result`` raises its
+# own ``UnknownAttempt`` for request ids it doesn't know, and the next module is tried (deposits
+# research R2, deals R3, rent R10, add-ons R4). UUID request ids never collide across tables.
+PAYMENT_RESULT_HANDLERS = (
+    "deposits.services",
+    "deals.services",
+    "rent.services",
+    "bills.services",
+)
+
+
 class PaymentCallbackView(APIView):
     """Server-to-server outcome of a collect or refund request (research R2).
 
@@ -53,32 +65,17 @@ class PaymentCallbackView(APIView):
         if not data.is_valid():
             raise ValidationError(data.errors, code="invalid")
         v = data.validated_data
-        try:
-            result = services.apply_result(
-                v["request_id"], v["status"] == "succeeded",
-                provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
-            )
-        except services.UnknownAttempt:
-            # Phase 5: deal payments and landlord payouts share this callback (deals research R3).
-            from deals import services as deal_services
-
+        for path in PAYMENT_RESULT_HANDLERS:
+            handler = import_module(path)
             try:
-                result = deal_services.apply_result(
+                result = handler.apply_result(
                     v["request_id"], v["status"] == "succeeded",
                     provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
                 )
-            except deal_services.UnknownAttempt:
-                # Phase 6: rent payments and rent payouts come last (rent research R10).
-                from rent import services as rent_services
-
-                try:
-                    result = rent_services.apply_result(
-                        v["request_id"], v["status"] == "succeeded",
-                        provider_ref=v["provider_ref"], amount_tsh=v["amount_tsh"], error=v["error"],
-                    )
-                except rent_services.UnknownAttempt as exc:
-                    raise NotFound() from exc
-        return Response({"result": result})
+            except handler.UnknownAttempt:
+                continue
+            return Response({"result": result})
+        raise NotFound()
 
 
 def _my_deposits(user):

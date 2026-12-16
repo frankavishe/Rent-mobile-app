@@ -108,6 +108,7 @@ class _DealBody extends ConsumerWidget {
     final lease = deal.lease;
     final payment = deal.payment;
     final refund = deal.refund;
+    final paymentExtra = ref.watch(dealPaymentExtraProvider);
 
     final children = <Widget>[
       Row(
@@ -151,6 +152,7 @@ class _DealBody extends ConsumerWidget {
             icon: const Icon(Icons.draw_outlined),
             label: Text(t.dealReadAndSign),
           ),
+          if (paymentExtra != null) ...[const SizedBox(height: 16), paymentExtra(deal)],
         ]);
       case DealStatus.tenantSigned:
         children.addAll([
@@ -179,6 +181,7 @@ class _DealBody extends ConsumerWidget {
             icon: const Icon(Icons.payments_outlined),
             label: Text(t.dealPay(formatTsh(deal.totalTsh ?? 0))),
           ),
+          if (paymentExtra != null) ...[const SizedBox(height: 16), paymentExtra(deal)],
         ]);
       case DealStatus.paid:
         children.addAll([

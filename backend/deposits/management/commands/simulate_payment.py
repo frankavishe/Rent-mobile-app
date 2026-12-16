@@ -46,6 +46,11 @@ class Command(BaseCommand):
             raise CommandError(f"No payment request {request_id}.") from exc
 
         target = attempt or deal_payment or payout or rent_payment or rent_payout
+        addon = None
+        if target is None:
+            addon = self._addon_target(request_id)
+            if addon is not None:
+                target = addon[1]
         if target is None:
             raise CommandError(f"No payment request {request_id}.")
         reported = (target.amount_tsh if amount is None else amount) if ok else None
@@ -53,6 +58,11 @@ class Command(BaseCommand):
             provider_ref=f"SIM-{target.pk}", amount_tsh=reported,
             error="" if ok else "Declined (simulated)",
         )
+        if addon is not None:
+            module, _ = addon
+            result = module.apply_result(target.request_id, ok, **kwargs)
+            self.stdout.write(f"{target} {target.request_id}: {result}. {self._addon_state(target)}")
+            return
         if attempt is not None:
             result = services.apply_result(attempt.request_id, ok, **kwargs)
             attempt.refresh_from_db()
@@ -79,3 +89,35 @@ class Command(BaseCommand):
             f"{target} {target.request_id}: {result}, deal {deal.reference} is now {deal.status} "
             f"(payout {deal.payout_status})."
         )
+
+    @staticmethod
+    def _addon_target(request_id):
+        """Phase 7: bill payments, move payments and mover payout attempts."""
+        from bills import services as bill_services
+        from bills.models import BillPayment
+
+        candidates = [(bill_services, BillPayment)]
+        try:
+            from moving import services as moving_services
+            from moving.models import MovePayment, MovePayoutAttempt
+
+            candidates += [(moving_services, MovePayment), (moving_services, MovePayoutAttempt)]
+        except ImportError:  # moving not built yet
+            pass
+        for module, model in candidates:
+            try:
+                found = model.objects.filter(request_id=request_id).first()
+            except Exception:  # malformed UUID
+                return None
+            if found is not None:
+                return module, found
+        return None
+
+    @staticmethod
+    def _addon_state(target):
+        target.refresh_from_db()
+        if hasattr(target, "purchase"):
+            return f"Bill purchase #{target.purchase_id} is now {target.purchase.status}."
+        if hasattr(target, "move"):
+            return f"Move #{target.move_id} is now {target.move.status}."
+        return f"Mover payout for move #{target.payout.move_id} is now {target.status}."

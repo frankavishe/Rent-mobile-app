@@ -37,9 +37,19 @@ def _test_settings(settings, tmp_path):
     LocmemBankTransferBackend.reset()
     LocmemPayoutBackend.reset()
     LocmemIdentityBackend.reset()
+    # Phase 7: add-on services backends.
+    from bills.provider import LocmemBillPayBackend
+    from financing.lender import LocmemLenderBackend
+
+    settings.BILL_PAY_BACKEND = "bills.provider.LocmemBillPayBackend"
+    settings.LENDER_BACKEND = "financing.lender.LocmemLenderBackend"
+    settings.LENDER_CALLBACK_SECRET = LENDER_SECRET
+    LocmemBillPayBackend.reset()
+    LocmemLenderBackend.reset()
 
 
 CALLBACK_SECRET = "test-secret"
+LENDER_SECRET = "test-lender-secret"
 
 
 @pytest.fixture
@@ -546,3 +556,49 @@ def rent_payout_attempt(month):
     from rent.models import RentPayoutAttempt
 
     return RentPayoutAttempt.objects.filter(payout__month=month).order_by("-created_at", "-id").first()
+
+
+# --- Phase 7: bill pay ---
+
+LUKU_METER = "01234567890"
+DAWASA_ACCOUNT = "4455667"
+
+
+def buy_bill(client, kind="luku", number=LUKU_METER, amount=10_000, provider="mpesa", payer_phone=PAYER_PHONE):
+    return client.post(
+        "/api/v1/me/bills/purchases/",
+        {"kind": kind, "number": number, "amount_tsh": amount, "provider": provider, "payer_phone": payer_phone},
+        format="json",
+    )
+
+
+def bill_payment(purchase, direction="collect"):
+    from bills.models import BillPayment
+
+    return BillPayment.objects.filter(purchase=purchase, direction=direction).order_by("-created_at", "-id").first()
+
+
+def settle_bill(payment, ok=True, amount=None):
+    from bills import services as bill_services
+
+    return bill_services.apply_result(
+        payment.request_id, ok, provider_ref=f"REF-B{payment.pk}",
+        amount_tsh=payment.amount_tsh if amount is None else amount,
+        error="" if ok else "Declined by payer",
+    )
+
+
+@pytest.fixture
+def bill_purchase(named_tenant):
+    """A LUKU purchase of TSh 10,000 awaiting payment (collect pending)."""
+    from bills import services as bill_services
+
+    return bill_services.create_purchase(named_tenant, "luku", LUKU_METER, 10_000, "mpesa", PAYER_PHONE)
+
+
+@pytest.fixture
+def paid_purchase(bill_purchase, run_commits):
+    """The purchase paid and delivered (on-commit callbacks run at once)."""
+    settle_bill(bill_payment(bill_purchase))
+    bill_purchase.refresh_from_db()
+    return bill_purchase

@@ -14,6 +14,8 @@ env = environ.Env(
     BANK_TRANSFER_BACKEND=(str, "deals.bank.ConsoleBankTransferBackend"),
     PAYOUT_BACKEND=(str, "deals.payouts.ConsolePayoutBackend"),
     IDENTITY_BACKEND=(str, "deals.identity.ConsoleIdentityBackend"),
+    BILL_PAY_BACKEND=(str, "bills.provider.ConsoleBillPayBackend"),
+    LENDER_BACKEND=(str, "financing.lender.ConsoleLenderBackend"),
 )
 environ.Env.read_env(BASE_DIR.parent / ".env", overwrite=False)
 
@@ -39,6 +41,9 @@ INSTALLED_APPS = [
     "deals",
     "signs",
     "rent",
+    "bills",
+    "moving",
+    "financing",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +143,11 @@ PLAY_STORE_URL = env(
 )
 ANDROID_APP_PACKAGE = env("ANDROID_APP_PACKAGE", default="")
 ANDROID_CERT_SHA256 = env.list("ANDROID_CERT_SHA256", default=[])
+# Add-on services (Phase 7): LUKU/DAWASA bill-pay provider (bills.provider), the partner lender
+# (financing.lender) and the secret that signs lender decisions (POST /api/v1/financing/callback/).
+BILL_PAY_BACKEND = env("BILL_PAY_BACKEND")
+LENDER_BACKEND = env("LENDER_BACKEND")
+LENDER_CALLBACK_SECRET = env("LENDER_CALLBACK_SECRET", default="dev-lender-secret")
 
 OTP_TTL_SECONDS = 300
 OTP_MAX_ATTEMPTS = 5

@@ -146,3 +146,7 @@ final dealActionsProvider = Provider<DealActions>(DealActions.new);
 /// Extra content shown at the top of My home (Phase 6: the rent section), plugged in from
 /// `main.dart` so `deals` never imports `rent`. Null shows nothing.
 final myHomeExtraProvider = Provider<WidgetBuilder?>((ref) => null);
+
+/// Extra content under a deal's payment options while it can still be paid (Phase 7: rent-split
+/// financing), plugged in from `main.dart` so `deals` never imports `financing`. Null shows nothing.
+final dealPaymentExtraProvider = Provider<Widget Function(Deal deal)?>((ref) => null);
