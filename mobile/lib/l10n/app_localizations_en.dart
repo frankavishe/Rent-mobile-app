@@ -1257,4 +1257,184 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPaymentPending =>
       'A payment for this month is already in progress.';
+
+  @override
+  String get servicesTitle => 'Services';
+
+  @override
+  String get billFee => 'Service fee';
+
+  @override
+  String get billAmount => 'Amount';
+
+  @override
+  String get billTotal => 'Total';
+
+  @override
+  String get statusProcessing => 'Processing';
+
+  @override
+  String get statusRefundInProgress => 'Refund in progress';
+
+  @override
+  String get statusRefunded => 'Refunded';
+
+  @override
+  String get statusAwaitingPayment => 'Waiting for payment';
+
+  @override
+  String get statusPaymentFailed => 'Payment failed';
+
+  @override
+  String get statusDelivered => 'Done';
+
+  @override
+  String get servicesBillPayTitle => 'LUKU and water bills';
+
+  @override
+  String get servicesBillPayBody =>
+      'Buy electricity tokens or pay your DAWASA bill with mobile money.';
+
+  @override
+  String get servicesBillHistory => 'My bill payments';
+
+  @override
+  String get billPayTitle => 'Pay a bill';
+
+  @override
+  String get billKindLuku => 'LUKU';
+
+  @override
+  String get billKindDawasa => 'DAWASA water';
+
+  @override
+  String get billMeterNumber => 'Meter number';
+
+  @override
+  String get billAccountNumber => 'Account number';
+
+  @override
+  String get billLookUp => 'Look up';
+
+  @override
+  String billCustomer(String name) {
+    return 'Name: $name';
+  }
+
+  @override
+  String billOutstanding(String amount) {
+    return 'Bill due: $amount';
+  }
+
+  @override
+  String billAmountRange(String min, String max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String billPayButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get billPaySheetTitle => 'Pay with mobile money';
+
+  @override
+  String get billPayContinue => 'Pay now';
+
+  @override
+  String get errorInvalidNumber => 'Check the number and try again.';
+
+  @override
+  String get errorAccountNotFound => 'We couldn\'t find that meter or account.';
+
+  @override
+  String get errorProviderUnavailable =>
+      'The bill service isn\'t responding. Please try again shortly.';
+
+  @override
+  String get errorAmountOutOfRange =>
+      'Enter an amount within the allowed range.';
+
+  @override
+  String get errorNothingToPay => 'This account has no bill to pay.';
+
+  @override
+  String get errorLimitReached => 'You can save up to 10 numbers.';
+
+  @override
+  String get errorDuplicateAccount => 'This number is already saved.';
+
+  @override
+  String get errorBillPaymentPending =>
+      'A payment for this bill is already in progress.';
+
+  @override
+  String get errorBillNotPayable => 'This bill can\'t be paid again.';
+
+  @override
+  String get billWaitTitle => 'Bill payment';
+
+  @override
+  String billWaitApprove(String amount) {
+    return 'Approve the payment of $amount on your phone.';
+  }
+
+  @override
+  String get billProcessingBody =>
+      'Payment received. We\'re completing it with the provider.';
+
+  @override
+  String get billTokenTitle => 'Your LUKU token';
+
+  @override
+  String billUnits(String units) {
+    return '$units units';
+  }
+
+  @override
+  String billReceipt(String receipt) {
+    return 'Receipt: $receipt';
+  }
+
+  @override
+  String get billDawasaPaid => 'Water bill paid';
+
+  @override
+  String get billCopyToken => 'Copy token';
+
+  @override
+  String get billTokenCopied => 'Token copied';
+
+  @override
+  String get billPaymentFailedBody =>
+      'The payment didn\'t go through. No money was taken.';
+
+  @override
+  String billRefundInProgressBody(String amount) {
+    return 'We couldn\'t complete your purchase. Your $amount is being refunded.';
+  }
+
+  @override
+  String billRefundedBody(String amount) {
+    return 'Your $amount has been refunded to your wallet.';
+  }
+
+  @override
+  String get billSaveNumber => 'Save this number';
+
+  @override
+  String get billNickname => 'Name, e.g. Nyumbani';
+
+  @override
+  String get billSave => 'Save';
+
+  @override
+  String get billNumberSaved => 'Saved';
+
+  @override
+  String get billPayAnother => 'Pay another bill';
+
+  @override
+  String get billHistoryEmpty => 'No bill payments yet.';
 }

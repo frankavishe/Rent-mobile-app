@@ -190,6 +190,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('Logged in as +255712345678'), findsOneWidget);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('settings-logout')), 100);
       await tester.tap(find.byKey(const ValueKey('settings-logout')));
       await tester.pumpAndSettle();
       expect(storage.tokens, isNull);

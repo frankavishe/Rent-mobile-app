@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'features/auth/otp_screen.dart';
 import 'features/auth/phone_screen.dart';
+import 'features/bills/bill_history_screen.dart';
+import 'features/bills/bill_pay_screen.dart';
+import 'features/bills/bill_wait_screen.dart';
 import 'features/deals/deal_payment_wait_screen.dart';
 import 'features/deals/deal_screen.dart';
 import 'features/deals/my_home_screen.dart';
@@ -21,6 +24,7 @@ import 'features/scout/earnings_screen.dart';
 import 'features/scout/scout_providers.dart';
 import 'features/scout/slip_capture_screen.dart';
 import 'features/rent/rent_payment_wait_screen.dart';
+import 'features/services/services_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/signs/sign_screen.dart';
 import 'features/viewings/my_viewings_screen.dart';
@@ -110,6 +114,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/rent/pay/:paymentId',
         builder: (_, state) =>
             RentPaymentWaitScreen(paymentId: int.parse(state.pathParameters['paymentId']!)),
+      ),
+      GoRoute(
+        path: '/services',
+        builder: (_, _) => const ServicesScreen(),
+        routes: [
+          GoRoute(
+            path: 'bills',
+            builder: (_, _) => const BillPayScreen(),
+            routes: [
+              GoRoute(path: 'history', builder: (_, _) => const BillHistoryScreen()),
+              GoRoute(path: ':id', builder: (_, state) => BillWaitScreen(purchaseId: _id(state))),
+            ],
+          ),
+        ],
       ),
       // Gate sign links (App Links open the app here, also on a cold start).
       GoRoute(path: '/s/:code', builder: (_, state) => SignScreen(code: state.pathParameters['code']!)),

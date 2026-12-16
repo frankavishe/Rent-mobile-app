@@ -18,7 +18,17 @@ class MyHomeScreen extends ConsumerWidget {
     final deals = ref.watch(dealsListProvider);
     final extra = ref.watch(myHomeExtraProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.myHomeTitle)),
+      appBar: AppBar(
+        title: Text(t.myHomeTitle),
+        actions: [
+          TextButton.icon(
+            key: const ValueKey('my-home-services'),
+            icon: const Icon(Icons.miscellaneous_services_outlined),
+            label: Text(t.servicesTitle),
+            onPressed: () => context.push('/services'),
+          ),
+        ],
+      ),
       body: deals.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(

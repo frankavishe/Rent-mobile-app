@@ -5,6 +5,8 @@ import 'package:dalali/core/capture_service.dart';
 import 'package:dalali/core/location_service.dart';
 import 'package:dalali/features/auth/auth_repository.dart';
 import 'package:dalali/features/auth/models.dart';
+import 'package:dalali/features/bills/bills_repository.dart';
+import 'package:dalali/features/bills/models.dart' as bl;
 import 'package:dalali/features/favourites/favourites_repository.dart';
 import 'package:dalali/features/landlord_request/landlord_request_repository.dart';
 import 'package:dalali/features/landlord_request/models.dart';
@@ -1023,3 +1025,163 @@ class FakeRentRepository extends RentRepository {
   }
 }
 
+// --- Phase 7: bill pay ---
+
+Map<String, dynamic> billPurchaseJson({
+  int id = 31,
+  String kind = 'luku',
+  String number = '01234567890',
+  int amount = 10000,
+  int fee = 500,
+  String status = 'awaiting_payment',
+  String token = '',
+  String units = '',
+  String receipt = '',
+  String provider = 'mpesa',
+}) => {
+  'id': id,
+  'kind': kind,
+  'number': number,
+  'customer_name': 'ASHA MWINYI',
+  'amount_tsh': amount,
+  'fee_tsh': fee,
+  'total_tsh': amount + fee,
+  'status': status,
+  'token': token,
+  'units': units,
+  'receipt': receipt,
+  'provider': provider,
+  'payer_phone_masked': '+255 7•• ••• 678',
+  'created_at': '2026-12-10T10:00:00+03:00',
+  'delivered_at': null,
+  'refunded_at': null,
+};
+
+Map<String, dynamic> savedAccountJson({
+  int id = 3,
+  String kind = 'luku',
+  String number = '01234567890',
+  String nickname = 'Nyumbani',
+}) => {'id': id, 'kind': kind, 'number': number, 'nickname': nickname, 'customer_name': 'ASHA MWINYI'};
+
+/// In-memory bill pay. Known numbers: anything in [customers]; [outstanding] is the DAWASA bill.
+class FakeBillsRepository extends BillsRepository {
+  FakeBillsRepository({
+    List<Map<String, dynamic>>? accounts,
+    List<Map<String, dynamic>>? purchases,
+    this.outstanding = 23500,
+    this.lookupError,
+  }) : accountsJson = accounts ?? [],
+       super(Dio()) {
+    for (final p in purchases ?? const <Map<String, dynamic>>[]) {
+      purchasesById[p['id'] as int] = p;
+    }
+  }
+
+  final List<Map<String, dynamic>> accountsJson;
+  final Map<int, Map<String, dynamic>> purchasesById = {};
+  int outstanding;
+  ApiException? lookupError;
+  ApiException? buyError;
+
+  /// (kind, number, amount, wallet, phone) of every purchase started.
+  final List<(String, String, int, String, String)> bought = [];
+
+  /// (purchase id, wallet, phone) of every retried payment.
+  final List<(int, String, String)> payments = [];
+  final List<(String, String, String)> saved = [];
+
+  @override
+  Future<bl.BillSettings> settings() async => bl.BillSettings.fromJson(const {
+    'fee_tsh': 500,
+    'luku_min_tsh': 1000,
+    'luku_max_tsh': 500000,
+    'dawasa_min_tsh': 1000,
+  });
+
+  @override
+  Future<bl.BillLookup> lookup(bl.BillKind kind, String number) async {
+    if (lookupError != null) throw lookupError!;
+    return bl.BillLookup.fromJson({
+      'kind': kind.api,
+      'number': number.replaceAll(RegExp(r'\D'), ''),
+      'customer_name': 'ASHA MWINYI',
+      'outstanding_tsh': kind == bl.BillKind.dawasa ? outstanding : null,
+    });
+  }
+
+  @override
+  Future<bl.BillPurchase> buy({
+    required bl.BillKind kind,
+    required String number,
+    required int amountTsh,
+    required WalletProvider wallet,
+    required String payerPhone,
+  }) async {
+    if (buyError != null) throw buyError!;
+    bought.add((kind.api, number, amountTsh, wallet.api, payerPhone));
+    final id = 31 + purchasesById.length;
+    purchasesById[id] = billPurchaseJson(
+      id: id,
+      kind: kind.api,
+      number: number,
+      amount: amountTsh,
+      provider: wallet.api,
+    );
+    return bl.BillPurchase.fromJson(purchasesById[id]!);
+  }
+
+  @override
+  Future<bl.BillPurchase> pay(int id, WalletProvider wallet, String payerPhone) async {
+    payments.add((id, wallet.api, payerPhone));
+    final p = purchasesById[id]!;
+    p['status'] = 'awaiting_payment';
+    p['provider'] = wallet.api;
+    return bl.BillPurchase.fromJson(p);
+  }
+
+  @override
+  Future<bl.BillPurchase> purchase(int id) async =>
+      bl.BillPurchase.fromJson(purchasesById[id] ?? (throw ApiException('not_found', null, 404)));
+
+  @override
+  Future<PageResult<bl.BillPurchase>> purchases({int page = 1}) async {
+    final items = purchasesById.values.toList().reversed.toList();
+    return PageResult(
+      items: [for (final p in items) bl.BillPurchase.fromJson(p)],
+      hasNext: false,
+      count: items.length,
+    );
+  }
+
+  @override
+  Future<List<bl.SavedAccount>> accounts() async =>
+      [for (final a in accountsJson) bl.SavedAccount.fromJson(a)];
+
+  @override
+  Future<bl.SavedAccount> saveAccount(bl.BillKind kind, String number, String nickname) async {
+    saved.add((kind.api, number, nickname));
+    final json = savedAccountJson(id: 3 + accountsJson.length, kind: kind.api, number: number, nickname: nickname);
+    accountsJson.add(json);
+    return bl.SavedAccount.fromJson(json);
+  }
+
+  @override
+  Future<void> deleteAccount(int id) async => accountsJson.removeWhere((a) => a['id'] == id);
+
+  /// Settles the wallet prompt: ok delivers (LUKU token / DAWASA receipt), else payment_failed.
+  void settle(int id, {bool ok = true}) {
+    final p = purchasesById[id]!;
+    if (!ok) {
+      p['status'] = 'payment_failed';
+      return;
+    }
+    p['status'] = 'delivered';
+    if (p['kind'] == 'luku') {
+      p['token'] = '12345678901234567890';
+      p['units'] = '28.4';
+    } else {
+      p['receipt'] = 'DW-778899';
+    }
+  }
+}

@@ -1260,4 +1260,184 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorPaymentPending => 'Malipo ya mwezi huu tayari yanaendelea.';
+
+  @override
+  String get servicesTitle => 'Huduma';
+
+  @override
+  String get billFee => 'Ada ya huduma';
+
+  @override
+  String get billAmount => 'Kiasi';
+
+  @override
+  String get billTotal => 'Jumla';
+
+  @override
+  String get statusProcessing => 'Inashughulikiwa';
+
+  @override
+  String get statusRefundInProgress => 'Marejesho yanaendelea';
+
+  @override
+  String get statusRefunded => 'Imerejeshwa';
+
+  @override
+  String get statusAwaitingPayment => 'Inasubiri malipo';
+
+  @override
+  String get statusPaymentFailed => 'Malipo hayakufanikiwa';
+
+  @override
+  String get statusDelivered => 'Imekamilika';
+
+  @override
+  String get servicesBillPayTitle => 'LUKU na bili ya maji';
+
+  @override
+  String get servicesBillPayBody =>
+      'Nunua tokeni za umeme au lipa bili ya DAWASA kwa pesa ya simu.';
+
+  @override
+  String get servicesBillHistory => 'Malipo yangu ya bili';
+
+  @override
+  String get billPayTitle => 'Lipa bili';
+
+  @override
+  String get billKindLuku => 'LUKU';
+
+  @override
+  String get billKindDawasa => 'Maji DAWASA';
+
+  @override
+  String get billMeterNumber => 'Namba ya mita';
+
+  @override
+  String get billAccountNumber => 'Namba ya akaunti';
+
+  @override
+  String get billLookUp => 'Tafuta';
+
+  @override
+  String billCustomer(String name) {
+    return 'Jina: $name';
+  }
+
+  @override
+  String billOutstanding(String amount) {
+    return 'Deni la bili: $amount';
+  }
+
+  @override
+  String billAmountRange(String min, String max) {
+    return 'Kuanzia $min hadi $max';
+  }
+
+  @override
+  String billPayButton(String amount) {
+    return 'Lipa $amount';
+  }
+
+  @override
+  String get billPaySheetTitle => 'Lipa kwa pesa ya simu';
+
+  @override
+  String get billPayContinue => 'Lipa sasa';
+
+  @override
+  String get errorInvalidNumber => 'Hakiki namba kisha ujaribu tena.';
+
+  @override
+  String get errorAccountNotFound => 'Hatukupata mita au akaunti hiyo.';
+
+  @override
+  String get errorProviderUnavailable =>
+      'Huduma ya bili haijibu. Tafadhali jaribu tena baadaye kidogo.';
+
+  @override
+  String get errorAmountOutOfRange =>
+      'Weka kiasi kilicho ndani ya kiwango kinachoruhusiwa.';
+
+  @override
+  String get errorNothingToPay => 'Akaunti hii haina bili ya kulipa.';
+
+  @override
+  String get errorLimitReached => 'Unaweza kuhifadhi hadi namba 10.';
+
+  @override
+  String get errorDuplicateAccount => 'Namba hii tayari imehifadhiwa.';
+
+  @override
+  String get errorBillPaymentPending =>
+      'Malipo ya bili hii tayari yanaendelea.';
+
+  @override
+  String get errorBillNotPayable => 'Bili hii haiwezi kulipwa tena.';
+
+  @override
+  String get billWaitTitle => 'Malipo ya bili';
+
+  @override
+  String billWaitApprove(String amount) {
+    return 'Thibitisha malipo ya $amount kwenye simu yako.';
+  }
+
+  @override
+  String get billProcessingBody =>
+      'Malipo yamepokelewa. Tunakamilisha na mtoa huduma.';
+
+  @override
+  String get billTokenTitle => 'Tokeni yako ya LUKU';
+
+  @override
+  String billUnits(String units) {
+    return 'Uniti $units';
+  }
+
+  @override
+  String billReceipt(String receipt) {
+    return 'Risiti: $receipt';
+  }
+
+  @override
+  String get billDawasaPaid => 'Bili ya maji imelipwa';
+
+  @override
+  String get billCopyToken => 'Nakili tokeni';
+
+  @override
+  String get billTokenCopied => 'Tokeni imenakiliwa';
+
+  @override
+  String get billPaymentFailedBody =>
+      'Malipo hayakufanikiwa. Hakuna pesa iliyokatwa.';
+
+  @override
+  String billRefundInProgressBody(String amount) {
+    return 'Hatukuweza kukamilisha ununuzi wako. $amount zako zinarejeshwa.';
+  }
+
+  @override
+  String billRefundedBody(String amount) {
+    return '$amount zako zimerejeshwa kwenye pochi yako.';
+  }
+
+  @override
+  String get billSaveNumber => 'Hifadhi namba hii';
+
+  @override
+  String get billNickname => 'Jina, mfano Nyumbani';
+
+  @override
+  String get billSave => 'Hifadhi';
+
+  @override
+  String get billNumberSaved => 'Imehifadhiwa';
+
+  @override
+  String get billPayAnother => 'Lipa bili nyingine';
+
+  @override
+  String get billHistoryEmpty => 'Bado hujalipa bili yoyote.';
 }

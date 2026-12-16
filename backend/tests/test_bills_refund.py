@@ -6,19 +6,9 @@ from django.utils import timezone
 
 from accounts.sms import LocmemSmsBackend
 from bills import services
-from bills.provider import LocmemBillPayBackend
 from tests.conftest import bill_payment, settle_bill
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def failed_delivery(bill_purchase, run_commits):
-    LocmemBillPayBackend.fail_next = True
-    settle_bill(bill_payment(bill_purchase))
-    bill_purchase.refresh_from_db()
-    assert bill_purchase.status == "delivery_failed"
-    return bill_purchase
 
 
 def test_failure_sets_refund_due(failed_delivery):

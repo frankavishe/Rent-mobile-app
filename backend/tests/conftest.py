@@ -307,6 +307,18 @@ def post_callback(client, payload, *, secret=CALLBACK_SECRET, signature=None):
     )
 
 
+def post_lender_callback(client, payload, *, secret=None, signature=None):
+    """POST /financing/callback/ signed like the partner lender (Phase 7, contracts/api.md)."""
+    import json
+
+    body = json.dumps(payload).encode()
+    secret = LENDER_SECRET if secret is None else secret
+    headers = {} if signature == "" else {"HTTP_X_DALALI_SIGNATURE": signature or sign_callback(body, secret)}
+    return client.post(
+        "/api/v1/financing/callback/", data=body, content_type="application/json", **headers
+    )
+
+
 def book_viewing(client, listing, start, provider="mpesa", payer_phone=PAYER_PHONE):
     """POST /viewings/ with a deposit payment (booking starts awaiting_payment)."""
     return client.post(
@@ -601,4 +613,16 @@ def paid_purchase(bill_purchase, run_commits):
     """The purchase paid and delivered (on-commit callbacks run at once)."""
     settle_bill(bill_payment(bill_purchase))
     bill_purchase.refresh_from_db()
+    return bill_purchase
+
+
+@pytest.fixture
+def failed_delivery(bill_purchase, run_commits):
+    """The purchase paid but the provider refused delivery (staff retry window open)."""
+    from bills.provider import LocmemBillPayBackend
+
+    LocmemBillPayBackend.fail_next = True
+    settle_bill(bill_payment(bill_purchase))
+    bill_purchase.refresh_from_db()
+    assert bill_purchase.status == "delivery_failed"
     return bill_purchase

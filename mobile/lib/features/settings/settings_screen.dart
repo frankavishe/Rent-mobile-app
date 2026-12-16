@@ -39,6 +39,14 @@ class SettingsScreen extends ConsumerWidget {
             ),
           const Divider(),
           _Header(t.account),
+          // Open to everyone; the hub asks for a login before a service opens.
+          ListTile(
+            key: const ValueKey('settings-services'),
+            leading: const Icon(Icons.miscellaneous_services_outlined),
+            title: Text(t.servicesTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/services'),
+          ),
           if (user == null)
             ListTile(
               key: const ValueKey('settings-login'),

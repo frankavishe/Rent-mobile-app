@@ -2281,6 +2281,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A payment for this month is already in progress.'**
   String get errorPaymentPending;
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get servicesTitle;
+
+  /// No description provided for @billFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service fee'**
+  String get billFee;
+
+  /// No description provided for @billAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get billAmount;
+
+  /// No description provided for @billTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get billTotal;
+
+  /// No description provided for @statusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get statusProcessing;
+
+  /// No description provided for @statusRefundInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund in progress'**
+  String get statusRefundInProgress;
+
+  /// No description provided for @statusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get statusRefunded;
+
+  /// No description provided for @statusAwaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get statusAwaitingPayment;
+
+  /// No description provided for @statusPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get statusPaymentFailed;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get statusDelivered;
+
+  /// No description provided for @servicesBillPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LUKU and water bills'**
+  String get servicesBillPayTitle;
+
+  /// No description provided for @servicesBillPayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy electricity tokens or pay your DAWASA bill with mobile money.'**
+  String get servicesBillPayBody;
+
+  /// No description provided for @servicesBillHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'My bill payments'**
+  String get servicesBillHistory;
+
+  /// No description provided for @billPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay a bill'**
+  String get billPayTitle;
+
+  /// No description provided for @billKindLuku.
+  ///
+  /// In en, this message translates to:
+  /// **'LUKU'**
+  String get billKindLuku;
+
+  /// No description provided for @billKindDawasa.
+  ///
+  /// In en, this message translates to:
+  /// **'DAWASA water'**
+  String get billKindDawasa;
+
+  /// No description provided for @billMeterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter number'**
+  String get billMeterNumber;
+
+  /// No description provided for @billAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get billAccountNumber;
+
+  /// No description provided for @billLookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get billLookUp;
+
+  /// No description provided for @billCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: {name}'**
+  String billCustomer(String name);
+
+  /// No description provided for @billOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill due: {amount}'**
+  String billOutstanding(String amount);
+
+  /// No description provided for @billAmountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max}'**
+  String billAmountRange(String min, String max);
+
+  /// No description provided for @billPayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String billPayButton(String amount);
+
+  /// No description provided for @billPaySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with mobile money'**
+  String get billPaySheetTitle;
+
+  /// No description provided for @billPayContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get billPayContinue;
+
+  /// No description provided for @errorInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number and try again.'**
+  String get errorInvalidNumber;
+
+  /// No description provided for @errorAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find that meter or account.'**
+  String get errorAccountNotFound;
+
+  /// No description provided for @errorProviderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill service isn\'t responding. Please try again shortly.'**
+  String get errorProviderUnavailable;
+
+  /// No description provided for @errorAmountOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount within the allowed range.'**
+  String get errorAmountOutOfRange;
+
+  /// No description provided for @errorNothingToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no bill to pay.'**
+  String get errorNothingToPay;
+
+  /// No description provided for @errorLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to 10 numbers.'**
+  String get errorLimitReached;
+
+  /// No description provided for @errorDuplicateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is already saved.'**
+  String get errorDuplicateAccount;
+
+  /// No description provided for @errorBillPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment for this bill is already in progress.'**
+  String get errorBillPaymentPending;
+
+  /// No description provided for @errorBillNotPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill can\'t be paid again.'**
+  String get errorBillNotPayable;
+
+  /// No description provided for @billWaitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill payment'**
+  String get billWaitTitle;
+
+  /// No description provided for @billWaitApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the payment of {amount} on your phone.'**
+  String billWaitApprove(String amount);
+
+  /// No description provided for @billProcessingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. We\'re completing it with the provider.'**
+  String get billProcessingBody;
+
+  /// No description provided for @billTokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your LUKU token'**
+  String get billTokenTitle;
+
+  /// No description provided for @billUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'{units} units'**
+  String billUnits(String units);
+
+  /// No description provided for @billReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt: {receipt}'**
+  String billReceipt(String receipt);
+
+  /// No description provided for @billDawasaPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Water bill paid'**
+  String get billDawasaPaid;
+
+  /// No description provided for @billCopyToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy token'**
+  String get billCopyToken;
+
+  /// No description provided for @billTokenCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Token copied'**
+  String get billTokenCopied;
+
+  /// No description provided for @billPaymentFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment didn\'t go through. No money was taken.'**
+  String get billPaymentFailedBody;
+
+  /// No description provided for @billRefundInProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete your purchase. Your {amount} is being refunded.'**
+  String billRefundInProgressBody(String amount);
+
+  /// No description provided for @billRefundedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} has been refunded to your wallet.'**
+  String billRefundedBody(String amount);
+
+  /// No description provided for @billSaveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this number'**
+  String get billSaveNumber;
+
+  /// No description provided for @billNickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, e.g. Nyumbani'**
+  String get billNickname;
+
+  /// No description provided for @billSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get billSave;
+
+  /// No description provided for @billNumberSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get billNumberSaved;
+
+  /// No description provided for @billPayAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay another bill'**
+  String get billPayAnother;
+
+  /// No description provided for @billHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill payments yet.'**
+  String get billHistoryEmpty;
 }
 
 class _AppLocalizationsDelegate
