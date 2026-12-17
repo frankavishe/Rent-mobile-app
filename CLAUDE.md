@@ -31,6 +31,12 @@ docker compose exec api python manage.py process_deals            # expire offer
 docker compose exec api python manage.py process_rent             # rent reminders, overdue notices, schedule extension now (--today YYYY-MM-DD, DEBUG only)
 docker compose exec api python manage.py simulate_payment <request_id> approve|decline   # console backends only (deposits, deals and rent payments and payouts); request id is in the "[MobileMoney ...]", "[BankTransfer ...]" or "[Payout ...]" log line
 ```
+E2E (from the repo root, stack up, migrated and seeded with `seed_demo`):
+```bash
+uv run --no-project --with pytest --with requests pytest e2e/   # drives the running API over HTTP
+```
+CI (`.github/workflows/ci.yml`, details in `docs/ci-cd.md`): feature branches go by PR into `development`; PRs and pushes there run `unit` (flutter analyze + test), `integration` (backend pytest on PostGIS) and `e2e` (`e2e/` against `docker compose`); a green push to `development` is merged into `main` automatically through a PR; any failure emails `MAIL_TO`.
+
 `pytest.ini` sets `DJANGO_SETTINGS_MODULE=config.settings` and `testpaths = tests`. Tests need PostGIS, so run them in the container, or locally with `DATABASE_URL` pointing at the compose db on `localhost:5432`.
 
 Mobile (run from `mobile/`):

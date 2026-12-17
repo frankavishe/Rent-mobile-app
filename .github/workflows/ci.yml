@@ -1,0 +1,186 @@
+# Feature branches → development → main.
+#
+# Pull requests into development and every push to development (a merged PR) run the unit,
+# integration and E2E stages. When a push to development passes all three, `promote` merges
+# development into main through a PR. Any failure emails MAIL_TO. Setup: docs/ci-cd.md.
+name: CI
+
+on:
+  pull_request:
+    branches: [development]
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.2
+          cache: true
+      - run: flutter pub get
+      - name: Generated localizations are up to date
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n
+      - run: flutter analyze
+      - run: flutter test
+
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgis/postgis:16-3.5
+        env:
+          POSTGRES_DB: dalali
+          POSTGRES_USER: dalali
+          POSTGRES_PASSWORD: dalali
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dalali -d dalali"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgis://dalali:dalali@localhost:5432/dalali
+      DJANGO_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else-0123456789
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install GDAL / GEOS / PROJ
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin libgdal-dev libgeos-dev libproj-dev
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run pytest
+
+  e2e:
+    name: e2e
+    needs: [unit, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          docker compose exec -T api python manage.py migrate --noinput
+          docker compose exec -T api python manage.py seed_demo
+      - name: Wait for the API
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:8000/api/v1/listings/ > /dev/null && exit 0
+            sleep 2
+          done
+          echo "API did not come up" && docker compose logs api && exit 1
+      - run: uv run --no-project --with pytest --with requests pytest e2e/
+      - name: Collect stack logs
+        if: failure()
+        run: docker compose logs --no-color > compose-logs.txt
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: compose-logs
+          path: compose-logs.txt
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  promote:
+    name: promote to main
+    needs: [unit, integration, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Merge development into main
+        run: |
+          head=$(gh api "repos/$GH_REPO/branches/development" --jq .commit.sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::development moved on to $head; its own run will promote it."
+            exit 0
+          fi
+          ahead=$(gh api "repos/$GH_REPO/compare/main...development" --jq .ahead_by)
+          if [ "$ahead" = "0" ]; then
+            echo "::notice::main already contains development."
+            exit 0
+          fi
+          pr=$(gh pr list --base main --head development --state open --json number --jq '.[0].number')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --base main --head development \
+              --title "Promote development to main" \
+              --body "Automatic promotion after CI passed on ${GITHUB_SHA}: ${{ github.server_url }}/${GH_REPO}/actions/runs/${{ github.run_id }}" \
+              | grep -oE '[0-9]+$')
+          fi
+          gh pr merge "$pr" --merge --match-head-commit "$GITHUB_SHA"
+
+  notify:
+    name: email on failure
+    needs: [unit, integration, e2e, promote]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: dawidd6/action-send-mail@v24
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: Dalali CI <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: "CI failed: ${{ github.event.pull_request.head.ref || github.ref_name }} @ ${{ github.sha }}"
+          body: |
+            CI failed in ${{ github.repository }}.
+
+            Event:  ${{ github.event_name }}
+            Branch: ${{ github.event.pull_request.head.ref || github.ref_name }}
+            Commit: ${{ github.event.pull_request.head.sha || github.sha }}
+            Actor:  ${{ github.actor }}
+            ${{ github.event.pull_request.title && format('PR:     #{0} {1}', github.event.pull_request.number, github.event.pull_request.title) || format('Message: {0}', github.event.head_commit.message) }}
+
+            Results:
+              unit:        ${{ needs.unit.result }}
+              integration: ${{ needs.integration.result }}
+              e2e:         ${{ needs.e2e.result }}
+              promote:     ${{ needs.promote.result }}
+
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
