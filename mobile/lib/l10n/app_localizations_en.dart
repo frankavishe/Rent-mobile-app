@@ -1437,4 +1437,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billHistoryEmpty => 'No bill payments yet.';
+
+  @override
+  String get servicesMovingTitle => 'Moving truck';
+
+  @override
+  String get servicesMovingBody =>
+      'Book a Kirikuu or Canter, with helpers, to move your things.';
+
+  @override
+  String get servicesMyMoves => 'My moves';
+
+  @override
+  String get moveRequestTitle => 'Book a moving truck';
+
+  @override
+  String get moveSizeLabel => 'Truck';
+
+  @override
+  String get moveSizeKirikuu => 'Kirikuu';
+
+  @override
+  String get moveSizeKirikuuBody => 'Small truck: a room\'s worth';
+
+  @override
+  String get moveSizeCanter => 'Canter';
+
+  @override
+  String get moveSizeCanterBody => 'Large truck: a house\'s worth';
+
+  @override
+  String get moveDateLabel => 'Day';
+
+  @override
+  String get moveDatePick => 'Choose a day';
+
+  @override
+  String get moveWindowLabel => 'Time';
+
+  @override
+  String get moveWindowMorning => 'Morning';
+
+  @override
+  String get moveWindowMidday => 'Midday';
+
+  @override
+  String get moveWindowAfternoon => 'Afternoon';
+
+  @override
+  String get movePickupLabel => 'Pickup point';
+
+  @override
+  String get movePickupNote =>
+      'Directions at pickup, e.g. blue gate behind the mosque';
+
+  @override
+  String get moveDestinationLabel => 'Destination';
+
+  @override
+  String get moveDestinationPrefilled =>
+      'Your new home is filled in. Move the map to change it.';
+
+  @override
+  String get moveDestinationNote => 'Directions at the destination';
+
+  @override
+  String get moveHelpersLabel => 'Helpers';
+
+  @override
+  String get moveTenantNote => 'Anything else the mover should know';
+
+  @override
+  String get moveSubmit => 'Ask for a quote';
+
+  @override
+  String get moveSizeRequired => 'Choose a truck';
+
+  @override
+  String get moveDateRequired => 'Choose the day';
+
+  @override
+  String get moveWindowRequired => 'Choose a time';
+
+  @override
+  String get moveRequestedSnack => 'Request sent. We\'ll send you a quote.';
+
+  @override
+  String get movesEmpty => 'No moves yet.';
+
+  @override
+  String get moveNew => 'Book a truck';
+
+  @override
+  String get moveDetailTitle => 'Moving truck';
+
+  @override
+  String get moveStatusRequested => 'Waiting for a quote';
+
+  @override
+  String get moveStatusQuoted => 'Quote ready';
+
+  @override
+  String get moveStatusQuoteExpired => 'Quote expired';
+
+  @override
+  String get moveStatusBooked => 'Booked';
+
+  @override
+  String get moveStatusCompleted => 'Completed';
+
+  @override
+  String get moveStatusCancelledTenant => 'Cancelled';
+
+  @override
+  String get moveStatusCancelledStaff => 'Cancelled by Digital Dalali';
+
+  @override
+  String get moveWaitingQuoteBody =>
+      'We\'re finding a mover. You\'ll get the quote here and by SMS.';
+
+  @override
+  String moveQuoteExpires(String when) {
+    return 'Pay before $when';
+  }
+
+  @override
+  String moveQuoteExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String moveAcceptPay(String amount) {
+    return 'Accept and pay $amount';
+  }
+
+  @override
+  String get movePaySheetTitle => 'Pay for the truck';
+
+  @override
+  String movePayingBody(String amount) {
+    return 'Approve the payment of $amount on your phone.';
+  }
+
+  @override
+  String get movePaymentFailed =>
+      'The payment didn\'t go through. You can try again.';
+
+  @override
+  String get moveBookedBody =>
+      'Your truck is booked. The mover will call you before they come.';
+
+  @override
+  String get moveMover => 'Mover';
+
+  @override
+  String get moveCopyPhone => 'Copy number';
+
+  @override
+  String get movePhoneCopied => 'Number copied';
+
+  @override
+  String get moveCancel => 'Cancel move';
+
+  @override
+  String get moveCancelConfirm =>
+      'Cancel this move? You will get a full refund.';
+
+  @override
+  String get moveWithdraw => 'Withdraw request';
+
+  @override
+  String get moveWithdrawConfirm => 'Withdraw this request?';
+
+  @override
+  String get moveKeep => 'Keep it';
+
+  @override
+  String get moveCancelTooLate =>
+      'It\'s too late to cancel in the app. Please contact support.';
+
+  @override
+  String get moveExpiredBody => 'This quote has expired. You can ask again.';
+
+  @override
+  String get moveAskAgain => 'Ask again';
+
+  @override
+  String moveCancelReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String moveRefundInProgress(String amount) {
+    return 'Your refund of $amount is on its way.';
+  }
+
+  @override
+  String moveRefunded(String amount) {
+    return 'Your $amount has been refunded.';
+  }
+
+  @override
+  String moveHelpersValue(int count) {
+    return '$count helpers';
+  }
+
+  @override
+  String get errorMoveDate => 'Choose a day from tomorrow.';
+
+  @override
+  String get errorMovePoint => 'Pick both places on the map.';
+
+  @override
+  String get errorQuoteExpired => 'This quote has expired. Ask for a new one.';
+
+  @override
+  String get errorMoveNotPayable => 'This move can\'t be paid.';
+
+  @override
+  String get errorMovePaymentPending =>
+      'A payment for this move is already in progress.';
+
+  @override
+  String get errorMoveNotCancellable => 'This move can\'t be cancelled.';
 }

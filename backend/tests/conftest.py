@@ -626,3 +626,89 @@ def failed_delivery(bill_purchase, run_commits):
     bill_purchase.refresh_from_db()
     assert bill_purchase.status == "delivery_failed"
     return bill_purchase
+
+
+# --- Phase 7: moving ---
+
+PICKUP = {"lat": -6.79, "lng": 39.21}
+DESTINATION = {"lat": -6.77, "lng": 39.22}
+MOVER_PHONE = "+255765000111"
+
+
+def move_body(days_ahead=3, **overrides):
+    from datetime import timedelta
+
+    body = {
+        "size": "kirikuu", "move_date": (timezone.localdate() + timedelta(days=days_ahead)).isoformat(),
+        "window": "morning", "pickup": PICKUP, "pickup_note": "Blue gate behind the mosque",
+        "destination": DESTINATION, "destination_note": "", "helpers": 2, "tenant_note": "",
+    }
+    body.update(overrides)
+    return body
+
+
+def request_move(client, **overrides):
+    return client.post("/api/v1/me/moves/", move_body(**overrides), format="json")
+
+
+@pytest.fixture
+def mover(db):
+    from moving.models import MoverPartner
+
+    return MoverPartner.objects.create(
+        name="Juma Movers", phone=MOVER_PHONE, sizes=["kirikuu", "canter"],
+        wallet_provider="mpesa", wallet_phone="+255765000112",
+    )
+
+
+@pytest.fixture
+def move_request(named_tenant):
+    """A Kirikuu move 3 days ahead, morning window, waiting for a quote."""
+    from datetime import date
+
+    from moving import services as moving_services
+
+    body = move_body()
+    body["move_date"] = date.fromisoformat(body["move_date"])
+    return moving_services.create_request(named_tenant, **body)
+
+
+@pytest.fixture
+def quoted_move(move_request, mover, staff):
+    from moving import services as moving_services
+
+    return moving_services.send_quote(move_request, staff, mover, 80_000)
+
+
+def pay_move(client, move, provider="mpesa", payer_phone=PAYER_PHONE):
+    return client.post(
+        f"/api/v1/me/moves/{move.pk}/pay/", {"provider": provider, "payer_phone": payer_phone}, format="json"
+    )
+
+
+def move_payment(move, direction="collect"):
+    from moving.models import MovePayment
+
+    return MovePayment.objects.filter(move=move, direction=direction).order_by("-created_at", "-id").first()
+
+
+def settle_move(payment, ok=True, amount=None):
+    from moving import services as moving_services
+
+    return moving_services.apply_result(
+        payment.request_id, ok, provider_ref=f"REF-M{payment.pk}",
+        amount_tsh=payment.amount_tsh if amount is None else amount,
+        error="" if ok else "Declined by payer",
+    )
+
+
+@pytest.fixture
+def booked_move(quoted_move, named_tenant, run_commits):
+    """The quoted move paid (TSh 80,000) and booked; on-commit callbacks run at once."""
+    from moving import services as moving_services
+
+    moving_services.start_payment(quoted_move, named_tenant, "mpesa", PAYER_PHONE)
+    assert settle_move(move_payment(quoted_move)) == "applied"
+    quoted_move.refresh_from_db()
+    assert quoted_move.status == "booked"
+    return quoted_move

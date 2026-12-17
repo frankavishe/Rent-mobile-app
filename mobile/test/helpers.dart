@@ -12,6 +12,8 @@ import 'package:dalali/features/landlord_request/landlord_request_repository.dar
 import 'package:dalali/features/landlord_request/models.dart';
 import 'package:dalali/features/listings/listings_repository.dart';
 import 'package:dalali/features/listings/models.dart';
+import 'package:dalali/features/moving/models.dart' as mv;
+import 'package:dalali/features/moving/moving_repository.dart';
 import 'package:dalali/features/scout/models.dart';
 import 'package:dalali/features/scout/scout_repository.dart';
 import 'package:dalali/features/deals/deals_repository.dart';
@@ -37,40 +39,34 @@ Map<String, dynamic> cardJson({
   int rent = 150000,
   String neighborhood = 'Sinza Mori',
   bool favourite = false,
-}) =>
-    {
-      'id': id,
-      'title': 'Room $id',
-      'listing_type': type,
-      'rent_tsh': rent,
-      'advance_months': 6,
-      'neighborhood': {'slug': neighborhood.toLowerCase().replaceAll(' ', '-'), 'name': neighborhood},
-      'landmark': '3 mins from Shekilango Rd',
-      'thumbnail_url': null,
-      'has_video': true,
-      'verified_at': '2026-12-01T10:00:00+03:00',
-      'is_favourite': favourite,
-    };
+}) => {
+  'id': id,
+  'title': 'Room $id',
+  'listing_type': type,
+  'rent_tsh': rent,
+  'advance_months': 6,
+  'neighborhood': {'slug': neighborhood.toLowerCase().replaceAll(' ', '-'), 'name': neighborhood},
+  'landmark': '3 mins from Shekilango Rd',
+  'thumbnail_url': null,
+  'has_video': true,
+  'verified_at': '2026-12-01T10:00:00+03:00',
+  'is_favourite': favourite,
+};
 
 Map<String, dynamic> detailJson({int id = 1}) => {
-      ...cardJson(id: id),
-      'description': 'Clean room near the main road',
-      'amenities': ['tiles', 'private_toilet'],
-      'luku_meter': 'own',
-      'dawasa_water': true,
-      'water_tank': true,
-      'approx_lat': -6.777,
-      'approx_lng': 39.225,
-      'media': <dynamic>[],
-    };
+  ...cardJson(id: id),
+  'description': 'Clean room near the main road',
+  'amenities': ['tiles', 'private_toilet'],
+  'luku_meter': 'own',
+  'dawasa_water': true,
+  'water_tank': true,
+  'approx_lat': -6.777,
+  'approx_lng': 39.225,
+  'media': <dynamic>[],
+};
 
 class FakeListingsRepository extends ListingsRepository {
-  FakeListingsRepository({
-    this.cards = const [],
-    this.detail,
-    this.error,
-    this.pageSize = 20,
-  }) : super(Dio());
+  FakeListingsRepository({this.cards = const [], this.detail, this.error, this.pageSize = 20}) : super(Dio());
 
   final List<ListingCard> cards;
   final ListingDetail? detail;
@@ -80,8 +76,14 @@ class FakeListingsRepository extends ListingsRepository {
 
   @override
   Future<List<Neighborhood>> neighborhoods() async => [
-        const Neighborhood(slug: 'sinza-mori', name: 'Sinza Mori', ward: 'Sinza', district: 'Ubungo', verifiedListingCount: 2),
-      ];
+    const Neighborhood(
+      slug: 'sinza-mori',
+      name: 'Sinza Mori',
+      ward: 'Sinza',
+      district: 'Ubungo',
+      verifiedListingCount: 2,
+    ),
+  ];
 
   @override
   Future<PageResult<ListingCard>> listings(ListingFilter filter, {int page = 1}) async {
@@ -162,8 +164,8 @@ class FakeAuthRepository extends AuthRepository {
 
 class FakeFavouritesRepository extends FavouritesRepository {
   FakeFavouritesRepository({List<FavouriteItem>? items, this.failWrites = false})
-      : items = items ?? [],
-        super(Dio());
+    : items = items ?? [],
+      super(Dio());
 
   final List<FavouriteItem> items;
   final bool failWrites;
@@ -194,24 +196,23 @@ Map<String, dynamic> myRequestJson({
   String type = 'master',
   String note = '',
   String rejectionReason = '',
-}) =>
-    {
-      'id': id,
-      'status': status,
-      'listing_type': type,
-      'note': note,
-      'contact_phone': '+255712345678',
-      'lat': -6.7766,
-      'lng': 39.225,
-      'created_at': '2026-12-04T09:00:00+03:00',
-      'rejection_reason': rejectionReason,
-    };
+}) => {
+  'id': id,
+  'status': status,
+  'listing_type': type,
+  'note': note,
+  'contact_phone': '+255712345678',
+  'lat': -6.7766,
+  'lng': 39.225,
+  'created_at': '2026-12-04T09:00:00+03:00',
+  'rejection_reason': rejectionReason,
+};
 
 /// Records created requests; [createError] makes `create` fail with that error.
 class FakeLandlordRequestRepository extends LandlordRequestRepository {
   FakeLandlordRequestRepository({List<MyRequest>? items, this.createError})
-      : items = items ?? [],
-        super(Dio());
+    : items = items ?? [],
+      super(Dio());
 
   final List<MyRequest> items;
   ApiException? createError;
@@ -226,7 +227,13 @@ class FakeLandlordRequestRepository extends LandlordRequestRepository {
     String? note,
   }) async {
     if (createError != null) throw createError!;
-    created.add({'lat': lat, 'lng': lng, 'contact_phone': contactPhone, 'listing_type': listingType, 'note': note});
+    created.add({
+      'lat': lat,
+      'lng': lng,
+      'contact_phone': contactPhone,
+      'listing_type': listingType,
+      'note': note,
+    });
     final request = MyRequest.fromJson(
       myRequestJson(id: 100 + created.length, type: listingType ?? '', note: note ?? ''),
     );
@@ -240,12 +247,7 @@ class FakeLandlordRequestRepository extends LandlordRequestRepository {
 }
 
 /// Fix at the default request pin used by the backend fixtures (Sinza Mori).
-final pinFix = LocationFix(
-  lat: -6.7766,
-  lng: 39.2250,
-  accuracyM: 8,
-  timestamp: DateTime.utc(2026, 12, 4, 9),
-);
+final pinFix = LocationFix(lat: -6.7766, lng: 39.2250, accuracyM: 8, timestamp: DateTime.utc(2026, 12, 4, 9));
 
 class FakeLocationService implements LocationService {
   FakeLocationService({LocationFix? fix, this.error}) : fix = fix ?? pinFix;
@@ -353,28 +355,27 @@ Map<String, dynamic> assignmentJson({
   bool consent = true,
   String? area = 'Sinza Mori',
   String rejectionReason = '',
-}) =>
-    {
-      'id': id,
-      'status': status,
-      'contact_phone': '+255754111222',
-      'listing_type': type,
-      'note': 'Blue gate',
-      'pin_lat': -6.7766,
-      'pin_lng': 39.2250,
-      'area': area,
-      'consent': consent ? {'method': 'sms', 'collected_at': '2026-12-04T09:10:00+03:00'} : null,
-      'rejection_reason': rejectionReason,
-      'assigned_at': '2026-12-04T08:00:00+03:00',
-    };
+}) => {
+  'id': id,
+  'status': status,
+  'contact_phone': '+255754111222',
+  'listing_type': type,
+  'note': 'Blue gate',
+  'pin_lat': -6.7766,
+  'pin_lng': 39.2250,
+  'area': area,
+  'consent': consent ? {'method': 'sms', 'collected_at': '2026-12-04T09:10:00+03:00'} : null,
+  'rejection_reason': rejectionReason,
+  'assigned_at': '2026-12-04T08:00:00+03:00',
+};
 
 const fakeConsentCode = '123456';
 
 /// Serves [items]; records every uploaded draft. Set [listError] / [submitError] to fail.
 class FakeScoutRepository extends ScoutRepository {
   FakeScoutRepository({List<Assignment>? items, this.listError, this.submitError})
-      : items = items ?? [Assignment.fromJson(assignmentJson())],
-        super(Dio());
+    : items = items ?? [Assignment.fromJson(assignmentJson())],
+      super(Dio());
 
   List<Assignment> items;
   ApiException? listError;
@@ -391,7 +392,12 @@ class FakeScoutRepository extends ScoutRepository {
   Future<Assignment> detail(int id) async => items.firstWhere((a) => a.id == id);
 
   /// Earnings returned by [earnings] (US5); empty by default.
-  EarningsPage earningsPage = const EarningsPage(items: [], hasNext: false, pendingTotalTsh: 0, paidTotalTsh: 0);
+  EarningsPage earningsPage = const EarningsPage(
+    items: [],
+    hasNext: false,
+    pendingTotalTsh: 0,
+    paidTotalTsh: 0,
+  );
 
   @override
   Future<EarningsPage> earnings({int page = 1}) async => earningsPage;
@@ -423,23 +429,28 @@ class FakeScoutRepository extends ScoutRepository {
   Future<VisitResult> submitVisit(VisitDraft draft) async {
     if (submitError != null) throw submitError!;
     submitted.add(draft.copy());
-    return VisitResult(visitId: submitted.length, status: 'submitted', distanceM: 10, locationMismatch: false);
+    return VisitResult(
+      visitId: submitted.length,
+      status: 'submitted',
+      distanceM: 10,
+      locationMismatch: false,
+    );
   }
 }
 
 /// A draft with one recorded video, ready for the checklist.
 VisitDraft recordedDraft({int assignmentId = 1, DraftState state = DraftState.editing}) => VisitDraft(
-      assignmentId: assignmentId,
-      clientVisitId: 'visit-$assignmentId',
-      videos: [const CapturedVideo(path: '/tmp/v.mp4', posterPath: '/tmp/p.jpg')],
-      fix: pinFix,
-      title: 'Master room',
-      landlordName: 'Mama Rehema',
-      listingType: 'master',
-      neighborhood: 'sinza-mori',
-      rentTsh: 180000,
-      state: state,
-    );
+  assignmentId: assignmentId,
+  clientVisitId: 'visit-$assignmentId',
+  videos: [const CapturedVideo(path: '/tmp/v.mp4', posterPath: '/tmp/p.jpg')],
+  fix: pinFix,
+  title: 'Master room',
+  landlordName: 'Mama Rehema',
+  listingType: 'master',
+  neighborhood: 'sinza-mori',
+  rentTsh: 180000,
+  state: state,
+);
 
 // --- Phase 3: viewings ---
 
@@ -524,14 +535,11 @@ Map<String, dynamic> depositSummaryJson({
 
 /// In-memory viewings API. [bookError]/[cancelError] make those calls fail.
 class FakeViewingsRepository extends ViewingsRepository {
-  FakeViewingsRepository({
-    List<SlotDay>? days,
-    List<MyViewing>? upcoming,
-    List<MyViewing>? past,
-  }) : days = days ?? sampleSlots(),
-       upcoming = upcoming ?? [],
-       past = past ?? [],
-       super(Dio());
+  FakeViewingsRepository({List<SlotDay>? days, List<MyViewing>? upcoming, List<MyViewing>? past})
+    : days = days ?? sampleSlots(),
+      upcoming = upcoming ?? [],
+      past = past ?? [],
+      super(Dio());
 
   List<SlotDay> days;
   int depositAmountTsh = 5000;
@@ -570,10 +578,7 @@ class FakeViewingsRepository extends ViewingsRepository {
         status: 'awaiting_payment',
         startsAt: startsAt,
         listingId: listingId,
-        holdExpiresAt: DateTime.now()
-            .toUtc()
-            .add(const Duration(minutes: 10))
-            .toIso8601String(),
+        holdExpiresAt: DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
         deposit: depositSummaryJson(
           id: 100 + booked.length,
           status: 'awaiting_payment',
@@ -607,23 +612,16 @@ class FakeViewingsRepository extends ViewingsRepository {
   }
 
   @override
-  Future<PageResult<MyViewing>> mine({
-    required String scope,
-    int page = 1,
-  }) async {
+  Future<PageResult<MyViewing>> mine({required String scope, int page = 1}) async {
     final items = scope == 'past' ? past : upcoming;
-    return PageResult(
-      items: List.of(items),
-      hasNext: false,
-      count: items.length,
-    );
+    return PageResult(items: List.of(items), hasNext: false, count: items.length);
   }
 
   @override
-  Future<MyViewing> viewing(int id) async => [...upcoming, ...past].firstWhere(
-    (v) => v.id == id,
-    orElse: () => throw ApiException('not_found', null, 404),
-  );
+  Future<MyViewing> viewing(int id) async => [
+    ...upcoming,
+    ...past,
+  ].firstWhere((v) => v.id == id, orElse: () => throw ApiException('not_found', null, 404));
 
   @override
   Future<MyViewing> cancel(int id) async {
@@ -643,7 +641,6 @@ class FakeViewingsRepository extends ViewingsRepository {
   }
 }
 
-
 // --- Phase 4: deposits ---
 
 /// One deposit as `GET /me/deposits/` returns it.
@@ -662,11 +659,7 @@ Map<String, dynamic> depositJson({
   'payer_phone_masked': '•••• 456',
   'created_at': '2026-12-04T09:00:00+03:00',
   'settled_at': null,
-  'viewing': {
-    'id': viewingId,
-    'starts_at': '2026-12-07T10:00:00+03:00',
-    'status': 'confirmed',
-  },
+  'viewing': {'id': viewingId, 'starts_at': '2026-12-07T10:00:00+03:00', 'status': 'confirmed'},
   'listing': {
     'id': 1,
     'title': title,
@@ -785,8 +778,7 @@ class FakeDealsRepository extends DealsRepository {
   ApiException? createError;
   ApiException? payError;
 
-  Map<String, dynamic> _find(int id) =>
-      deals[id] ?? (throw ApiException('not_found', 'Not found.', 404));
+  Map<String, dynamic> _find(int id) => deals[id] ?? (throw ApiException('not_found', 'Not found.', 404));
 
   @override
   Future<PageResult<dl.DealSummary>> list({int page = 1}) async {
@@ -999,9 +991,11 @@ class FakeRentRepository extends RentRepository {
     if (payError != null) throw payError!;
     payments.add((monthId, method, payerPhone));
     final id = 55 + paymentsById.length;
-    final amount = tenancies
-            .map((t) => t['next_month'] as Map<String, dynamic>?)
-            .firstWhere((m) => m?['id'] == monthId, orElse: () => null)?['amount_tsh'] as int? ??
+    final amount =
+        tenancies
+                .map((t) => t['next_month'] as Map<String, dynamic>?)
+                .firstWhere((m) => m?['id'] == monthId, orElse: () => null)?['amount_tsh']
+            as int? ??
         250000;
     paymentsById[id] = rentPaymentJson(id: id, monthId: monthId, method: method.api, amount: amount);
     return rt.RentPayment.fromJson(paymentsById[id]!);
@@ -1155,13 +1149,19 @@ class FakeBillsRepository extends BillsRepository {
   }
 
   @override
-  Future<List<bl.SavedAccount>> accounts() async =>
-      [for (final a in accountsJson) bl.SavedAccount.fromJson(a)];
+  Future<List<bl.SavedAccount>> accounts() async => [
+    for (final a in accountsJson) bl.SavedAccount.fromJson(a),
+  ];
 
   @override
   Future<bl.SavedAccount> saveAccount(bl.BillKind kind, String number, String nickname) async {
     saved.add((kind.api, number, nickname));
-    final json = savedAccountJson(id: 3 + accountsJson.length, kind: kind.api, number: number, nickname: nickname);
+    final json = savedAccountJson(
+      id: 3 + accountsJson.length,
+      kind: kind.api,
+      number: number,
+      nickname: nickname,
+    );
     accountsJson.add(json);
     return bl.SavedAccount.fromJson(json);
   }
@@ -1182,6 +1182,145 @@ class FakeBillsRepository extends BillsRepository {
       p['units'] = '28.4';
     } else {
       p['receipt'] = 'DW-778899';
+    }
+  }
+}
+
+// --- Phase 7: moving ---
+
+Map<String, dynamic> moveDefaultsJson({Map<String, double>? destination}) => {
+  'destination': destination,
+  'sizes': ['kirikuu', 'canter'],
+  'windows': [
+    {'key': 'morning', 'start': '08:00', 'end': '11:00'},
+    {'key': 'midday', 'start': '11:00', 'end': '14:00'},
+    {'key': 'afternoon', 'start': '14:00', 'end': '17:00'},
+  ],
+  'max_days_ahead': 30,
+  'max_helpers': 4,
+};
+
+Map<String, dynamic> moveJson({
+  int id = 4,
+  String status = 'requested',
+  int? price,
+  String? expiresAt,
+  Map<String, String>? mover,
+  bool canPay = false,
+  bool canCancel = false,
+  Map<String, dynamic>? payment,
+  String cancelReason = '',
+}) => {
+  'id': id,
+  'size': 'kirikuu',
+  'move_date': '2026-12-20',
+  'window': 'morning',
+  'window_start': '2026-12-20T08:00:00+03:00',
+  'window_end': '2026-12-20T11:00:00+03:00',
+  'pickup': {'lat': -6.79, 'lng': 39.21},
+  'pickup_note': 'Blue gate',
+  'destination': {'lat': -6.77, 'lng': 39.22},
+  'destination_note': '',
+  'helpers': 2,
+  'tenant_note': '',
+  'status': status,
+  'price_tsh': price,
+  'quote_expires_at': expiresAt,
+  'mover': mover,
+  'can_pay': canPay,
+  'can_cancel': canCancel,
+  'cancel_reason': cancelReason,
+  'payment': payment,
+  'created_at': '2026-12-17T10:00:00+03:00',
+};
+
+/// A quote of TSh 80,000 that expires in 5 hours.
+Map<String, dynamic> quotedMoveJson({int id = 4}) => moveJson(
+  id: id,
+  status: 'quoted',
+  price: 80000,
+  expiresAt: DateTime.now().add(const Duration(hours: 5)).toUtc().toIso8601String(),
+  canPay: true,
+);
+
+/// In-memory moving. [settle] plays the provider answering the wallet prompt.
+class FakeMovingRepository extends MovingRepository {
+  FakeMovingRepository({List<Map<String, dynamic>>? moves, this.destination}) : super(Dio()) {
+    for (final m in moves ?? const <Map<String, dynamic>>[]) {
+      movesById[m['id'] as int] = m;
+    }
+  }
+
+  final Map<int, Map<String, dynamic>> movesById = {};
+  Map<String, double>? destination;
+  ApiException? payError;
+  ApiException? cancelError;
+
+  /// The body of every `POST /me/moves/`.
+  final List<Map<String, dynamic>> created = [];
+
+  /// (move id, wallet, phone) of every payment started.
+  final List<(int, String, String)> payments = [];
+  final List<int> cancelled = [];
+
+  @override
+  Future<mv.MoveDefaults> defaults() async =>
+      mv.MoveDefaults.fromJson(moveDefaultsJson(destination: destination));
+
+  @override
+  Future<mv.Move> create(mv.MoveDraft draft) async {
+    final body = draft.toJson();
+    created.add(body);
+    final id = 4 + movesById.length;
+    movesById[id] = {...moveJson(id: id), ...body};
+    return mv.Move.fromJson(movesById[id]!);
+  }
+
+  @override
+  Future<mv.Move> move(int id) async =>
+      mv.Move.fromJson(movesById[id] ?? (throw ApiException('not_found', null, 404)));
+
+  @override
+  Future<PageResult<mv.Move>> moves({int page = 1}) async {
+    final items = movesById.values.toList().reversed.toList();
+    return PageResult(
+      items: [for (final m in items) mv.Move.fromJson(m)],
+      hasNext: false,
+      count: items.length,
+    );
+  }
+
+  @override
+  Future<mv.Move> pay(int id, WalletProvider wallet, String payerPhone) async {
+    if (payError != null) throw payError!;
+    payments.add((id, wallet.api, payerPhone));
+    final m = movesById[id]!;
+    m['payment'] = {'id': 9, 'status': 'pending', 'provider': wallet.api, 'payer_phone_masked': '•••• 678'};
+    return mv.Move.fromJson(m);
+  }
+
+  @override
+  Future<mv.Move> cancel(int id) async {
+    if (cancelError != null) throw cancelError!;
+    cancelled.add(id);
+    final m = movesById[id]!;
+    final paid = m['status'] == 'booked';
+    m['status'] = 'cancelled_tenant';
+    m['can_cancel'] = false;
+    m['can_pay'] = false;
+    if (paid) (m['payment'] as Map)['status'] = 'refund_in_progress';
+    return mv.Move.fromJson(m);
+  }
+
+  /// ok books the move with a mover; otherwise the payment failed and the quote stays payable.
+  void settle(int id, {bool ok = true}) {
+    final m = movesById[id]!;
+    (m['payment'] as Map)['status'] = ok ? 'succeeded' : 'failed';
+    if (ok) {
+      m['status'] = 'booked';
+      m['can_pay'] = false;
+      m['can_cancel'] = true;
+      m['mover'] = {'name': 'Juma Movers', 'phone': '+255765000111'};
     }
   }
 }

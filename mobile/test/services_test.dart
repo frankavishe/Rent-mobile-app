@@ -6,6 +6,8 @@ import 'package:dalali/features/bills/bill_pay_screen.dart';
 import 'package:dalali/features/bills/bills_repository.dart';
 import 'package:dalali/features/deals/deals_repository.dart';
 import 'package:dalali/features/deals/my_home_screen.dart';
+import 'package:dalali/features/moving/moves_screen.dart';
+import 'package:dalali/features/moving/moving_repository.dart';
 import 'package:dalali/features/services/services_screen.dart';
 import 'package:dalali/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +55,7 @@ GoRouter _router(String initial) => GoRouter(
           builder: (_, _) => const BillPayScreen(),
           routes: [GoRoute(path: 'history', builder: (_, _) => const BillHistoryScreen())],
         ),
+        GoRoute(path: 'moves', builder: (_, _) => const MovesScreen()),
       ],
     ),
   ],
@@ -74,12 +77,15 @@ Future<void> _open(
         sharedPreferencesProvider.overrideWithValue(prefs),
         tokenStorageProvider.overrideWithValue(
           loggedIn
-              ? MemoryTokenStorage(tokens: const Tokens(access: 'a', refresh: 'r'))
+              ? MemoryTokenStorage(
+                  tokens: const Tokens(access: 'a', refresh: 'r'),
+                )
               : MemoryTokenStorage(),
         ),
         authRepositoryProvider.overrideWithValue(FakeAuthRepository(user: namedUser)),
         dealsRepositoryProvider.overrideWithValue(FakeDealsRepository(deals: const [])),
         billsRepositoryProvider.overrideWithValue(FakeBillsRepository()),
+        movingRepositoryProvider.overrideWithValue(FakeMovingRepository()),
       ],
     ),
   );
@@ -93,12 +99,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ServicesScreen), findsOneWidget);
     expect(find.text('LUKU and water bills'), findsOneWidget);
-    // Moving and financing are later phases: no tiles for them yet.
-    expect(find.byKey(const ValueKey('services-moving')), findsNothing);
+    expect(find.byKey(const ValueKey('services-moving')), findsOneWidget);
+    // Financing is a later story: no tile for it yet.
+    expect(find.byKey(const ValueKey('services-financing')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('services-bills-open')));
     await tester.pumpAndSettle();
     expect(find.byType(BillPayScreen), findsOneWidget);
+  });
+
+  testWidgets('Services opens My moves', (tester) async {
+    await _open(tester, '/settings');
+    await tester.tap(find.byKey(const ValueKey('settings-services')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('services-my-moves')));
+    await tester.tap(find.byKey(const ValueKey('services-my-moves')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MovesScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('moves-empty')), findsOneWidget);
   });
 
   testWidgets('My home has a Services button', (tester) async {

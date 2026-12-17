@@ -8,23 +8,26 @@ import '../viewings/wallets.dart';
 /// The wallet and phone the tenant pays a bill from.
 typedef BillPayChoice = ({WalletProvider wallet, String phone});
 
-/// Asks which wallet to pay [totalTsh] from (bills take mobile money only). Null if dismissed.
+/// Asks which wallet to pay [totalTsh] from (bills and moves take mobile money only). Null if
+/// dismissed. [title] defaults to the bill title.
 Future<BillPayChoice?> showBillPaySheet(
   BuildContext context, {
   required int totalTsh,
   required String phone,
+  String? title,
 }) => showModalBottomSheet<BillPayChoice>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => BillPaySheet(totalTsh: totalTsh, phone: phone),
+  builder: (_) => BillPaySheet(totalTsh: totalTsh, phone: phone, title: title),
 );
 
 class BillPaySheet extends StatefulWidget {
-  const BillPaySheet({super.key, required this.totalTsh, required this.phone});
+  const BillPaySheet({super.key, required this.totalTsh, required this.phone, this.title});
 
   final int totalTsh;
   final String phone;
+  final String? title;
 
   @override
   State<BillPaySheet> createState() => _BillPaySheetState();
@@ -76,7 +79,7 @@ class _BillPaySheetState extends State<BillPaySheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.billPaySheetTitle, style: theme.textTheme.titleLarge),
+          Text(widget.title ?? t.billPaySheetTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text('${t.billTotal}: ${formatTsh(widget.totalTsh)}', style: theme.textTheme.titleMedium),
           const SizedBox(height: 16),

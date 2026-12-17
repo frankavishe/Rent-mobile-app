@@ -24,6 +24,9 @@ import 'features/scout/earnings_screen.dart';
 import 'features/scout/scout_providers.dart';
 import 'features/scout/slip_capture_screen.dart';
 import 'features/rent/rent_payment_wait_screen.dart';
+import 'features/moving/move_detail_screen.dart';
+import 'features/moving/move_request_screen.dart';
+import 'features/moving/moves_screen.dart';
 import 'features/services/services_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/signs/sign_screen.dart';
@@ -125,6 +128,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(path: 'history', builder: (_, _) => const BillHistoryScreen()),
               GoRoute(path: ':id', builder: (_, state) => BillWaitScreen(purchaseId: _id(state))),
+            ],
+          ),
+          GoRoute(
+            path: 'moves',
+            builder: (_, _) => const MovesScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const MoveRequestScreen()),
+              GoRoute(path: ':id', builder: (_, state) => MoveDetailScreen(moveId: _id(state))),
             ],
           ),
         ],

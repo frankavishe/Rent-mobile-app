@@ -45,6 +45,7 @@ PAYMENT_RESULT_HANDLERS = (
     "deals.services",
     "rent.services",
     "bills.services",
+    "moving.services",
 )
 
 

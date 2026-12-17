@@ -1440,4 +1440,225 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get billHistoryEmpty => 'Bado hujalipa bili yoyote.';
+
+  @override
+  String get servicesMovingTitle => 'Gari la kuhamia';
+
+  @override
+  String get servicesMovingBody =>
+      'Kodi Kirikuu au Canter, pamoja na wasaidizi, kuhamisha vitu vyako.';
+
+  @override
+  String get servicesMyMoves => 'Safari zangu za kuhamia';
+
+  @override
+  String get moveRequestTitle => 'Kodi gari la kuhamia';
+
+  @override
+  String get moveSizeLabel => 'Gari';
+
+  @override
+  String get moveSizeKirikuu => 'Kirikuu';
+
+  @override
+  String get moveSizeKirikuuBody => 'Gari dogo: vitu vya chumba kimoja';
+
+  @override
+  String get moveSizeCanter => 'Canter';
+
+  @override
+  String get moveSizeCanterBody => 'Gari kubwa: vitu vya nyumba nzima';
+
+  @override
+  String get moveDateLabel => 'Siku';
+
+  @override
+  String get moveDatePick => 'Chagua siku';
+
+  @override
+  String get moveWindowLabel => 'Muda';
+
+  @override
+  String get moveWindowMorning => 'Asubuhi';
+
+  @override
+  String get moveWindowMidday => 'Mchana';
+
+  @override
+  String get moveWindowAfternoon => 'Alasiri';
+
+  @override
+  String get movePickupLabel => 'Mahali pa kupakia';
+
+  @override
+  String get movePickupNote => 'Maelekezo, mf. geti la bluu nyuma ya msikiti';
+
+  @override
+  String get moveDestinationLabel => 'Unakokwenda';
+
+  @override
+  String get moveDestinationPrefilled =>
+      'Nyumba yako mpya imejazwa. Sogeza ramani kubadilisha.';
+
+  @override
+  String get moveDestinationNote => 'Maelekezo ya unakokwenda';
+
+  @override
+  String get moveHelpersLabel => 'Wasaidizi';
+
+  @override
+  String get moveTenantNote => 'Jambo jingine dereva anapaswa kujua';
+
+  @override
+  String get moveSubmit => 'Omba bei';
+
+  @override
+  String get moveSizeRequired => 'Chagua gari';
+
+  @override
+  String get moveDateRequired => 'Chagua siku';
+
+  @override
+  String get moveWindowRequired => 'Chagua muda';
+
+  @override
+  String get moveRequestedSnack => 'Ombi limetumwa. Tutakutumia bei.';
+
+  @override
+  String get movesEmpty => 'Bado hujaomba gari.';
+
+  @override
+  String get moveNew => 'Kodi gari';
+
+  @override
+  String get moveDetailTitle => 'Gari la kuhamia';
+
+  @override
+  String get moveStatusRequested => 'Inasubiri bei';
+
+  @override
+  String get moveStatusQuoted => 'Bei iko tayari';
+
+  @override
+  String get moveStatusQuoteExpired => 'Bei imepita muda';
+
+  @override
+  String get moveStatusBooked => 'Imethibitishwa';
+
+  @override
+  String get moveStatusCompleted => 'Imekamilika';
+
+  @override
+  String get moveStatusCancelledTenant => 'Imesitishwa';
+
+  @override
+  String get moveStatusCancelledStaff => 'Imesitishwa na Digital Dalali';
+
+  @override
+  String get moveWaitingQuoteBody =>
+      'Tunatafuta dereva. Utapata bei hapa na kwa SMS.';
+
+  @override
+  String moveQuoteExpires(String when) {
+    return 'Lipa kabla ya $when';
+  }
+
+  @override
+  String moveQuoteExpiresIn(String time) {
+    return 'Inaisha baada ya $time';
+  }
+
+  @override
+  String moveAcceptPay(String amount) {
+    return 'Kubali na ulipe $amount';
+  }
+
+  @override
+  String get movePaySheetTitle => 'Lipia gari';
+
+  @override
+  String movePayingBody(String amount) {
+    return 'Thibitisha malipo ya $amount kwenye simu yako.';
+  }
+
+  @override
+  String get movePaymentFailed =>
+      'Malipo hayakufanikiwa. Unaweza kujaribu tena.';
+
+  @override
+  String get moveBookedBody =>
+      'Gari lako limethibitishwa. Dereva atakupigia kabla ya kufika.';
+
+  @override
+  String get moveMover => 'Dereva';
+
+  @override
+  String get moveCopyPhone => 'Nakili namba';
+
+  @override
+  String get movePhoneCopied => 'Namba imenakiliwa';
+
+  @override
+  String get moveCancel => 'Sitisha safari';
+
+  @override
+  String get moveCancelConfirm => 'Sitisha safari hii? Utarudishiwa pesa yote.';
+
+  @override
+  String get moveWithdraw => 'Futa ombi';
+
+  @override
+  String get moveWithdrawConfirm => 'Futa ombi hili?';
+
+  @override
+  String get moveKeep => 'Hapana, endelea';
+
+  @override
+  String get moveCancelTooLate =>
+      'Muda wa kusitisha kwenye app umepita. Tafadhali wasiliana nasi.';
+
+  @override
+  String get moveExpiredBody =>
+      'Bei hii imepita muda wake. Unaweza kuomba tena.';
+
+  @override
+  String get moveAskAgain => 'Omba tena';
+
+  @override
+  String moveCancelReason(String reason) {
+    return 'Sababu: $reason';
+  }
+
+  @override
+  String moveRefundInProgress(String amount) {
+    return 'Pesa yako $amount inarudishwa.';
+  }
+
+  @override
+  String moveRefunded(String amount) {
+    return 'Umerudishiwa $amount.';
+  }
+
+  @override
+  String moveHelpersValue(int count) {
+    return 'Wasaidizi $count';
+  }
+
+  @override
+  String get errorMoveDate => 'Chagua siku kuanzia kesho.';
+
+  @override
+  String get errorMovePoint => 'Chagua sehemu zote mbili kwenye ramani.';
+
+  @override
+  String get errorQuoteExpired => 'Bei hii imepita muda. Omba bei mpya.';
+
+  @override
+  String get errorMoveNotPayable => 'Safari hii haiwezi kulipiwa.';
+
+  @override
+  String get errorMovePaymentPending => 'Malipo ya safari hii yanaendelea.';
+
+  @override
+  String get errorMoveNotCancellable => 'Safari hii haiwezi kusitishwa.';
 }

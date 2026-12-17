@@ -86,19 +86,21 @@ Body:
 ```
 - `status`: `requested` | `quoted` | `quote_expired` | `booked` | `completed` | `cancelled_tenant` | `cancelled_staff`.
 - `mover`: `{"name": "...", "phone": "+255…"}` only when `booked` or `completed`; otherwise `null`.
-- `payment`: latest collect `{"id", "status", "provider", "payer_phone_masked"}` or `null`; refunds show as `refund_in_progress`/`refunded` in `payment.status`.
+- `payment`: latest collect `{"id", "status", "provider", "payer_phone_masked"}` or `null`. `status` is `pending`, `succeeded` or `failed` (a collect closed by a re-quote, withdrawal or expiry shows as `failed`); once a refund exists for the paid collect it shows `refund_in_progress`, then `refunded`.
+- `can_pay`: `quoted` and before `quote_expires_at`. `can_cancel`: `booked` and at least `cancel_cutoff_hours` before `window_start` (unpaid `requested`/`quoted` moves can always be withdrawn through the same cancel endpoint).
 - Never contains commission, mover share, payout data, or any landlord/listing field.
 
 | Status | code | When |
 |---|---|---|
 | 400 | `invalid_date` | not tomorrow … today + max_days_ahead |
 | 400 | `invalid_helpers` / `invalid_size` / `invalid_window` | out of range |
+| 400 | `invalid_point` | `pickup` or `destination` is not a `{"lat", "lng"}` pair in range |
 
 ### GET /me/moves/ · GET /me/moves/{id}/
 Paginated list / one `Move` (polled by the detail screen while paying).
 
 ### POST /me/moves/{id}/pay/
-Body: `{"provider": "mpesa", "payer_phone": "+255712345678"}` → **200** `Move`. 409 `not_payable` unless `quoted` and before `quote_expires_at`; 409 `quote_expired`.
+Body: `{"provider": "mpesa", "payer_phone": "+255712345678"}` → **200** `Move` (`payment.status` `pending`; the move stays `quoted` until the provider confirms, then becomes `booked`). 409 `not_payable` unless `quoted`; 409 `quote_expired` once `quote_expires_at` has passed or the quote was expired; plus the common payment errors.
 
 ### POST /me/moves/{id}/cancel/
 → **200** `Move` (`cancelled_tenant`, refund started). 409 `too_late` within `cancel_cutoff_hours` of `window_start`; 409 `not_cancellable` for other statuses. A `requested` or `quoted` (unpaid) move may also be cancelled by the tenant at any time, without refund.

@@ -61,6 +61,41 @@ class ServicesScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            key: const ValueKey('services-moving'),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  key: const ValueKey('services-moving-open'),
+                  contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  leading: CircleAvatar(
+                    backgroundColor: theme.colorScheme.secondaryContainer,
+                    foregroundColor: theme.colorScheme.onSecondaryContainer,
+                    child: const Icon(Icons.local_shipping_outlined),
+                  ),
+                  title: Text(t.servicesMovingTitle, style: theme.textTheme.titleMedium),
+                  subtitle: Text(t.servicesMovingBody),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _open(context, ref, '/services/moves/new'),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                    child: TextButton.icon(
+                      key: const ValueKey('services-my-moves'),
+                      icon: const Icon(Icons.list_alt_outlined),
+                      label: Text(t.servicesMyMoves),
+                      onPressed: () => _open(context, ref, '/services/moves'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

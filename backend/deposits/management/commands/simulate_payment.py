@@ -12,7 +12,7 @@ def _console_active() -> bool:
 class Command(BaseCommand):
     help = (
         "Dev only: settle a pending mobile-money, bank-transfer or payout request (deposit, deal or "
-        "rent) as the provider would. The request id is in the [MobileMoney ...], [BankTransfer ...] "
+        "rent, bills, moves) as the provider would. The request id is in the [MobileMoney ...], [BankTransfer ...] "
         "or [Payout ...] log line."
     )
 
@@ -97,13 +97,13 @@ class Command(BaseCommand):
         from bills.models import BillPayment
 
         candidates = [(bill_services, BillPayment)]
-        try:
-            from moving import services as moving_services
-            from moving.models import MovePayment, MovePayoutAttempt
+        from moving import models as moving_models
+        from moving import services as moving_services
 
-            candidates += [(moving_services, MovePayment), (moving_services, MovePayoutAttempt)]
-        except ImportError:  # moving not built yet
-            pass
+        candidates.append((moving_services, moving_models.MovePayment))
+        payout_attempts = getattr(moving_models, "MovePayoutAttempt", None)  # US4
+        if payout_attempts is not None:
+            candidates.append((moving_services, payout_attempts))
         for module, model in candidates:
             try:
                 found = model.objects.filter(request_id=request_id).first()

@@ -2593,6 +2593,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bill payments yet.'**
   String get billHistoryEmpty;
+
+  /// No description provided for @servicesMovingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving truck'**
+  String get servicesMovingTitle;
+
+  /// No description provided for @servicesMovingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a Kirikuu or Canter, with helpers, to move your things.'**
+  String get servicesMovingBody;
+
+  /// No description provided for @servicesMyMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'My moves'**
+  String get servicesMyMoves;
+
+  /// No description provided for @moveRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a moving truck'**
+  String get moveRequestTitle;
+
+  /// No description provided for @moveSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck'**
+  String get moveSizeLabel;
+
+  /// No description provided for @moveSizeKirikuu.
+  ///
+  /// In en, this message translates to:
+  /// **'Kirikuu'**
+  String get moveSizeKirikuu;
+
+  /// No description provided for @moveSizeKirikuuBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Small truck: a room\'s worth'**
+  String get moveSizeKirikuuBody;
+
+  /// No description provided for @moveSizeCanter.
+  ///
+  /// In en, this message translates to:
+  /// **'Canter'**
+  String get moveSizeCanter;
+
+  /// No description provided for @moveSizeCanterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Large truck: a house\'s worth'**
+  String get moveSizeCanterBody;
+
+  /// No description provided for @moveDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get moveDateLabel;
+
+  /// No description provided for @moveDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get moveDatePick;
+
+  /// No description provided for @moveWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get moveWindowLabel;
+
+  /// No description provided for @moveWindowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get moveWindowMorning;
+
+  /// No description provided for @moveWindowMidday.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get moveWindowMidday;
+
+  /// No description provided for @moveWindowAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get moveWindowAfternoon;
+
+  /// No description provided for @movePickupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup point'**
+  String get movePickupLabel;
+
+  /// No description provided for @movePickupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions at pickup, e.g. blue gate behind the mosque'**
+  String get movePickupNote;
+
+  /// No description provided for @moveDestinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get moveDestinationLabel;
+
+  /// No description provided for @moveDestinationPrefilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new home is filled in. Move the map to change it.'**
+  String get moveDestinationPrefilled;
+
+  /// No description provided for @moveDestinationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions at the destination'**
+  String get moveDestinationNote;
+
+  /// No description provided for @moveHelpersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpers'**
+  String get moveHelpersLabel;
+
+  /// No description provided for @moveTenantNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else the mover should know'**
+  String get moveTenantNote;
+
+  /// No description provided for @moveSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a quote'**
+  String get moveSubmit;
+
+  /// No description provided for @moveSizeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a truck'**
+  String get moveSizeRequired;
+
+  /// No description provided for @moveDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the day'**
+  String get moveDateRequired;
+
+  /// No description provided for @moveWindowRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get moveWindowRequired;
+
+  /// No description provided for @moveRequestedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. We\'ll send you a quote.'**
+  String get moveRequestedSnack;
+
+  /// No description provided for @movesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves yet.'**
+  String get movesEmpty;
+
+  /// No description provided for @moveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a truck'**
+  String get moveNew;
+
+  /// No description provided for @moveDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving truck'**
+  String get moveDetailTitle;
+
+  /// No description provided for @moveStatusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a quote'**
+  String get moveStatusRequested;
+
+  /// No description provided for @moveStatusQuoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote ready'**
+  String get moveStatusQuoted;
+
+  /// No description provided for @moveStatusQuoteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote expired'**
+  String get moveStatusQuoteExpired;
+
+  /// No description provided for @moveStatusBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get moveStatusBooked;
+
+  /// No description provided for @moveStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get moveStatusCompleted;
+
+  /// No description provided for @moveStatusCancelledTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get moveStatusCancelledTenant;
+
+  /// No description provided for @moveStatusCancelledStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by Digital Dalali'**
+  String get moveStatusCancelledStaff;
+
+  /// No description provided for @moveWaitingQuoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re finding a mover. You\'ll get the quote here and by SMS.'**
+  String get moveWaitingQuoteBody;
+
+  /// No description provided for @moveQuoteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay before {when}'**
+  String moveQuoteExpires(String when);
+
+  /// No description provided for @moveQuoteExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {time}'**
+  String moveQuoteExpiresIn(String time);
+
+  /// No description provided for @moveAcceptPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and pay {amount}'**
+  String moveAcceptPay(String amount);
+
+  /// No description provided for @movePaySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for the truck'**
+  String get movePaySheetTitle;
+
+  /// No description provided for @movePayingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the payment of {amount} on your phone.'**
+  String movePayingBody(String amount);
+
+  /// No description provided for @movePaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment didn\'t go through. You can try again.'**
+  String get movePaymentFailed;
+
+  /// No description provided for @moveBookedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your truck is booked. The mover will call you before they come.'**
+  String get moveBookedBody;
+
+  /// No description provided for @moveMover.
+  ///
+  /// In en, this message translates to:
+  /// **'Mover'**
+  String get moveMover;
+
+  /// No description provided for @moveCopyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get moveCopyPhone;
+
+  /// No description provided for @movePhoneCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied'**
+  String get movePhoneCopied;
+
+  /// No description provided for @moveCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel move'**
+  String get moveCancel;
+
+  /// No description provided for @moveCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this move? You will get a full refund.'**
+  String get moveCancelConfirm;
+
+  /// No description provided for @moveWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw request'**
+  String get moveWithdraw;
+
+  /// No description provided for @moveWithdrawConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this request?'**
+  String get moveWithdrawConfirm;
+
+  /// No description provided for @moveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get moveKeep;
+
+  /// No description provided for @moveCancelTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s too late to cancel in the app. Please contact support.'**
+  String get moveCancelTooLate;
+
+  /// No description provided for @moveExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote has expired. You can ask again.'**
+  String get moveExpiredBody;
+
+  /// No description provided for @moveAskAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get moveAskAgain;
+
+  /// No description provided for @moveCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String moveCancelReason(String reason);
+
+  /// No description provided for @moveRefundInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your refund of {amount} is on its way.'**
+  String moveRefundInProgress(String amount);
+
+  /// No description provided for @moveRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} has been refunded.'**
+  String moveRefunded(String amount);
+
+  /// No description provided for @moveHelpersValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} helpers'**
+  String moveHelpersValue(int count);
+
+  /// No description provided for @errorMoveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day from tomorrow.'**
+  String get errorMoveDate;
+
+  /// No description provided for @errorMovePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick both places on the map.'**
+  String get errorMovePoint;
+
+  /// No description provided for @errorQuoteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This quote has expired. Ask for a new one.'**
+  String get errorQuoteExpired;
+
+  /// No description provided for @errorMoveNotPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'This move can\'t be paid.'**
+  String get errorMoveNotPayable;
+
+  /// No description provided for @errorMovePaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment for this move is already in progress.'**
+  String get errorMovePaymentPending;
+
+  /// No description provided for @errorMoveNotCancellable.
+  ///
+  /// In en, this message translates to:
+  /// **'This move can\'t be cancelled.'**
+  String get errorMoveNotCancellable;
 }
 
 class _AppLocalizationsDelegate
