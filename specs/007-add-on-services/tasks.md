@@ -155,12 +155,12 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: spec US4 Independent Test; quickstart §4 step 4.
 
-- [ ] T056 [P] [US4] Payout tests: `complete` only for `booked`, creates `MovePayout` of `mover_share_tsh` and one attempt via locmem payouts with the mover's wallet copied; success → `paid_out` + mover SMS; failure → `failed`, `retry_payout` makes a new attempt; never a second succeeded payout; changed default commission doesn't affect an existing quote; callback routing for `MovePayoutAttempt`, in `backend/tests/test_moving_payout.py`
-- [ ] T057 [US4] Models `MovePayout` (OneToOne move) and `MovePayoutAttempt` (field names as `deals.PayoutAttempt`; one pending per payout) + migration in `backend/moving/models.py`
-- [ ] T058 [US4] Services `complete(move, staff)`, `send_payout`, `retry_payout`, payout branch of `apply_result`, `mover_payout` message, in `backend/moving/services.py` and `backend/moving/messages.py`
-- [ ] T059 [US4] Admin: "Mark completed" and "Retry payout" actions, payments + payout attempts inlines, read-only snapshots (price, commission %, share), who/when/why fields; `MovePayoutAttempt` admin with retry and console-only simulate, in `backend/moving/admin.py`
-- [ ] T060 [US4] Extend `simulate_payment` for `MovePayoutAttempt` in `backend/deposits/management/commands/simulate_payment.py`
-- [ ] T061 [US4] Run `pytest tests/test_moving_*.py` (M6 gate)
+- [X] T056 [P] [US4] Payout tests: `complete` only for `booked`, creates `MovePayout` of `mover_share_tsh` and one attempt via locmem payouts with the mover's wallet copied; success → `paid_out` + mover SMS; failure → `failed`, `retry_payout` makes a new attempt; never a second succeeded payout; changed default commission doesn't affect an existing quote; callback routing for `MovePayoutAttempt`, in `backend/tests/test_moving_payout.py`
+- [X] T057 [US4] Models `MovePayout` (OneToOne move) and `MovePayoutAttempt` (field names as `deals.PayoutAttempt`; one pending per payout) + migration in `backend/moving/models.py`
+- [X] T058 [US4] Services `complete(move, staff)`, `send_payout`, `retry_payout`, payout branch of `apply_result`, `mover_payout` message, in `backend/moving/services.py` and `backend/moving/messages.py`
+- [X] T059 [US4] Admin: "Mark completed" and "Retry payout" actions, payments + payout attempts inlines, read-only snapshots (price, commission %, share), who/when/why fields; `MovePayoutAttempt` admin with retry and console-only simulate, in `backend/moving/admin.py`
+- [X] T060 [US4] Extend `simulate_payment` for `MovePayoutAttempt` in `backend/deposits/management/commands/simulate_payment.py`
+- [X] T061 [US4] Run `pytest tests/test_moving_*.py` (M6 gate)
 
 ---
 

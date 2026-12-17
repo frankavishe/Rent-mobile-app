@@ -1,4 +1,4 @@
-"""Moving trucks (Phase 7, US3). Every move and payment status change goes through here; views,
+"""Moving trucks (Phase 7, US3/US4). Every move and payment status change goes through here; views,
 admin actions, the payment callback and process_addons never set statuses directly.
 
 Flow (research R6): the tenant requests a truck -> staff quote it with a partner mover (price,
@@ -7,8 +7,10 @@ confirms the exact amount -> booked; the tenant gets the mover's name and phone 
 SMS job sheet. Unpaid quotes expire (``process``); a payment that lands after expiry, after a
 re-quote or for the wrong amount is refunded in full. Booked moves can be cancelled by the tenant
 until ``cancel_cutoff_hours`` before the window, or by staff with a reason, with a full refund.
+US4: staff mark a booked move completed; the mover's share fixed at quote time is paid to the
+mover's wallet through ``deals.payouts`` (staff retry failed payouts; never a second success).
 
-Lock order: move -> payment.
+Lock order: move -> payment -> payout -> attempt.
 """
 import logging
 from datetime import timedelta
@@ -20,19 +22,24 @@ from django.utils import timezone
 
 from accounts.phone import InvalidPhone as _BadPhone
 from accounts.phone import normalize_tz_phone
+from deals import payouts
 from deposits import gateway
 from rent.schedule import split_fee
 from viewings.messages import lang_or_default
 from viewings.models import NotificationLog
 
 from . import messages
-from .models import WINDOW_TIMES, MovePayment, MoveRequest, MovingSettings, Size, Window
+from .models import (
+    WINDOW_TIMES, MovePayment, MovePayout, MovePayoutAttempt, MoveRequest, MovingSettings, Size, Window,
+)
 
 logger = logging.getLogger("dalali.moving")
 
 S = MoveRequest.Status
 D = MovePayment.Direction
 PS = MovePayment.Status
+PO = MoveRequest.PayoutStatus
+AS = MovePayoutAttempt.Status
 K = NotificationLog.Kind
 WALLET_CODES = ("mpesa", "airtel", "mixx")
 
@@ -277,12 +284,22 @@ def start_payment(move, user, provider_code, payer_phone, now=None):
 
 
 def apply_result(request_id, ok, *, provider_ref="", amount_tsh=None, error="", now=None):
-    """Apply a provider outcome to a move payment. Returns applied / duplicate / refunded."""
+    """Apply a provider outcome to a move payment or mover payout attempt.
+
+    Returns applied / duplicate / refunded."""
     now = _now(now)
     try:
         move_id = MovePayment.objects.filter(request_id=request_id).values_list("move_id", flat=True).first()
+        payout_move_id = None
+        if move_id is None:
+            payout_move_id = (
+                MovePayoutAttempt.objects.filter(request_id=request_id)
+                .values_list("payout__move_id", flat=True).first()
+            )
     except (ValidationError, ValueError) as exc:
         raise UnknownAttempt(str(request_id)) from exc
+    if payout_move_id is not None:
+        return _payout_result(payout_move_id, request_id, ok, provider_ref, error, now)
     if move_id is None:
         raise UnknownAttempt(str(request_id))
     with transaction.atomic():
@@ -451,6 +468,85 @@ def process(now=None):
     return count
 
 
+# --- Completion and mover payout (US4, research R5) -----------------------------------------------
+
+
+def complete(move, staff, now=None):
+    """Staff mark a booked move done; the mover's share (fixed at quote time) is paid out."""
+    now = _now(now)
+    with transaction.atomic():
+        move = MoveRequest.objects.select_for_update().get(pk=move.pk)
+        if move.status != S.BOOKED:
+            raise ActionRefused("Only booked moves can be marked completed.")
+        move.status = S.COMPLETED
+        move.completed_at = now
+        move.completed_by = staff
+        move.save(update_fields=["status", "completed_at", "completed_by", "updated_at"])
+        MovePayout.objects.create(move=move, amount_tsh=move.mover_share_tsh)
+        send_payout(move, staff, now=now)
+    return move
+
+
+def send_payout(move, staff=None, now=None):
+    """Send the mover's share to the mover's wallet (copied onto the attempt)."""
+    with transaction.atomic():
+        move = MoveRequest.objects.select_for_update(of=("self",)).select_related("mover").get(pk=move.pk)
+        payout = MovePayout.objects.select_for_update().filter(move=move).first()
+        if move.status != S.COMPLETED or payout is None:
+            raise ActionRefused("Only completed moves are paid out.")
+        if payout.attempts.filter(status__in=(AS.PENDING, AS.SUCCEEDED)).exists():
+            raise ActionRefused("This payout is already pending or paid.")
+        attempt = MovePayoutAttempt.objects.create(
+            payout=payout, amount_tsh=payout.amount_tsh, created_by=staff, destination_kind="wallet",
+            destination_provider=move.mover.wallet_provider, destination_phone=move.mover.wallet_phone,
+        )
+        move.payout_status = PO.PENDING
+        move.save(update_fields=["payout_status", "updated_at"])
+        transaction.on_commit(lambda: _send_payout(attempt.pk))
+    return attempt
+
+
+def _send_payout(attempt_id):
+    attempt = MovePayoutAttempt.objects.get(pk=attempt_id)
+    try:
+        ref = payouts.get_backend().send(attempt)
+    except Exception as exc:  # provider down: record the failure for staff to retry
+        logger.exception("Mover payout request failed for %s", attempt.request_id)
+        apply_result(attempt.request_id, False, error=str(exc) or exc.__class__.__name__)
+        return
+    if ref:
+        MovePayoutAttempt.objects.filter(pk=attempt.pk).update(provider_ref=str(ref)[:64])
+
+
+def retry_payout(move, staff, now=None):
+    move = MoveRequest.objects.get(pk=move.pk)
+    if move.status != S.COMPLETED or move.payout_status != PO.FAILED:
+        raise ActionRefused("Only failed mover payouts can be retried.")
+    return send_payout(move, staff, now=now)
+
+
+def _payout_result(move_id, request_id, ok, provider_ref, error, now):
+    with transaction.atomic():
+        move = MoveRequest.objects.select_for_update().get(pk=move_id)
+        MovePayout.objects.select_for_update().get(move=move)
+        attempt = MovePayoutAttempt.objects.select_for_update().get(request_id=request_id)
+        if attempt.status != AS.PENDING:
+            attempt.duplicate_results += 1
+            attempt.save(update_fields=["duplicate_results"])
+            logger.info("Duplicate result for mover payout %s ignored", request_id)
+            return "duplicate"
+        attempt.status = AS.SUCCEEDED if ok else AS.FAILED
+        attempt.resolved_at = now
+        attempt.provider_ref = (provider_ref or attempt.provider_ref)[:64]
+        attempt.error = "" if ok else (error or "")[:300]
+        attempt.save()
+        move.payout_status = PO.PAID_OUT if ok else PO.FAILED
+        move.save(update_fields=["payout_status", "updated_at"])
+        if ok:
+            _tell_mover(move, "mover_payout", K.MOVER_PAYOUT, wallet=attempt.masked_destination())
+    return "applied"
+
+
 # --- Messages -----------------------------------------------------------------------------------
 
 
@@ -459,9 +555,9 @@ def _tell_tenant(move, kind, log_kind, **ctx):
     transaction.on_commit(lambda: _send(move_id, kind, log_kind, "tenant", ctx))
 
 
-def _tell_mover(move, kind, log_kind):
+def _tell_mover(move, kind, log_kind, **ctx):
     move_id = move.pk
-    transaction.on_commit(lambda: _send(move_id, kind, log_kind, "mover", {}))
+    transaction.on_commit(lambda: _send(move_id, kind, log_kind, "mover", ctx))
 
 
 def _send(move_id, kind, log_kind, who, ctx):

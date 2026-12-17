@@ -240,3 +240,57 @@ class MovePayment(models.Model):
     @property
     def phone(self):
         return self.payer_phone
+
+
+class MovePayout(models.Model):
+    """The mover's share of one completed move (amount fixed at quote time)."""
+
+    move = models.OneToOneField(MoveRequest, on_delete=models.CASCADE, related_name="payout")
+    amount_tsh = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Mover payout TSh {self.amount_tsh:,} for move #{self.move_id}"
+
+
+class MovePayoutAttempt(models.Model):
+    """Same destination fields as deals.PayoutAttempt, so the deals.payouts backends accept it.
+    Movers are paid by wallet only; the bank fields stay blank."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        SUCCEEDED = "succeeded", "Succeeded"
+        FAILED = "failed", "Failed"
+
+    payout = models.ForeignKey(MovePayout, on_delete=models.CASCADE, related_name="attempts")
+    request_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    amount_tsh = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    destination_kind = models.CharField(max_length=6, default="wallet")
+    destination_provider = models.CharField(max_length=6, blank=True)
+    destination_phone = models.CharField(max_length=16, blank=True)
+    destination_bank = models.CharField(max_length=80, blank=True)
+    destination_account_name = models.CharField(max_length=120, blank=True)
+    destination_account_number = models.CharField(max_length=34, blank=True)
+    provider_ref = models.CharField(max_length=64, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    error = models.CharField(max_length=300, blank=True)
+    duplicate_results = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["payout"], condition=Q(status="pending"), name="one_pending_move_payout_attempt"
+            )
+        ]
+
+    def __str__(self):
+        return f"Mover payout attempt TSh {self.amount_tsh:,} ({self.get_status_display()})"
+
+    def masked_destination(self) -> str:
+        return f"{self.destination_provider} …{self.destination_phone[-3:]}"
