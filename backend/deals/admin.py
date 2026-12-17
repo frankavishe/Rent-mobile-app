@@ -314,8 +314,8 @@ class DealPaymentAdmin(admin.ModelAdmin):
     list_filter = ["status", "direction", "method"]
     search_fields = ["request_id", "provider_ref", "bank_reference"]
     readonly_fields = [
-        "deal", "direction", "method", "payer_phone", "bank_reference", "request_id", "provider_ref",
-        "amount_tsh", "received_amount_tsh", "status", "error", "duplicate_results", "created_at",
+        "deal", "direction", "method", "payer_phone", "payer_name", "bank_reference", "request_id",
+        "provider_ref", "amount_tsh", "received_amount_tsh", "status", "error", "duplicate_results", "created_at",
         "resolved_at",
     ]
     fields = readonly_fields
@@ -355,7 +355,7 @@ class DealPaymentAdmin(admin.ModelAdmin):
     def action_simulate_decline(self, request, queryset):
         self._simulate(request, queryset, False)
 
-    @admin.action(description="Mark refunded manually (bank transfers; enter the bank reference)")
+    @admin.action(description="Mark refunded manually (bank or lender; enter the reference)")
     def action_mark_refunded(self, request, queryset):
         def apply(qs, reference):
             for payment in qs:
@@ -367,7 +367,10 @@ class DealPaymentAdmin(admin.ModelAdmin):
 
         return reason_action(
             self, request, queryset, action="action_mark_refunded",
-            intro="Record that you refunded these bank transfers. Enter the bank reference of the refund.",
+            intro=(
+                "Record that you refunded these bank transfers or returned these lender fundings. "
+                "Enter the bank or lender reference of the refund."
+            ),
             submit_label="Mark refunded", apply=apply,
         )
 

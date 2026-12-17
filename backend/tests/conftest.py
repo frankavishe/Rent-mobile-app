@@ -728,3 +728,54 @@ def move_payout_attempt(move):
     from moving.models import MovePayoutAttempt
 
     return MovePayoutAttempt.objects.filter(payout__move=move).order_by("-created_at", "-id").first()
+
+
+# --- Phase 7: rent-split financing ---
+
+LENDER_NAME = "Demo Lender"
+PLAN = {"instalments": 6, "instalment_tsh": 152_000, "total_repayable_tsh": 912_000}
+
+
+@pytest.fixture
+def financing_settings(db):
+    """Financing active with the demo lender (3% referral commission, 48 h decision window)."""
+    from financing.models import FinancingSettings
+
+    settings_ = FinancingSettings.current()
+    settings_.active = True
+    settings_.lender_name = LENDER_NAME
+    settings_.save()
+    return settings_
+
+
+def apply_for_financing(deal, lang="sw", **overrides):
+    """Apply through the service with valid consent (US5 scenario 2)."""
+    from financing import services as financing_services
+
+    _, version = financing_services.consent_for(lang)
+    kwargs = dict(
+        income_band="300k_700k", income_source="salaried", employer="Shule ya Msingi Mori",
+        consent=True, consent_version=version, language=lang,
+    )
+    kwargs.update(overrides)
+    return financing_services.apply(deal, deal.tenant, **kwargs)
+
+
+def decide(application, decision="approved", plan=None):
+    from financing import services as financing_services
+
+    return financing_services.apply_decision(
+        application.ref, decision, (plan or PLAN) if decision == "approved" else None, "LN-88812", "",
+    )
+
+
+@pytest.fixture
+def sent_application(financing_settings, offered_deal):
+    return apply_for_financing(offered_deal)
+
+
+@pytest.fixture
+def approved_application(sent_application):
+    decide(sent_application)
+    sent_application.refresh_from_db()
+    return sent_application

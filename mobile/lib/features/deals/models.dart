@@ -77,10 +77,16 @@ class DealPaymentInfo {
     required this.payerPhoneMasked,
     required this.bank,
     required this.amountTsh,
+    this.isLender = false,
   });
 
   final String status;
+
+  /// Null for a partner-lender collect ([isLender]): tenants never pay by that method.
   final DealMethod? method;
+
+  /// The partner lender pays this one (Phase 7 rent-split financing).
+  final bool isLender;
   final String? payerPhoneMasked;
   final BankInstructions? bank;
   final int amountTsh;
@@ -96,6 +102,7 @@ class DealPaymentInfo {
         ? null
         : BankInstructions.fromJson(json['bank'] as Map<String, dynamic>),
     amountTsh: json['amount_tsh'] as int? ?? 0,
+    isLender: json['method'] == 'lender',
   );
 }
 
@@ -222,12 +229,22 @@ class Deal {
     required this.refund,
     required this.cancelReason,
     required this.createdAt,
+    this.fundedBy,
+    this.lenderName = '',
   });
 
   final int id;
   final String reference;
   final DealStatus status;
   final ViewingListing listing;
+
+  /// `tenant` or `lender` once paid, else null (Phase 7).
+  final String? fundedBy;
+
+  /// The partner lender's name when [fundedBy] is `lender`.
+  final String lenderName;
+
+  bool get fundedByLender => fundedBy == 'lender';
 
   /// `yyyy-mm-dd`.
   final String? moveInDate;
@@ -271,6 +288,8 @@ class Deal {
         : DealRefund.fromJson(json['refund'] as Map<String, dynamic>),
     cancelReason: json['cancel_reason'] as String?,
     createdAt: DateTime.parse(json['created_at'] as String),
+    fundedBy: json['funded_by'] as String?,
+    lenderName: json['lender_name'] as String? ?? '',
   );
 }
 

@@ -19,17 +19,41 @@ def _iso(dt):
     return timezone.localtime(dt).isoformat() if dt else None
 
 
+def _funding(deal):
+    """(funded_by, lender_name) from the collect that paid the deal (Phase 7, R7)."""
+    collect = (
+        deal.payments.filter(direction=DealPayment.Direction.COLLECT, status=DealPayment.Status.SUCCEEDED)
+        .order_by("-resolved_at").first()
+    )
+    if collect is None or deal.paid_at is None:
+        return None, ""
+    if collect.method == DealPayment.Method.LENDER:
+        return "lender", collect.payer_name
+    return "tenant", ""
+
+
 class DealSummarySerializer(serializers.ModelSerializer):
     reference = serializers.CharField(read_only=True)
     listing = ViewingListingSerializer(read_only=True)
     offer_expires_at = serializers.SerializerMethodField()
+    funded_by = serializers.SerializerMethodField()
+    lender_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Deal
-        fields = ["id", "reference", "status", "listing", "total_tsh", "offer_expires_at", "created_at"]
+        fields = [
+            "id", "reference", "status", "listing", "total_tsh", "offer_expires_at", "created_at",
+            "funded_by", "lender_name",
+        ]
 
     def get_offer_expires_at(self, obj):
         return _iso(obj.offer_expires_at)
+
+    def get_funded_by(self, obj):
+        return _funding(obj)[0]
+
+    def get_lender_name(self, obj):
+        return _funding(obj)[1]
 
 
 class DealSerializer(DealSummarySerializer):
@@ -43,7 +67,7 @@ class DealSerializer(DealSummarySerializer):
         fields = [
             "id", "reference", "status", "listing", "move_in_date", "rent_tsh", "advance_months",
             "commission_tsh", "credit_tsh", "total_tsh", "offer_expires_at", "landlord_sign_by",
-            "lease", "payment", "refund", "cancel_reason", "created_at",
+            "lease", "payment", "refund", "cancel_reason", "created_at", "funded_by", "lender_name",
         ]
 
     def to_representation(self, obj):
@@ -96,7 +120,8 @@ class DealSerializer(DealSummarySerializer):
 
     def get_refund(self, obj):
         refund = services.latest_refund(obj)
-        if refund is None:
+        # Lender money is returned to the lender; the tenant has no refund to wait for.
+        if refund is None or refund.method == DealPayment.Method.LENDER:
             return None
         done = refund.status in (DealPayment.Status.SUCCEEDED, DealPayment.Status.MANUAL)
         return {"status": "refunded" if done else "in_progress", "amount_tsh": refund.amount_tsh}
