@@ -1,4 +1,4 @@
-"""Staff tools for moves (US3 minimum; US4 adds completion and payouts). Every action calls
+"""Staff tools for moves (US3 quotes and cancellations; US4 completion and mover payouts). Every action calls
 moving.services; nothing sets a status here."""
 from django import forms
 from django.contrib import admin, messages
@@ -8,11 +8,12 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from bills.admin_tools import ReasonForm, apply_each, form_action
+from deals import payouts
 from deposits import gateway
 
 from . import services
 from .messages import maps_link
-from .models import MovePayment, MoveRequest, MoverPartner, MovingSettings, Size
+from .models import MovePayment, MovePayoutAttempt, MoveRequest, MoverPartner, MovingSettings, Size
 
 
 class MovePaymentInline(admin.TabularInline):
@@ -44,7 +45,7 @@ class MoveRequestAdmin(admin.ModelAdmin):
         "id", "created_at", "user", "size", "move_date", "window", "helpers", "status", "mover",
         "price_tsh", "quote_expires_at", "quote_link",
     ]
-    list_filter = ["status", "size", "window", "move_date"]
+    list_filter = ["status", "payout_status", "size", "window", "move_date"]
     search_fields = ["user__phone", "user__full_name", "mover__name"]
     date_hierarchy = "move_date"
     readonly_fields = [
@@ -52,11 +53,11 @@ class MoveRequestAdmin(admin.ModelAdmin):
         "destination_note", "helpers", "tenant_note", "status", "mover", "price_tsh", "commission_percent",
         "commission_tsh", "mover_share_tsh", "quoted_at", "quoted_by", "quote_expires_at", "booked_at",
         "completed_at", "completed_by", "cancelled_at", "cancelled_by", "cancel_reason", "payout_status",
-        "created_at", "updated_at",
+        "created_at", "updated_at", "payout_attempts",
     ]
     fields = readonly_fields
     inlines = [MovePaymentInline]
-    actions = ["action_cancel", "action_simulate_approve"]
+    actions = ["action_complete", "action_retry_payout", "action_cancel", "action_simulate_approve"]
 
     def has_add_permission(self, request):
         return False
@@ -77,6 +78,20 @@ class MoveRequestAdmin(admin.ModelAdmin):
     @admin.display(description="Destination")
     def destination_map(self, obj):
         return format_html('<a href="{}" target="_blank">Open map</a>', maps_link(obj.destination))
+
+    @admin.display(description="Mover payout attempts")
+    def payout_attempts(self, obj):
+        payout = getattr(obj, "payout", None)
+        if payout is None:
+            return "–"
+        rows = [
+            format_html(
+                "{} · TSh {} to {} · {}{}", f"{a.created_at:%d/%m/%Y %H:%M}", f"{a.amount_tsh:,}",
+                a.masked_destination(), a.get_status_display(), f" ({a.error})" if a.error else "",
+            )
+            for a in payout.attempts.all()
+        ]
+        return format_html("<br>".join(["{}"] * len(rows)), *rows) if rows else "–"
 
     @admin.display(description="")
     def quote_link(self, obj):
@@ -117,6 +132,20 @@ class MoveRequestAdmin(admin.ModelAdmin):
             ],
         })
 
+    @admin.action(description="Mark completed (pays the mover's share)")
+    def action_complete(self, request, queryset):
+        apply_each(
+            self, request, queryset, lambda m: services.complete(m, request.user),
+            "move(s) completed", services.MoveError,
+        )
+
+    @admin.action(description="Retry mover payout")
+    def action_retry_payout(self, request, queryset):
+        apply_each(
+            self, request, queryset, lambda m: services.retry_payout(m, request.user),
+            "payout(s) sent", services.MoveError,
+        )
+
     @admin.action(description="Cancel move (reason required; paid moves are refunded)")
     def action_cancel(self, request, queryset):
         def apply(qs, data):
@@ -141,6 +170,61 @@ class MoveRequestAdmin(admin.ModelAdmin):
                 continue
             result = services.apply_result(payment.request_id, True, provider_ref="SIMULATED")
             self.message_user(request, f"{move}: {result}", messages.INFO)
+
+
+@admin.register(MovePayoutAttempt)
+class MovePayoutAttemptAdmin(admin.ModelAdmin):
+    list_display = ["created_at", "move", "amount_tsh", "destination", "status", "error"]
+    list_filter = ["status"]
+    search_fields = ["payout__move__id", "destination_phone"]
+    readonly_fields = [f.name for f in MovePayoutAttempt._meta.fields]
+    actions = ["action_retry", "action_simulate_approve", "action_simulate_decline"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Move")
+    def move(self, obj):
+        return obj.payout.move
+
+    @admin.display(description="Destination")
+    def destination(self, obj):
+        return obj.masked_destination()
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if not payouts.is_console():
+            actions.pop("action_simulate_approve", None)
+            actions.pop("action_simulate_decline", None)
+        return actions
+
+    @admin.action(description="Retry payout")
+    def action_retry(self, request, queryset):
+        moves = {a.payout.move for a in queryset.select_related("payout__move")}
+        apply_each(
+            self, request, moves, lambda m: services.retry_payout(m, request.user), "payout(s) sent",
+            services.MoveError,
+        )
+
+    def _simulate(self, request, queryset, ok):
+        if not payouts.is_console():
+            return
+        for attempt in queryset.filter(status=MovePayoutAttempt.Status.PENDING):
+            result = services.apply_result(
+                attempt.request_id, ok, provider_ref="SIMULATED", error="" if ok else "Failed (simulated)",
+            )
+            self.message_user(request, f"{attempt}: {result}", messages.INFO)
+
+    @admin.action(description="Simulate payout success (console backend only)")
+    def action_simulate_approve(self, request, queryset):
+        self._simulate(request, queryset, True)
+
+    @admin.action(description="Simulate payout failure (console backend only)")
+    def action_simulate_decline(self, request, queryset):
+        self._simulate(request, queryset, False)
 
 
 class MoverPartnerForm(forms.ModelForm):

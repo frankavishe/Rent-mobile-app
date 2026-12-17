@@ -712,3 +712,19 @@ def booked_move(quoted_move, named_tenant, run_commits):
     quoted_move.refresh_from_db()
     assert quoted_move.status == "booked"
     return quoted_move
+
+
+@pytest.fixture
+def completed_move(booked_move, staff):
+    """The booked move marked completed by staff; the mover payout attempt is sent (locmem)."""
+    from moving import services as moving_services
+
+    moving_services.complete(booked_move, staff)
+    booked_move.refresh_from_db()
+    return booked_move
+
+
+def move_payout_attempt(move):
+    from moving.models import MovePayoutAttempt
+
+    return MovePayoutAttempt.objects.filter(payout__move=move).order_by("-created_at", "-id").first()

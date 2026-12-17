@@ -1,4 +1,4 @@
-"""Swahili/English moving messages (Phase 7, US3). Mover messages are always in Swahili and never
+"""Swahili/English moving messages (Phase 7, US3/US4). Mover messages are always in Swahili and never
 carry anything about the landlord."""
 from django.utils import timezone
 
@@ -35,6 +35,9 @@ TEMPLATES = {
     },
     "move_cancelled_mover": {
         "sw": "Digital Dalali: KAZI #{id} ya {date} {window} imesitishwa. Usiende.",
+    },
+    "mover_payout": {
+        "sw": "Digital Dalali: Malipo ya KAZI #{id} {share} yametumwa kwa {wallet}. Asante.",
     },
     "move_expired": {
         "sw": "Digital Dalali: Bei ya gari la kuhamia ya {date} imepita muda wake. Omba tena kwenye app.",
@@ -76,14 +79,19 @@ def _note(text) -> str:
     return f" ({text})" if text else ""
 
 
-def render(kind: str, lang: str, *, move, refund_tsh=None, reason="") -> str:
-    lang = "sw" if kind in ("move_job", "move_cancelled_mover") else lang_or_default(lang)
+MOVER_KINDS = ("move_job", "move_cancelled_mover", "mover_payout")
+
+
+def render(kind: str, lang: str, *, move, refund_tsh=None, reason="", wallet="") -> str:
+    lang = "sw" if kind in MOVER_KINDS else lang_or_default(lang)
     ctx = {
         "id": move.pk,
         "size": SIZES[move.size][lang],
         "date": format_day(move.move_date, lang),
         "window": format_window(move.window),
         "price": format_tsh(move.price_tsh or 0),
+        "share": format_tsh(move.mover_share_tsh or 0),
+        "wallet": wallet,
         "expires": format_moment(move.quote_expires_at, lang) if move.quote_expires_at else "",
         "mover": move.mover.name if move.mover else "",
         "mover_phone": move.mover.phone if move.mover else "",

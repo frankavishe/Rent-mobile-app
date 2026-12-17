@@ -101,9 +101,7 @@ class Command(BaseCommand):
         from moving import services as moving_services
 
         candidates.append((moving_services, moving_models.MovePayment))
-        payout_attempts = getattr(moving_models, "MovePayoutAttempt", None)  # US4
-        if payout_attempts is not None:
-            candidates.append((moving_services, payout_attempts))
+        candidates.append((moving_services, moving_models.MovePayoutAttempt))
         for module, model in candidates:
             try:
                 found = model.objects.filter(request_id=request_id).first()
