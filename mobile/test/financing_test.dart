@@ -148,6 +148,64 @@ void main() {
     );
     expect(find.byKey(const ValueKey('deal-paid-by-lender')), findsOneWidget);
     expect(find.textContaining('Paid by Demo Lender'), findsOneWidget);
+    // The refund on a missed landlord signature goes to the lender, not the tenant (FR-025).
+    expect(find.textContaining('we return all the money to Demo Lender'), findsOneWidget);
+    expect(find.textContaining('you get all your money back'), findsNothing);
+  });
+
+  testWidgets('a tenant-paid deal still promises the tenant a refund', (tester) async {
+    await _pump(
+      tester,
+      deal: dealJson(
+        id: 7,
+        status: 'paid',
+        leaseStatus: 'tenant_signed',
+        payment: dealPaymentJson(status: 'succeeded'),
+        fundedBy: 'tenant',
+        landlordSignBy: '2026-12-20T09:00:00+03:00',
+      ),
+    );
+    expect(find.textContaining('you get all your money back'), findsOneWidget);
+  });
+
+  testWidgets('after signing the lease, Accept plan works without reopening the deal', (tester) async {
+    final fake = await _pump(
+      tester,
+      financing: financingJson(application: financingApplicationJson(status: 'approved')),
+    );
+    await _tap(tester, 'deal-sign');
+    await _tap(tester, 'lease-sign');
+    await tester.enterText(find.byKey(const ValueKey('sign-nida')), testNida);
+    await _tap(tester, 'sign-check-nida');
+    expect(find.byKey(const ValueKey('sign-verified-name')), findsOneWidget);
+    // Signing makes the plan acceptable on the server.
+    fake.byDeal[7] = financingJson(
+      application: financingApplicationJson(status: 'approved', canAccept: true),
+    );
+    await tester.enterText(find.byKey(const ValueKey('sign-code')), '123456');
+    await tester.pump();
+    await _tap(tester, 'sign-submit');
+    expect(find.textContaining('You signed the lease'), findsOneWidget);
+
+    await _tap(tester, 'financing-accept');
+    expect(find.byKey(const ValueKey('financing-sign-first')), findsNothing);
+    expect(fake.accepted, [9]);
+  });
+
+  testWidgets('pull to refresh on the deal also reloads the financing panel', (tester) async {
+    final fake = await _pump(
+      tester,
+      financing: financingJson(available: false, application: financingApplicationJson(status: 'sent')),
+    );
+    expect(find.byKey(const ValueKey('financing-sent')), findsOneWidget);
+
+    // The lender approves while the screen is open.
+    fake.byDeal[7] = financingJson(available: false, application: financingApplicationJson(status: 'approved'));
+    await tester.fling(find.byType(Scrollable).first, const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('financing-approved')), findsOneWidget);
+    expect(find.text('Offer from Demo Lender'), findsOneWidget);
   });
 
   testWidgets('the funded state of the panel', (tester) async {

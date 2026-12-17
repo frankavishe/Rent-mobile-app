@@ -1760,6 +1760,12 @@ abstract class AppLocalizations {
   /// **'The landlord signs by {when}. If they don\'t, you get all your money back.'**
   String dealPaidBody(String when);
 
+  /// No description provided for @dealPaidBodyLender.
+  ///
+  /// In en, this message translates to:
+  /// **'The landlord signs by {when}. If they don\'t, we return all the money to {lender}.'**
+  String dealPaidBodyLender(String when, String lender);
+
   /// No description provided for @dealClosedTitle.
   ///
   /// In en, this message translates to:

@@ -120,7 +120,7 @@ backend/
 │   ├── messages.py, serializers.py, views.py, urls.py, admin.py
 │   └── management/commands/simulate_lender.py
 ├── addons command                  # bills/management/commands/process_addons.py (calls all three)
-├── listings/management/commands/seed_demo.py   # settings, movers, saved meter, financing on
+├── listings/management/commands/seed_demo.py   # settings, movers, saved meter, financing on, second offered deal
 └── tests/
     ├── conftest.py                 # locmem bill-pay + lender backends; fixtures: bill_purchase, paid_purchase,
     │                               # mover, quoted_move, booked_move, financing_on, application, approved_application

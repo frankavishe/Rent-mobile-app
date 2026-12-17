@@ -955,6 +955,11 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String dealPaidBodyLender(String when, String lender) {
+    return 'Mwenye nyumba atasaini kabla ya $when. Asiposaini, tutarudisha pesa zote kwa $lender.';
+  }
+
+  @override
   String get dealClosedTitle => 'Chumba ni chako';
 
   @override

@@ -212,16 +212,16 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ## Phase 10: Polish & Cross-Cutting
 
-- [ ] T085 [P] Extend `backend/tests/test_privacy.py`: every bills/moving/financing serializer has no landlord fields, no listing id/location (move destination only as the request's own point), mover `move_job` SMS and lender submit payload contain no landlord data; deal serializers still hide landlord data with `funded_by`
-- [ ] T086 [P] Test `process_addons --now` runs all three processors and is idempotent, in `backend/tests/test_process_addons.py`
-- [ ] T087 Seed: `BillSettings`/`MovingSettings`/`FinancingSettings` (active, "Demo Lender", consent texts), two partner movers (Kirikuu; Kirikuu + Canter) with M-Pesa wallets, a saved LUKU meter "Nyumbani" for the demo tenant; update `backend/tests/test_seed_demo.py`, in `backend/listings/management/commands/seed_demo.py`
-- [ ] T088 [P] l10n check: every new key exists in both ARB files (`mobile/test/l10n_test.dart` passes), `flutter gen-l10n` clean
-- [ ] T089 Update `specs/007-add-on-services/contracts/api.md` for any shape that changed during implementation
-- [ ] T090 Update `CLAUDE.md` architecture sections for `bills/`, `moving/`, `financing/`, the callback handler list, `NotificationLog.subject`, deals signals and lender method, mobile `features/services|bills|moving|financing`, new test fakes, and the phase status line
-- [ ] T091 Run full `docker compose run --rm api pytest`, `flutter analyze`, `flutter test`
-- [ ] T092 Walk through quickstart §2, §4, §6 (API + admin) and record results in this file
-- [ ] T093 Walk through quickstart §3, §5, §7 on the emulator and record results
-- [ ] T094 Run `/speckit-analyze` again and fix any drift between spec, plan, contracts and code
+- [x] T085 [P] Extend `backend/tests/test_privacy.py`: every bills/moving/financing serializer has no landlord fields, no listing id/location (move destination only as the request's own point), mover `move_job` SMS and lender submit payload contain no landlord data; deal serializers still hide landlord data with `funded_by`
+- [x] T086 [P] Test `process_addons --now` runs all three processors and is idempotent, in `backend/tests/test_process_addons.py`
+- [x] T087 Seed: `BillSettings`/`MovingSettings`/`FinancingSettings` (active, "Demo Lender", consent texts), two partner movers (Kirikuu; Kirikuu + Canter) with M-Pesa wallets, a saved LUKU meter "Nyumbani" for the demo tenant and a second offered deal (no credit) so quickstart §6.5 and §6.6 each have a deal; `--reset` deletes financing applications and commissions first; update `backend/tests/test_seed_demo.py`, in `backend/listings/management/commands/seed_demo.py`
+- [x] T088 [P] l10n check: every new key exists in both ARB files (`mobile/test/l10n_test.dart` passes), `flutter gen-l10n` clean
+- [x] T089 Update `specs/007-add-on-services/contracts/api.md` for any shape that changed during implementation
+- [x] T090 Update `CLAUDE.md` architecture sections for `bills/`, `moving/`, `financing/`, the callback handler list, `NotificationLog.subject`, deals signals and lender method, mobile `features/services|bills|moving|financing`, new test fakes, and the phase status line
+- [x] T091 Run full `docker compose run --rm api pytest`, `flutter analyze`, `flutter test`
+- [x] T092 Walk through quickstart §2, §4, §6 (API + admin) and record results in quickstart.md ("Results (2026-12-17)")
+- [x] T093 Walk through quickstart §3, §5, §7 on the emulator and record results in quickstart.md
+- [x] T094 Run `/speckit-analyze` again and fix any drift between spec, plan, contracts and code (2026-12-17: no critical issues; F1/F2 text drift fixed; C1 = T093 still open)
 
 ---
 

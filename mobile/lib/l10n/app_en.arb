@@ -311,6 +311,8 @@
   "dealPaidTitle": "Waiting for the landlord to sign",
   "dealPaidBody": "The landlord signs by {when}. If they don't, you get all your money back.",
   "@dealPaidBody": {"placeholders": {"when": {"type": "String"}}},
+  "dealPaidBodyLender": "The landlord signs by {when}. If they don't, we return all the money to {lender}.",
+  "@dealPaidBodyLender": {"placeholders": {"when": {"type": "String"}, "lender": {"type": "String"}}},
   "dealClosedTitle": "The room is yours",
   "dealReference": "Reference: {reference}",
   "@dealReference": {"placeholders": {"reference": {"type": "String"}}},

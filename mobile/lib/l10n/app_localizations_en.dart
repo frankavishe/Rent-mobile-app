@@ -955,6 +955,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dealPaidBodyLender(String when, String lender) {
+    return 'The landlord signs by $when. If they don\'t, we return all the money to $lender.';
+  }
+
+  @override
   String get dealClosedTitle => 'The room is yours';
 
   @override
