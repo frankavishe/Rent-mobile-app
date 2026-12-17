@@ -8,6 +8,8 @@ import 'package:dalali/features/auth/models.dart';
 import 'package:dalali/features/bills/bills_repository.dart';
 import 'package:dalali/features/bills/models.dart' as bl;
 import 'package:dalali/features/favourites/favourites_repository.dart';
+import 'package:dalali/features/financing/financing_repository.dart';
+import 'package:dalali/features/financing/models.dart' as fin;
 import 'package:dalali/features/landlord_request/landlord_request_repository.dart';
 import 'package:dalali/features/landlord_request/models.dart';
 import 'package:dalali/features/listings/listings_repository.dart';
@@ -705,6 +707,8 @@ Map<String, dynamic> dealJson({
   String leaseStatus = 'draft',
   String? cancelReason,
   String? landlordSignBy,
+  String? fundedBy,
+  String lenderName = '',
 }) {
   final requested = status == 'requested';
   return {
@@ -741,6 +745,8 @@ Map<String, dynamic> dealJson({
     'refund': refund,
     'cancel_reason': cancelReason,
     'created_at': '2026-12-04T09:00:00+03:00',
+    'funded_by': fundedBy,
+    'lender_name': lenderName,
   };
 }
 
@@ -1322,5 +1328,103 @@ class FakeMovingRepository extends MovingRepository {
       m['can_cancel'] = true;
       m['mover'] = {'name': 'Juma Movers', 'phone': '+255765000111'};
     }
+  }
+}
+
+// --- Phase 7: rent-split financing ---
+
+const testLender = 'Demo Lender';
+
+/// `GET /me/deals/<id>/financing/` with an optional [application] (from [financingApplicationJson]).
+Map<String, dynamic> financingJson({
+  bool available = true,
+  int amount = 932500,
+  Map<String, dynamic>? application,
+}) => {
+  'available': available,
+  'lender_name': available || application != null ? testLender : '',
+  'consent_text': available
+      ? 'I agree that Digital Dalali shares my name and phone with $testLender. $testLender is the lender, not Digital Dalali.'
+      : '',
+  'consent_version': available ? 'v1' : '',
+  'amount_tsh': amount,
+  'application': application,
+};
+
+Map<String, dynamic> financingApplicationJson({
+  int id = 9,
+  String status = 'sent',
+  bool canAccept = false,
+  int amount = 932500,
+}) {
+  final hasPlan = const {'approved', 'accepted', 'funded'}.contains(status);
+  return {
+    'id': id,
+    'status': status,
+    'lender_name': testLender,
+    'amount_tsh': amount,
+    'plan': hasPlan ? {'instalments': 6, 'instalment_tsh': 175000, 'total_repayable_tsh': 1050000} : null,
+    'decision_reason': '',
+    'created_at': '2026-12-10T09:00:00+03:00',
+    'decided_at': hasPlan ? '2026-12-10T12:00:00+03:00' : null,
+    'funded_at': status == 'funded' ? '2026-12-11T09:00:00+03:00' : null,
+    'can_accept': canAccept,
+    'can_withdraw': const {'sent', 'approved', 'accepted'}.contains(status),
+  };
+}
+
+/// In-memory financing API keyed by deal id. Records every call.
+class FakeFinancingRepository extends FinancingRepository {
+  FakeFinancingRepository({Map<int, Map<String, dynamic>>? byDeal})
+    : byDeal = byDeal ?? {},
+      super(Dio());
+
+  final Map<int, Map<String, dynamic>> byDeal;
+  final List<(int, Map<String, dynamic>)> applied = [];
+  final List<int> accepted = [];
+  final List<int> withdrawn = [];
+  final List<String> langs = [];
+  ApiException? applyError;
+
+  Map<String, dynamic> _find(int dealId) =>
+      byDeal[dealId] ?? (throw ApiException('not_found', 'Not found.', 404));
+
+  @override
+  Future<fin.DealFinancing> forDeal(int dealId, {String lang = 'sw'}) async {
+    langs.add(lang);
+    return fin.DealFinancing.fromJson(_find(dealId));
+  }
+
+  @override
+  Future<fin.FinancingApplication> apply(int dealId, fin.FinancingRequest request) async {
+    if (applyError != null) throw applyError!;
+    applied.add((dealId, request.toJson()));
+    final app = financingApplicationJson();
+    byDeal[dealId] = {...financingJson(available: false), 'application': app};
+    return fin.FinancingApplication.fromJson(app);
+  }
+
+  Map<String, dynamic> _update(int applicationId, String status) {
+    for (final entry in byDeal.entries) {
+      final app = entry.value['application'] as Map<String, dynamic>?;
+      if (app != null && app['id'] == applicationId) {
+        final next = financingApplicationJson(id: applicationId, status: status);
+        byDeal[entry.key] = {...entry.value, 'application': next};
+        return next;
+      }
+    }
+    throw ApiException('not_found', 'Not found.', 404);
+  }
+
+  @override
+  Future<fin.FinancingApplication> accept(int applicationId) async {
+    accepted.add(applicationId);
+    return fin.FinancingApplication.fromJson(_update(applicationId, 'accepted'));
+  }
+
+  @override
+  Future<fin.FinancingApplication> withdraw(int applicationId) async {
+    withdrawn.add(applicationId);
+    return fin.FinancingApplication.fromJson(_update(applicationId, 'withdrawn'));
   }
 }

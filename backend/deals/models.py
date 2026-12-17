@@ -165,6 +165,7 @@ class DealPayment(models.Model):
         AIRTEL = "airtel", "Airtel Money"
         MIXX = "mixx", "Mixx by Yas"
         BANK = "bank", "Bank transfer"
+        LENDER = "lender", "Partner lender"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -177,6 +178,9 @@ class DealPayment(models.Model):
     method = models.CharField(max_length=6, choices=Method.choices)
     payer_phone = models.CharField(max_length=16, blank=True, help_text="E.164. Refunds go here.")
     bank_reference = models.CharField(max_length=32, blank=True)
+    payer_name = models.CharField(
+        max_length=80, blank=True, help_text="The partner lender's name on lender collects and refunds."
+    )
     request_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     provider_ref = models.CharField(max_length=64, blank=True)
     amount_tsh = models.PositiveIntegerField(validators=[MinValueValidator(1)])

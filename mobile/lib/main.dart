@@ -7,6 +7,7 @@ import 'core/preferences.dart';
 import 'features/deals/deals_providers.dart';
 import 'features/deals/take_room_button.dart';
 import 'features/favourites/favourite_heart.dart';
+import 'features/financing/financing_panel.dart';
 import 'features/landlord_request/request_fab.dart';
 import 'features/listings/detail_screen.dart';
 import 'features/listings/feed_screen.dart';
@@ -33,6 +34,8 @@ Future<void> main() async {
         viewingDetailActionProvider.overrideWithValue((viewing) => TakeRoomButton(viewing: viewing)),
         // Rent management plugs its section into My home (deals never imports rent).
         myHomeExtraProvider.overrideWithValue((_) => const RentSection()),
+        // Rent-split financing plugs its panel under a deal's payment options (deals never imports financing).
+        dealPaymentExtraProvider.overrideWithValue((deal) => FinancingPanel(deal: deal)),
       ],
       child: const DalaliApp(),
     ),
