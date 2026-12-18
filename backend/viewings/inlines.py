@@ -1,6 +1,9 @@
 """Admin inlines for the listing change page (imported by listings/admin.py)."""
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import ValidationError
+
+from . import services
 
 from .models import BlockedDate, VisitingWindow
 
@@ -13,13 +16,12 @@ class VisitingWindowFormSet(forms.BaseInlineFormSet):
             data = getattr(form, "cleaned_data", None)
             if not data or data.get("DELETE"):
                 continue
-            weekday, start, end = data.get("weekday"), data.get("start_time"), data.get("end_time")
-            if weekday is None or start is None or end is None:
-                continue
-            for other_day, other_start, other_end in windows:
-                if other_day == weekday and start < other_end and other_start < end:
-                    raise forms.ValidationError("Visiting windows on the same day must not overlap.")
-            windows.append((weekday, start, end))
+            windows.append((data.get("weekday"), data.get("start_time"), data.get("end_time")))
+        try:
+            # The rule lives in the service so the staff web applies the same one (R4b).
+            services.validate_windows(windows)
+        except ValidationError as exc:
+            raise forms.ValidationError(exc.messages[0]) from exc
 
 
 class VisitingWindowInline(admin.TabularInline):

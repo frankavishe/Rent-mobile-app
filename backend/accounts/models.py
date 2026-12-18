@@ -61,9 +61,10 @@ class OTPCode(models.Model):
         CONSENT = "consent", "Landlord consent"
         LEASE = "lease", "Lease signature"
         MANAGEMENT = "management", "Management agreement"
+        STAFF_LOGIN = "staff_login", "Staff sign-in"
 
     phone = models.CharField(max_length=16, db_index=True)
-    purpose = models.CharField(max_length=10, choices=Purpose.choices, default=Purpose.LOGIN)
+    purpose = models.CharField(max_length=16, choices=Purpose.choices, default=Purpose.LOGIN)
     # For consent codes: the LandlordRequest id; for lease codes: the deals.Lease id; for
     # management codes: the rent.ManagedTenancy id. Scoping by subject means a code for one
     # request, lease or tenancy can't confirm another.

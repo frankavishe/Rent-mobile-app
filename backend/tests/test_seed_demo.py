@@ -144,3 +144,23 @@ def test_seed_demo_addons_and_reset():
     assert MoverPartner.objects.count() == 2 and SavedAccount.objects.count() == 1
     assert Deal.objects.filter(status="offered").count() == 2
     assert counts() == {"verified": 19, "draft": 3, "rented": 2}
+
+
+def assert_staff_web_user():
+    user = User.objects.get(phone="+255711000001")
+    assert user.is_staff and user.is_active and not user.is_superuser
+    assert user.role == User.Role.STAFF
+    assert user.full_name == "Demo Staff"
+    assert not user.has_usable_password()
+
+
+def test_seed_demo_creates_staff_web_user_and_reset_keeps_it():
+    call_command("seed_demo")
+    assert_staff_web_user()
+    pk = User.objects.get(phone="+255711000001").pk
+    User.objects.filter(pk=pk).update(is_staff=False)
+    call_command("seed_demo")  # data exists: the staff user is still restored
+    assert_staff_web_user()
+    call_command("seed_demo", reset=True)
+    assert_staff_web_user()
+    assert User.objects.get(phone="+255711000001").pk == pk

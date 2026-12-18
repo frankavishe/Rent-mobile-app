@@ -22,6 +22,8 @@ from viewings.models import ViewingBooking, ViewingSettings, VisitingWindow
 SEED_TAG = "seed_demo"
 SEED_TENANT_PHONE = "+255700000097"
 SEED_STAFF_PHONE = "+255700000099"
+# Phase 8: the staff web sign-in account (phone + OTP, no password).
+SEED_STAFF_WEB_PHONE = "+255711000001"
 SEED_SCOUT_PHONE = "+255711000002"
 # Own number so demo requests never use up a real user's daily request limit.
 SEED_REQUESTER_PHONE = "+255700000098"
@@ -97,6 +99,8 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, reset=False, seed=7, **options):
         rng = random.Random(seed)
+        # Created even when the rest of the demo data already exists, and never deleted by --reset.
+        self.seed_staff_web_user()
         demo_landlords = Landlord.objects.filter(notes=SEED_TAG)
         # Requests that already have a scout visit own a listing (PROTECT); they were made by hand, so keep them.
         demo_requests = LandlordRequest.objects.filter(
@@ -232,6 +236,19 @@ class Command(BaseCommand):
         self.stdout.write(self.style.WARNING(
             f"The two offered deals expire in {hours} h: run the financing walk-through before then or reseed."
         ))
+
+    def seed_staff_web_user(self):
+        user = User.objects.filter(phone=SEED_STAFF_WEB_PHONE).first()
+        if user is None:
+            user = User.objects.create_user(
+                SEED_STAFF_WEB_PHONE, full_name="Demo Staff", role=User.Role.STAFF, is_staff=True
+            )
+        else:
+            user.full_name = user.full_name or "Demo Staff"
+            user.role, user.is_staff, user.is_active = User.Role.STAFF, True, True
+            user.save(update_fields=["full_name", "role", "is_staff", "is_active"])
+        self.stdout.write(f"Staff web sign-in: {SEED_STAFF_WEB_PHONE} (code in the api logs).")
+        return user
 
     def seed_scouting(self) -> int:
         """Demo scout, demo requester, the payout settings row and landlord requests. Returns the assigned count."""

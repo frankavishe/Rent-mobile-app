@@ -128,7 +128,7 @@ web/
 │   ├── [locale]/print/signs/[id]/          # A4 print page (no shell)
 │   ├── api/auth/{request,verify,refresh,logout}/route.ts
 │   └── api/staff/[...path]/route.ts        # proxy (JSON, multipart, file streams)
-├── middleware.ts                            # session gate + locale
+├── proxy.ts                                 # session gate + locale (Next 16's middleware)
 ├── lib/ (api.ts, session.ts, money.ts, time.ts, query.ts)
 ├── components/ (data-table, action-dialog, status-chip, map-pin, media-upload, …)
 ├── messages/en.json, messages/sw.json
