@@ -87,6 +87,8 @@ def translate(exc, obj=None):
         return StaffApiError("That code is not right.", exc.code)
 
     # scouting (plain exceptions)
+    if isinstance(exc, scouting.NotScout):
+        return StaffApiError(exc.detail, exc.code, 400)
     if isinstance(exc, scouting.VisitRejected):
         return StaffApiError(exc.detail if hasattr(exc, "detail") else str(exc), exc.code)
     if isinstance(exc, scouting.RequestRateLimited):

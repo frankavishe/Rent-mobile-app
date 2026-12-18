@@ -38,7 +38,7 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `people/users/` | filters `role`, `is_staff`, `is_active`; search phone or name; ordering `date_joined`, `full_name` |
+| GET | `people/users/` | filters `role`, `is_staff`, `is_active`; search phone or name; ordering `date_joined`, `full_name`. Rows `{id, phone, full_name, role, is_staff, is_active, date_joined}`. Live since US2 (the scout select uses `?role=scout&is_active=true`) |
 | GET | `people/users/<id>/` | |
 | PATCH | `people/users/<id>/` | `{role?, is_staff?, is_active?, full_name?}`. Removing the scout role releases assignments (existing signal). A staff member can't remove their own staff access (400 `action_refused`). Audited `people.update` with changes |
 | POST | `people/users/` | `{phone, full_name, role, is_staff}` creates a user (as the admin "add" did; it never happens through login). 400 `invalid_phone`, 409 `conflict` if the phone exists |
@@ -70,19 +70,19 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `scouting/requests/` | filters `status`, `assigned_scout`, `possible_duplicate`; search contact phone |
-| GET | `scouting/requests/<id>/` | includes the pin and requester |
-| POST | `scouting/requests/<id>/assign/` | `{scout}` → `assign_scout`; 400 `not_scout`; 409 on a closed or submitted request |
-| POST | `scouting/requests/<id>/close-rejected/` | **R** → `close_as_rejected` |
-| GET | `scouting/visits/` | filters `status`, `scout`, `mismatch`; ordering `submitted_at` |
-| GET | `scouting/visits/<id>/` | media, checklist, `distance_m`, `mismatch`, consent (`method`, `verified_at`, `slip_available`) |
-| POST | `scouting/visits/<id>/approve/` | `approve_visit` |
+| GET | `scouting/requests/` | filters `status`, `assigned_scout`, `possible_duplicate`, `closed`; search contact phone, requester phone, note; ordering `created_at`, `assigned_at` |
+| GET | `scouting/requests/<id>/` | `pin {lat,lng}`, `requester {id, full_name, phone}`, `contact_phone`, `assigned_scout`, `visit_id`, `allowed_actions` (`assign`, `close_rejected`) |
+| POST | `scouting/requests/<id>/assign/` | `{scout}` → `assign_scout`; 400 `not_scout` (not an active scout, or no such user); 409 `conflict` on a closed or past-`assigned` request |
+| POST | `scouting/requests/<id>/close-rejected/` | **R** → `close_as_rejected`; 409 on an approved or already closed request |
+| GET | `scouting/visits/` | filters `status`, `scout`, `mismatch`; search contact phone, scout phone, listing title; ordering `received_at`, `distance_m` |
+| GET | `scouting/visits/<id>/` | `media`, `pin`, `capture_point`, `capture_accuracy_m`, `captured_at`, `distance_m`, `mismatch`/`location_mismatch`, `match_radius_m`, `mismatch_explanation`, `checklist` (the captured listing fields + landlord name), consent (`consent_id`, `method`, `collected_at`, `verified_at`, `slip_available`, `needs_confirmation`), `allowed_actions` (`approve`, `reject`, `confirm_consent`) |
+| POST | `scouting/visits/<id>/approve/` | `approve_visit`; 409 if not submitted (or the consent slip is unconfirmed) |
 | POST | `scouting/visits/<id>/reject/` | **R** → `reject_visit` |
-| POST | `scouting/consents/<id>/confirm/` | `confirm_manual_consent` |
-| GET | `scouting/consents/<id>/slip/` | streams the image; `Cache-Control: no-store, private`; 404 if there is no slip |
-| GET | `scouting/payouts/` | filters `status`, `scout` |
-| POST | `scouting/payouts/mark-paid/` | `{"ids": [..]}` → `mark_paid(entries, staff)` (bulk, one audit row per payout) |
-| POST | `scouting/payouts/<id>/revert/` | **R** → `revert_payout` |
+| POST | `scouting/consents/<id>/confirm/` | `confirm_manual_consent`; audited on the consent; the response is the visit detail |
+| GET | `scouting/consents/<id>/slip/` | streams the image; `Cache-Control: no-store, private`, `X-Content-Type-Options: nosniff`, `Content-Disposition: inline`; 404 if there is no slip |
+| GET | `scouting/payouts/` | filters `status`, `scout`; search scout phone/name, listing title; ordering `created_at`, `paid_at`, `amount_tsh` |
+| POST | `scouting/payouts/mark-paid/` | `{"ids": [..]}` (1–100) → `mark_paid(entries, staff)`; one audit row per payout that changed. → `{"updated": [payout…], "skipped": [ids not pending or not found]}`; `X-Staff-Action` lists the audit ids comma-separated |
+| POST | `scouting/payouts/<id>/revert/` | **R** → `revert_payout`; 409 if not paid |
 
 ## Viewings
 

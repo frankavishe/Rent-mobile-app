@@ -274,24 +274,24 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 **Independent Test**: quickstart §4.
 
-- [ ] T065 [US2] Move the assignment rule from `LandlordRequestAdmin.save_model` into `scouting.services.assign_scout(landlord_request, scout, staff)` in `backend/scouting/services.py`:
+- [X] T065 [US2] Move the assignment rule from `LandlordRequestAdmin.save_model` into `scouting.services.assign_scout(landlord_request, scout, staff)` in `backend/scouting/services.py`:
   - a non-scout → `NotScout` (`code="not_scout"`);
   - a request not in `new`/`assigned` → wrong-state error;
   - sets `assigned_scout`, stamps `assigned_at` and sets status `assigned`.
 
   Make the admin's `save_model` call it in `backend/scouting/admin.py`.
-- [ ] T066 [P] [US2] Create the serializers in `backend/staff/serializers/scouting.py`:
+- [X] T066 [P] [US2] Create the serializers in `backend/staff/serializers/scouting.py`:
   - `LandlordRequestSerializer` (pin, requester, contact phone, status, duplicate flag);
   - `ScoutVisitListSerializer`;
   - `ScoutVisitDetailSerializer` (media, checklist, capture location, `distance_m`, `mismatch`, consent `{method, verified_at, slip_available, consent_id}`, `allowed_actions`);
   - `ScoutPayoutSerializer`.
-- [ ] T067 [US2] Create the views in `backend/staff/views/scouting.py`, routed per contracts/api.md:
+- [X] T067 [US2] Create the views in `backend/staff/views/scouting.py`, routed per contracts/api.md:
   - request list/detail, `assign/` (→ `assign_scout`), `close-rejected/` (reason → `close_as_rejected`);
   - visit list/detail, `approve/` (→ `approve_visit(visit, request.user)`), `reject/` (reason → `reject_visit`);
   - consent `confirm/` (→ `confirm_manual_consent`);
   - consent `slip/`: a `FileResponse` from `storage.private_storage` with `Cache-Control: no-store, private`, `X-Content-Type-Options: nosniff` and `Content-Disposition: inline`; 404 without a slip;
   - payouts list, `mark-paid/` (`{"ids": [...]}` → `mark_paid(entries, staff)`, one audit row per payout), and `<id>/revert/` (reason → `revert_payout`).
-- [ ] T068 [P] [US2] Test in `backend/tests/test_staff_scouting.py`:
+- [X] T068 [P] [US2] Test in `backend/tests/test_staff_scouting.py`:
   - assigning a scout works and a non-scout → `not_scout`;
   - close without a reason → `reason_required`;
   - approve verifies the listing, creates the payout and writes the audit row;
@@ -300,20 +300,20 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - mark-paid in bulk writes N audit rows;
   - revert needs a reason;
   - approving the same visit twice concurrently → the second gets 409.
-- [ ] T069 [P] [US2] Extend `backend/tests/test_scouting_requests.py` to cover `assign_scout` through the admin (same behaviour as before)
-- [ ] T070 [P] [US2] Create the landlord requests pages `web/app/[locale]/(staff)/scouting/requests/page.tsx` and `scouting/requests/[id]/page.tsx` (read-only map pin; an assign dialog with a scout select listing `role=scout` users; close-rejected with a reason)
-- [ ] T071 [US2] Create the visit review `web/app/[locale]/(staff)/scouting/visits/page.tsx` and `scouting/visits/[id]/page.tsx`:
+- [X] T069 [P] [US2] Extend `backend/tests/test_scouting_requests.py` to cover `assign_scout` through the admin (same behaviour as before)
+- [X] T070 [P] [US2] Create the landlord requests pages `web/app/[locale]/(staff)/scouting/requests/page.tsx` and `scouting/requests/[id]/page.tsx` (read-only map pin; an assign dialog with a scout select listing `role=scout` users; close-rejected with a reason)
+- [X] T071 [US2] Create the visit review `web/app/[locale]/(staff)/scouting/visits/page.tsx` and `scouting/visits/[id]/page.tsx`:
   - media gallery;
   - `MapPin` read-only with the landlord pin and the capture point;
   - distance and mismatch badge;
   - checklist;
   - consent card with a slip viewer `<img src="/api/staff/scouting/consents/<id>/slip/">` and "Confirm consent slip";
   - Approve, and Reject (reason).
-- [ ] T072 [P] [US2] Create the scout payouts page `web/app/[locale]/(staff)/scouting/payouts/page.tsx` (DataTable with row selection → "Mark paid"; a revert dialog with a reason)
-- [ ] T073 [P] [US2] Add the scouting message keys to `web/messages/en.json` and `web/messages/sw.json`, and the MSW handlers to `web/tests/msw/handlers.ts`
-- [ ] T074 [P] [US2] Test the visit review in `web/tests/visit-review.test.tsx` (the slip uses the proxy path; reject requires a reason; approve updates the status)
-- [ ] T075 [P] [US2] Test the payouts page in `web/tests/scout-payouts.test.tsx` (bulk selection sends ids; revert requires a reason)
-- [ ] T076 [US2] Run quickstart §4 and record the results in `specs/008-staff-web/quickstart.md`
+- [X] T072 [P] [US2] Create the scout payouts page `web/app/[locale]/(staff)/scouting/payouts/page.tsx` (DataTable with row selection → "Mark paid"; a revert dialog with a reason)
+- [X] T073 [P] [US2] Add the scouting message keys to `web/messages/en.json` and `web/messages/sw.json`, and the MSW handlers to `web/tests/msw/handlers.ts`
+- [X] T074 [P] [US2] Test the visit review in `web/tests/visit-review.test.tsx` (the slip uses the proxy path; reject requires a reason; approve updates the status)
+- [X] T075 [P] [US2] Test the payouts page in `web/tests/scout-payouts.test.tsx` (bulk selection sends ids; revert requires a reason)
+- [X] T076 [US2] Run quickstart §4 and record the results in `specs/008-staff-web/quickstart.md`
 
 ---
 

@@ -6,7 +6,6 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
-from django.utils import timezone
 from django.utils.html import format_html
 
 from listings.admin import DAR_MAP
@@ -66,9 +65,15 @@ class LandlordRequestAdmin(GISModelAdmin):
 
     def save_model(self, request, obj, form, change):
         if "assigned_scout" in form.changed_data and obj.assigned_scout_id:
-            obj.assigned_at = timezone.now()
-            if obj.status == LandlordRequest.Status.NEW:
-                obj.status = LandlordRequest.Status.ASSIGNED
+            try:
+                services.assign_scout(obj, obj.assigned_scout, request.user)
+            except (services.NotScout, services.ReviewRefused) as exc:
+                # Keep the stored assignee; the other field edits still save.
+                stored = LandlordRequest.objects.filter(pk=obj.pk).values_list(
+                    "assigned_scout_id", flat=True
+                ).first()
+                obj.assigned_scout_id = stored
+                self.message_user(request, f"Scout not assigned: {exc}", messages.ERROR)
         super().save_model(request, obj, form, change)
 
     @admin.action(description="Close as rejected (with a reason)")

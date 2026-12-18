@@ -11,6 +11,8 @@ type CountKey = Exclude<keyof Dashboard, "by_app">;
 /** Where each card leads. Cards for areas without screens yet show the count only. */
 export const CARD_LINKS: Partial<Record<CountKey, string>> = {
   listings_draft: "/listings?status=draft",
+  visits_submitted: "/scouting/visits?status=submitted",
+  requests_new: "/scouting/requests?status=new",
 };
 
 const GROUPS: { key: string; cards: CountKey[] }[] = [

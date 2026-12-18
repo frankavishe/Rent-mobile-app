@@ -42,6 +42,44 @@ def create_request(user, *, lat, lng, contact_phone=None, listing_type="", note=
     )
 
 
+class NotScout(Exception):
+    """The chosen user is not an active scout (400 `not_scout`)."""
+
+    code = "not_scout"
+
+    def __init__(self, detail="Choose an active scout."):
+        super().__init__(detail)
+        self.detail = detail
+
+
+ASSIGNABLE_STATUSES = ("new", "assigned")
+
+
+def assign_scout(landlord_request, scout, staff):
+    """Staff assign (or reassign) a scout to an open `new`/`assigned` request.
+
+    Raises NotScout, or ReviewRefused when the request is closed or past assignment. The passed
+    instance is updated in place too, so a caller that saves it (the admin) keeps the new state.
+    """
+    from django.db import transaction
+
+    if scout is None or getattr(scout, "role", None) != "scout" or not scout.is_active:
+        raise NotScout()
+    with transaction.atomic():
+        locked = LandlordRequest.objects.select_for_update().get(pk=landlord_request.pk)
+        if locked.closed or locked.status not in ASSIGNABLE_STATUSES:
+            raise ReviewRefused(
+                f"Only open new or assigned requests can be assigned (this one is {locked.status})."
+            )
+        locked.assigned_scout = scout
+        locked.assigned_at = timezone.now()
+        locked.status = LandlordRequest.Status.ASSIGNED
+        locked.save(update_fields=["assigned_scout", "assigned_at", "status", "updated_at"])
+    for field in ("assigned_scout", "assigned_at", "status", "updated_at"):
+        setattr(landlord_request, field, getattr(locked, field))
+    return landlord_request
+
+
 def close_as_rejected(landlord_request, reason):
     """Staff close a request (e.g. landlord withdrew); it accepts no more visits (T049).
 

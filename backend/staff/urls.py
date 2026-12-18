@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import auth_views
-from .views import audit, dashboard, listings, meta
+from .views import audit, dashboard, listings, meta, people, scouting
 
 urlpatterns = [
     path("auth/otp/request/", auth_views.OtpRequestView.as_view(), name="staff-otp-request"),
@@ -12,4 +12,6 @@ urlpatterns = [
     path("dashboard/", dashboard.DashboardView.as_view(), name="staff-dashboard"),
     path("audit/", audit.AuditListView.as_view(), name="staff-audit"),
     *listings.urlpatterns,
+    *scouting.urlpatterns,
+    *people.urlpatterns,
 ]

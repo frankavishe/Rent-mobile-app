@@ -13,5 +13,13 @@ export const NAV: NavGroup[] = [
       { key: "favourites", href: "/listings/favourites" },
     ],
   },
+  {
+    key: "scouting",
+    items: [
+      { key: "landlordRequests", href: "/scouting/requests" },
+      { key: "scoutVisits", href: "/scouting/visits" },
+      { key: "scoutPayouts", href: "/scouting/payouts" },
+    ],
+  },
   { key: "audit", items: [{ key: "audit", href: "/audit" }] },
 ];

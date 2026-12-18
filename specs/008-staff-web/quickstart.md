@@ -165,3 +165,21 @@ Automated: the full backend suite passes (`pytest`, including `test_staff_auth`,
 | 3.7 | Pass: the audit trail for the listing shows `listings.media_add`, `mark_verified`, `windows`, `blocked_dates` and `create_sign` with the demo staff user as the actor |
 
 Still to do by hand in a browser: the §3 form walk-through (map pin, two photos, a video with and without a poster) on a desktop and a phone width.
+
+### 2026-12-18 — US2 scouting (M4), Claude Code, local docker compose
+
+Automated: the full backend suite passes, including the new `test_staff_scouting.py` (18 tests, with a `transaction=True` race where two approvals of one visit give 200 + 409, one payout and one audit row) and the `assign_scout` admin tests in `test_scouting_requests.py`. Web: `npm run lint` (0 errors, the same 2 intended warnings), `npm run typecheck`, `npm test` (12 files, 58 tests, adding `visit-review` and `scout-payouts`) and `npm run build` pass. `docker compose up -d --build web` serves the scouting pages.
+
+§4 was driven over HTTP against the running stack (a script, with the API on :8000 and the web BFF on :3000 using the demo staff session cookies), on the dev database's request #112 (assigned to the demo scout):
+
+| # | Result |
+|---|---|
+| 4.1 | Pass: the demo scout submitted a visit with a video, poster, photo and a paper consent slip |
+| 4.2 | Pass: the visit detail has 2 media, the pin and capture point, 33 m (no mismatch) and the checklist. The slip streams with `no-store, private` from the API, 401 without a token, and through the web proxy (`/api/staff/scouting/consents/<id>/slip`), which is the `img` src on the rendered page. `/en` and `/sw` scouting pages render 200 |
+| 4.3 | Pass: reject with no reason → 400 `reason_required`; with a reason → rejected and the scout's assignment shows it. After a resubmit (new slip), approve → 409 until **Confirm consent slip**, then approve → the listing is verified with the scout as `verified_scout`, and a pending payout exists |
+| 4.4 | Pass: bulk mark paid → `updated` holds the payout; revert with no reason → 400 `reason_required` |
+| 4.5 | Pass: assigning a new request to the demo tenant → 400 `not_scout`; to the demo scout → assigned |
+| audit | Pass: the visit's history has `scouting.reject` and `scouting.approve` by the demo staff user |
+
+Still to do by hand in a browser: the leaflet map with both markers, the media gallery and the dialogs on a desktop and a phone width (covered in the web tests with the map mocked).
+

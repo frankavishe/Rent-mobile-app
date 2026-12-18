@@ -12,9 +12,9 @@ All pages sit under `/{locale}/` (`en` default, `sw`). Every page except `login`
 | `listings/landlords`, `listings/landlords/[id]` | Landlords + payout account | `listings/landlords/**` |
 | `listings/neighbourhoods` | Neighbourhoods (inline edit) | `listings/neighbourhoods/**` |
 | `listings/favourites` | Read-only list | `listings/favourites/` |
-| `scouting/requests`, `scouting/requests/[id]` | Assign, close | `scouting/requests/**` |
-| `scouting/visits`, `scouting/visits/[id]` | Review: media, map (pin vs capture), checklist, consent slip; approve/reject/confirm | `scouting/visits/**`, `scouting/consents/**` |
-| `scouting/payouts` | Bulk mark paid, revert | `scouting/payouts/**` |
+| `scouting/requests`, `scouting/requests/[id]` | List (status, scout, duplicate filters); detail with a read-only pin map; assign dialog (active scouts only); close rejected (R) | `scouting/requests/**`, `people/users/?role=scout&is_active=true` |
+| `scouting/visits`, `scouting/visits/[id]` | Review: media, map (pin vs capture), distance + mismatch/mocked badges, checklist, consent slip (`<img src="/api/staff/scouting/consents/<id>/slip">` through the proxy); approve, reject (R), confirm consent slip | `scouting/visits/**`, `scouting/consents/**` |
+| `scouting/payouts` | Row selection (pending only) → bulk mark paid; revert (R) per paid row | `scouting/payouts/**` |
 | `viewings`, `viewings/[id]` | Bookings; outcome actions | `viewings/bookings/**` |
 | `viewings/messages` | Message log; resend | `viewings/messages/**` |
 | `deposits`, `deposits/[id]`, `deposits/attempts` | Deposits; attempts (+Sim) | `deposits/**` |

@@ -168,3 +168,104 @@ export type Favourite = {
   listing_title: string;
   created_at: string;
 };
+
+export type UserBrief = { id: number; full_name: string };
+
+export type PersonRow = {
+  id: number;
+  phone: string;
+  full_name: string;
+  role: "tenant" | "scout" | "staff" | "mover";
+  is_staff: boolean;
+  is_active: boolean;
+  date_joined: string;
+};
+
+export type RequestStatus = "new" | "assigned" | "visited" | "submitted" | "approved" | "rejected";
+
+export type LandlordRequest = {
+  id: number;
+  status: RequestStatus;
+  pin: LatLng;
+  requester: { id: number; full_name: string; phone: string };
+  contact_phone: string;
+  listing_type: string;
+  note: string;
+  assigned_scout: UserBrief | null;
+  assigned_at: string | null;
+  possible_duplicate: boolean;
+  closed: boolean;
+  rejection_reason: string;
+  visit_id: number | null;
+  allowed_actions: string[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type VisitStatus = "submitted" | "approved" | "rejected";
+
+export type ScoutVisitRow = {
+  id: number;
+  request_id: number;
+  scout: UserBrief;
+  listing: { id: number; title: string; status: ListingStatus };
+  status: VisitStatus;
+  distance_m: number;
+  location_mismatch: boolean;
+  is_mocked_location: boolean;
+  consent_method: "sms" | "manual" | null;
+  received_at: string;
+};
+
+export type VisitConsent = {
+  consent_id: number;
+  method: "sms" | "manual";
+  collected_at: string;
+  collected_by: UserBrief | null;
+  verified_at: string | null;
+  confirmed_by: UserBrief | null;
+  slip_available: boolean;
+  needs_confirmation: boolean;
+};
+
+export type ScoutVisitDetail = ScoutVisitRow & {
+  media: Media[];
+  pin: LatLng;
+  capture_point: LatLng;
+  capture_accuracy_m: number;
+  captured_at: string;
+  mismatch_explanation: string;
+  match_radius_m: number;
+  checklist: {
+    title: string;
+    description: string;
+    listing_type: string;
+    neighbourhood: string | null;
+    rent_tsh: number;
+    advance_months: number;
+    luku_meter: string;
+    water_source: string;
+    water_tank: boolean;
+    amenities: string[];
+    landmark: string;
+    landlord_name: string;
+  };
+  consent: VisitConsent | null;
+  reviewed_by: UserBrief | null;
+  reviewed_at: string | null;
+  rejection_reason: string;
+  allowed_actions: string[];
+};
+
+export type ScoutPayout = {
+  id: number;
+  scout: UserBrief;
+  listing: { id: number; title: string; status: ListingStatus };
+  amount_tsh: number;
+  status: "pending" | "paid";
+  created_at: string;
+  paid_at: string | null;
+  paid_by: UserBrief | null;
+  reverted_reason: string;
+  allowed_actions: string[];
+};
