@@ -779,3 +779,57 @@ def approved_application(sent_application):
     decide(sent_application)
     sent_application.refresh_from_db()
     return sent_application
+
+
+# --- Phase 8: staff web ------------------------------------------------------------------------
+
+STAFF_PHONE = "+255711000001"
+
+
+@pytest.fixture
+def staff_user(db):
+    """An active staff member who is not a superuser (the staff web's normal user)."""
+    return User.objects.create_user(
+        STAFF_PHONE, full_name="Demo Staff", role=User.Role.STAFF, is_staff=True
+    )
+
+
+def staff_token(user):
+    from staff.tokens import StaffRefreshToken
+
+    return str(StaffRefreshToken.for_user(user).access_token)
+
+
+@pytest.fixture
+def staff_client(staff_user):
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {staff_token(staff_user)}")
+    return client
+
+
+@pytest.fixture
+def app_token_client():
+    """`app_token_client(user)`: an APIClient carrying a normal (tenant-app) JWT for `user`."""
+    from rest_framework_simplejwt.tokens import RefreshToken
+
+    def _make(user):
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {RefreshToken.for_user(user).access_token}")
+        return client
+
+    return _make
+
+
+@pytest.fixture
+def superuser(db):
+    return User.objects.create_superuser("+255711000009", full_name="Super User")
+
+
+def staff_post(client, path, data=None, fmt="json"):
+    """POST to `/api/v1/staff/<path>` and return (response, the new StaffAction or None)."""
+    from staff.models import StaffAction
+
+    last = StaffAction.objects.order_by("-id").values_list("id", flat=True).first() or 0
+    response = client.post(f"/api/v1/staff/{path}", data or {}, format=fmt)
+    action = StaffAction.objects.filter(id__gt=last).order_by("-id").first()
+    return response, action

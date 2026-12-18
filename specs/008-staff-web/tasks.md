@@ -60,14 +60,14 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the Django app `staff` with `__init__.py`, `apps.py` (`StaffConfig`, name `staff`), `models.py`, `urls.py`, `migrations/__init__.py`, and empty packages `serializers/` and `views/` in `backend/staff/`; add `"staff"` to `INSTALLED_APPS` in `backend/config/settings.py`
-- [ ] T002 Mount `path("api/v1/staff/", include("staff.urls"))` before the other `api/v1/` includes in `backend/config/urls.py`
-- [ ] T003 Add settings `STAFF_ACCESS_TOKEN_LIFETIME = timedelta(minutes=env.int("STAFF_ACCESS_MINUTES", 15))` and `STAFF_REFRESH_TOKEN_LIFETIME = timedelta(hours=env.int("STAFF_REFRESH_HOURS", 12))` in `backend/config/settings.py`, and document `STAFF_ACCESS_MINUTES=15`, `STAFF_REFRESH_HOURS=12`, `API_INTERNAL_URL=http://api:8000` and `COOKIE_SECURE=false` in `.env.example`
-- [ ] T004 Scaffold the Next.js app in `web/` (App Router, TypeScript `strict: true`, ESLint, Tailwind, `src`-less layout, import alias `@/*`) and add the dependencies `next-intl`, `@tanstack/react-query`, `@tanstack/react-table`, `react-hook-form`, `zod`, `@hookform/resolvers`, `leaflet`, `react-leaflet`, and the dev dependencies `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`, `@types/leaflet` in `web/package.json`
-- [ ] T005 Initialise shadcn/ui (`components.json`, `web/components/ui/` with button, input, label, dialog, sheet, select, checkbox, textarea, table, badge, card, dropdown-menu, toast/sonner, tabs, form) and Tailwind theme tokens in `web/app/globals.css`
-- [ ] T006 Add scripts `dev`, `build`, `start`, `lint` (`next lint`), `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `e2e` (`playwright test`) to `web/package.json`; add `web/vitest.config.ts` (jsdom, setup file `web/tests/setup.ts` with jest-dom + MSW server) and `web/playwright.config.ts` (baseURL `http://localhost:3000`)
-- [ ] T007 Set `output: "standalone"` in `web/next.config.ts`, wired to next-intl's plugin; add `web/Dockerfile` (multi-stage on `node:24-alpine`: deps → build → runner with `node server.js` on port 3000) and `web/.dockerignore`
-- [ ] T008 Add the `web` service to `docker-compose.yml` (`build: ./web`, `ports: "3000:3000"`, `environment: API_INTERNAL_URL=http://api:8000, COOKIE_SECURE=false`, `depends_on: [api]`)
+- [X] T001 Create the Django app `staff` with `__init__.py`, `apps.py` (`StaffConfig`, name `staff`), `models.py`, `urls.py`, `migrations/__init__.py`, and empty packages `serializers/` and `views/` in `backend/staff/`; add `"staff"` to `INSTALLED_APPS` in `backend/config/settings.py`
+- [X] T002 Mount `path("api/v1/staff/", include("staff.urls"))` before the other `api/v1/` includes in `backend/config/urls.py`
+- [X] T003 Add settings `STAFF_ACCESS_TOKEN_LIFETIME = timedelta(minutes=env.int("STAFF_ACCESS_MINUTES", 15))` and `STAFF_REFRESH_TOKEN_LIFETIME = timedelta(hours=env.int("STAFF_REFRESH_HOURS", 12))` in `backend/config/settings.py`, and document `STAFF_ACCESS_MINUTES=15`, `STAFF_REFRESH_HOURS=12`, `API_INTERNAL_URL=http://api:8000` and `COOKIE_SECURE=false` in `.env.example`
+- [X] T004 Scaffold the Next.js app in `web/` (App Router, TypeScript `strict: true`, ESLint, Tailwind, `src`-less layout, import alias `@/*`) and add the dependencies `next-intl`, `@tanstack/react-query`, `@tanstack/react-table`, `react-hook-form`, `zod`, `@hookform/resolvers`, `leaflet`, `react-leaflet`, and the dev dependencies `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`, `@types/leaflet` in `web/package.json`
+- [X] T005 Initialise shadcn/ui (`components.json`, `web/components/ui/` with button, input, label, dialog, sheet, select, checkbox, textarea, table, badge, card, dropdown-menu, toast/sonner, tabs, form) and Tailwind theme tokens in `web/app/globals.css`
+- [X] T006 Add scripts `dev`, `build`, `start`, `lint` (`next lint`), `typecheck` (`tsc --noEmit`), `test` (`vitest run`), `e2e` (`playwright test`) to `web/package.json`; add `web/vitest.config.ts` (jsdom, setup file `web/tests/setup.ts` with jest-dom + MSW server) and `web/playwright.config.ts` (baseURL `http://localhost:3000`)
+- [X] T007 Set `output: "standalone"` in `web/next.config.ts`, wired to next-intl's plugin; add `web/Dockerfile` (multi-stage on `node:24-alpine`: deps → build → runner with `node server.js` on port 3000) and `web/.dockerignore`
+- [X] T008 Add the `web` service to `docker-compose.yml` (`build: ./web`, `ports: "3000:3000"`, `environment: API_INTERNAL_URL=http://api:8000, COOKIE_SECURE=false`, `depends_on: [api]`)
 
 ---
 
@@ -75,22 +75,22 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ### Backend
 
-- [ ] T009 Add `STAFF_LOGIN = "staff_login"` to `OTPCode.Purpose` in `backend/accounts/models.py` with its choices-only migration in `backend/accounts/migrations/`
-- [ ] T010 Create the `StaffAction` model in `backend/staff/models.py` per data-model.md, with migration `0001_initial`:
+- [X] T009 Add `STAFF_LOGIN = "staff_login"` to `OTPCode.Purpose` in `backend/accounts/models.py` with its choices-only migration in `backend/accounts/migrations/`
+- [X] T010 Create the `StaffAction` model in `backend/staff/models.py` per data-model.md, with migration `0001_initial`:
   - `actor` FK `accounts.User` `on_delete=PROTECT` `related_name="staff_actions"`;
   - `action` `CharField(64)`, `object_type` `CharField(64)`, `object_id` `CharField(64)`, `object_repr` `CharField(200)`;
   - `reason` `TextField(blank=True)`, `changes` `JSONField(default=dict)`;
   - `created_at` `DateTimeField(default=timezone.now, db_index=True)`;
   - indexes `(object_type, object_id, created_at)`, `(actor, created_at)`, `(action, created_at)`;
   - `save()` refuses updates (raise if `pk` is set and the row exists), and `delete()` raises.
-- [ ] T011 Create `StaffRefreshToken`/`StaffAccessToken` in `backend/staff/tokens.py` (subclasses of simplejwt `RefreshToken`/`AccessToken`, `lifetime` from `STAFF_REFRESH_TOKEN_LIFETIME`/`STAFF_ACCESS_TOKEN_LIFETIME`, claim `scope="staff"` set in `for_user` and copied to the access token) and `StaffTokenRefreshSerializer` (rotates; rejects tokens without `scope=staff` or whose user is not active `is_staff`)
-- [ ] T012 Create `IsStaff` in `backend/staff/permissions.py`. It returns True only when `request.auth` has `scope == "staff"` and `request.user.is_active and request.user.is_staff`, and otherwise raises a `PermissionDenied` subclass with `default_code = "not_staff"`; unauthenticated stays 401
-- [ ] T013 Create `record(request, action, obj, *, reason="", changes=None)` in `backend/staff/audit.py`:
+- [X] T011 Create `StaffRefreshToken`/`StaffAccessToken` in `backend/staff/tokens.py` (subclasses of simplejwt `RefreshToken`/`AccessToken`, `lifetime` from `STAFF_REFRESH_TOKEN_LIFETIME`/`STAFF_ACCESS_TOKEN_LIFETIME`, claim `scope="staff"` set in `for_user` and copied to the access token) and `StaffTokenRefreshSerializer` (rotates; rejects tokens without `scope=staff` or whose user is not active `is_staff`)
+- [X] T012 Create `IsStaff` in `backend/staff/permissions.py`. It returns True only when `request.auth` has `scope == "staff"` and `request.user.is_active and request.user.is_staff`, and otherwise raises a `PermissionDenied` subclass with `default_code = "not_staff"`; unauthenticated stays 401
+- [X] T013 Create `record(request, action, obj, *, reason="", changes=None)` in `backend/staff/audit.py`:
   - it builds `object_type` as `f"{obj._meta.app_label}.{obj._meta.model_name}"`, `object_id` as `str(obj.pk)` and `object_repr` as `str(obj)[:200]`;
   - JSON-safe `changes`: dates as ISO strings, money as int, FKs as ids;
   - any changed field whose name contains `phone` or `nida` is recorded as `"changed"`;
   - it returns the `StaffAction`, and `diff(instance_before, instance_after, fields)` builds `{field: [old, new]}`.
-- [ ] T014 Create `backend/staff/errors.py`: `to_response(exc)` maps each domain's exceptions to `(status, code, detail)`:
+- [X] T014 Create `backend/staff/errors.py`: `to_response(exc)` maps each domain's exceptions to `(status, code, detail)`:
   - `deals.services` errors use `deals.views.ERROR_STATUS[code]`;
   - `signs.services.ActionRefused` → 409 `action_refused`, `SignNotFound` → 404;
   - `rent.services.NotEligible` → 400 `not_eligible`;
@@ -99,13 +99,13 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - Django `ValidationError` → 400 with `field_errors`.
 
   A wrong-state 409 includes `"status"` when the object has one. Read each app's `services.py` exception classes and list every one explicitly; no catch-all hides unknown exceptions.
-- [ ] T015 Create `backend/staff/mixins.py`: `StaffPagination` (`page_size=20`, `page_size_query_param="page_size"`, `max_page_size=100`), `StaffViewSet` (`permission_classes=[IsStaff]`, filter backends Django-filter, Search and Ordering), `ReasonSerializer(field)` (CharField `max_length=500`, blank → `reason_required`) and `action_view(...)` as described in Conventions
-- [ ] T016 Create the staff auth views in `backend/staff/auth_views.py` and route them in `backend/staff/urls.py`:
+- [X] T015 Create `backend/staff/mixins.py`: `StaffPagination` (`page_size=20`, `page_size_query_param="page_size"`, `max_page_size=100`), `StaffViewSet` (`permission_classes=[IsStaff]`, filter backends Django-filter, Search and Ordering), `ReasonSerializer(field)` (CharField `max_length=500`, blank → `reason_required`) and `action_view(...)` as described in Conventions
+- [X] T016 Create the staff auth views in `backend/staff/auth_views.py` and route them in `backend/staff/urls.py`:
   - `OtpRequestView` (`auth/otp/request/`): `normalize_tz_phone` → 400 `invalid_phone`; if an active `is_staff` user exists, `issue_code(phone, purpose=STAFF_LOGIN, message="Dalali Staff: msimbo wako wa kuingia ni {code}. Your staff sign-in code is {code}.")` → 429 `otp_rate_limited`; always 200 `{"sent": true}`.
   - `OtpVerifyView` (`auth/otp/verify/`): `check_code(phone, code, STAFF_LOGIN)`, then requires an active `is_staff` user (else 400 `invalid_code`); returns `{access, refresh, user}` from `StaffRefreshToken.for_user`; never calls `create_user`.
   - `StaffTokenRefreshView` (`auth/token/refresh/`).
   - `MeView` (`me/`, `IsStaff`).
-- [ ] T017 Create `console_flags()` in `backend/staff/meta.py`, returning:
+- [X] T017 Create `console_flags()` in `backend/staff/meta.py`, returning:
   - `mobile_money`: `deposits.gateway.is_console()`;
   - `bank`: `deals.bank.is_console()`;
   - `payouts`: `deals.payouts.is_console()`;
@@ -113,9 +113,9 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `bill_pay`: `settings.BILL_PAY_BACKEND == "bills.provider.ConsoleBillPayBackend"`.
 
   Also create `MetaView` (`meta/`, returning `{console, languages: ["en","sw"], public_base_url}`) in `backend/staff/views/meta.py`, plus `require_console(flag)`, which raises 403 `simulate_unavailable`.
-- [ ] T018 Make the Django admin superuser-only during the phase: `admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser` in `backend/config/urls.py` (R13); update `backend/tests/test_admin.py` and the `*_admin.py` test clients to log in as a superuser
-- [ ] T019 Add the demo staff user `+255711000001` (`full_name="Demo Staff"`, `role=staff`, `is_staff=True`, unusable password) to `backend/listings/management/commands/seed_demo.py`, idempotent and kept by `--reset`, and print it in the summary; extend `backend/tests/test_seed_demo.py`
-- [ ] T020 Add fixtures to `backend/tests/conftest.py`:
+- [X] T018 Make the Django admin superuser-only during the phase: `admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser` in `backend/config/urls.py` (R13); update `backend/tests/test_admin.py` and the `*_admin.py` test clients to log in as a superuser
+- [X] T019 Add the demo staff user `+255711000001` (`full_name="Demo Staff"`, `role=staff`, `is_staff=True`, unusable password) to `backend/listings/management/commands/seed_demo.py`, idempotent and kept by `--reset`, and print it in the summary; extend `backend/tests/test_seed_demo.py`
+- [X] T020 Add fixtures to `backend/tests/conftest.py`:
   - `staff_user` (`is_staff`, role staff, phone `+255711000001`);
   - `staff_client` (APIClient with `Bearer StaffRefreshToken.for_user(staff_user).access_token`);
   - `app_token_client(user)` (factory with a normal simplejwt token);
@@ -124,7 +124,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ### Backend tests
 
-- [ ] T021 [P] Test staff sign-in in `backend/tests/test_staff_auth.py`:
+- [X] T021 [P] Test staff sign-in in `backend/tests/test_staff_auth.py`:
   - a staff phone gets an SMS with purpose `staff_login`;
   - a tenant phone, a scout phone and an unknown phone all get 200 `{"sent": true}` and no SMS;
   - verify with a tenant phone → `invalid_code`, and the `User` count is unchanged;
@@ -132,57 +132,57 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - rate limit → 429;
   - refresh rotates, and is refused after `is_staff=False`;
   - tokens carry `scope=staff` and access expires in 15 min.
-- [ ] T022 [P] Test permissions in `backend/tests/test_staff_permissions.py`. Iterate every URL pattern under `staff.urls` except `auth/otp/*` and `auth/token/refresh/`, filling path kwargs with `1` or a UUID, and assert:
+- [X] T022 [P] Test permissions in `backend/tests/test_staff_permissions.py`. Iterate every URL pattern under `staff.urls` except `auth/otp/*` and `auth/token/refresh/`, filling path kwargs with `1` or a UUID, and assert:
   - anonymous → 401;
   - tenant app token, scout app token and a staff member's app token → 403 `not_staff`;
   - a staff token of a user whose `is_staff` was just cleared → 403.
 
   It is data-driven, so later stories get covered automatically.
-- [ ] T023 [P] Test audit in `backend/tests/test_staff_audit.py`:
+- [X] T023 [P] Test audit in `backend/tests/test_staff_audit.py`:
   - `record` inside a transaction that then raises leaves no row;
   - `StaffAction` update and delete raise;
   - phone and nida changes are stored as `"changed"`;
   - `diff` returns only the changed fields.
-- [ ] T024 [P] Test `GET /staff/meta/` flags with the console vs locmem backends, and that `require_console` returns 403 `simulate_unavailable`, in `backend/tests/test_staff_meta.py`
+- [X] T024 [P] Test `GET /staff/meta/` flags with the console vs locmem backends, and that `require_console` returns 403 `simulate_unavailable`, in `backend/tests/test_staff_meta.py`
 
 ### Web foundations
 
-- [ ] T025 Create `web/lib/session.ts`:
+- [X] T025 Create `web/lib/session.ts`:
   - cookie names `dd_staff_access`/`dd_staff_refresh`;
   - `setSession(res, {access, refresh})`, which sets `dd_staff_access` "httpOnly, Secure*, SameSite=Strict, Path=/, Max-Age 15 min" and `dd_staff_refresh` "httpOnly, Secure*, SameSite=Strict, Path=/api/auth, Max-Age 12 h", with Secure from `COOKIE_SECURE`;
   - `clearSession(res)`;
   - `readAccess(cookies)`.
-- [ ] T026 Create `web/lib/api.server.ts`:
+- [X] T026 Create `web/lib/api.server.ts`:
   - `apiFetch(path, init)` for server components: reads the access cookie, calls `${API_INTERNAL_URL}/api/v1/staff/${path}`, and on 401 redirects to `/{locale}/login?next=`;
   - typed helpers `getList<T>(path, query)` and `getOne<T>(path)`.
-- [ ] T027 Create the BFF auth handlers:
+- [X] T027 Create the BFF auth handlers:
   - `web/app/api/auth/request/route.ts` (forwards; in-memory limit of 10 per IP per 10 min → 429);
   - `web/app/api/auth/verify/route.ts` (forwards; on 200 `setSession` and return `{user}` only, never the tokens);
   - `web/app/api/auth/refresh/route.ts`;
   - `web/app/api/auth/logout/route.ts` (clear → 204).
-- [ ] T028 Create the proxy `web/app/api/staff/[...path]/route.ts` (GET/POST/PUT/PATCH/DELETE):
+- [X] T028 Create the proxy `web/app/api/staff/[...path]/route.ts` (GET/POST/PUT/PATCH/DELETE):
   - refuse when `Origin` is not the web's own origin (403);
   - forward the method, query and body as a stream (`duplex: "half"`), including multipart, with `Authorization: Bearer <access>`;
   - on 401, refresh once using the refresh cookie and retry, else clear the session and return 401;
   - pass through the status, body stream, `Content-Type`, `Content-Disposition`, `Cache-Control` and `X-Staff-Action`.
-- [ ] T029 Create `web/middleware.ts`: next-intl locale routing (`en` default, `sw`) and a session gate that redirects any `/{locale}/…` page except `login` to `/{locale}/login?next=<path>` when neither session cookie is present; matcher excludes `/api`, `/_next` and static files
-- [ ] T030 Set up next-intl in `web/i18n/request.ts` and `web/i18n/routing.ts`; create `web/messages/en.json` and `web/messages/sw.json` with the shell, login, common action, status and error keys; add `web/tests/messages.test.ts`, which fails if any key is missing from either file or any value is empty
-- [ ] T031 [P] Create `web/lib/money.ts` (`formatTsh(n: number)` → `TSh 1,234,567`; throws on non-integers) and `web/lib/time.ts` (`formatDateTime`, `formatDate`, `formatTime` in `Africa/Dar_es_Salaam` via `Intl.DateTimeFormat` for the active locale), with `web/tests/format.test.ts`
-- [ ] T032 Create `web/lib/query.tsx` (TanStack Query provider; `useStaffMutation(path, {method})`: on 409, toast the current status and invalidate the object; on 401, save the form values to `sessionStorage` under the current path and go to login) and `web/lib/api.client.ts` (`staffFetch` to `/api/staff/...`, which parses `{detail, code, field_errors}` into a typed `StaffApiError`)
-- [ ] T033 Create `web/components/app-shell.tsx`: a sidebar of nav groups (Dashboard, Listings, Scouting, Viewings, Deposits, Deals, Signs, Rent, Bills, Moving, Financing, Settings, People, Audit) shown on desktop and as a `Sheet` drawer below 768 px; a top bar with the user name, an en/sw language switch and sign out (calls `/api/auth/logout`). Mount it in `web/app/[locale]/(staff)/layout.tsx`, which fetches `me/` and `meta/` on the server and provides `meta` through context (`web/lib/meta-context.tsx`)
-- [ ] T034 Create the login page `web/app/[locale]/(auth)/login/page.tsx`: step 1 is the phone field (accepts `07…`/`+255…`), step 2 is a 6-digit code with a resend after 60 s. It shows the same neutral error for wrong code or not staff, and on success goes to `next` or the dashboard, restoring any saved form values
-- [ ] T035 [P] Create `web/components/data-table.tsx`: TanStack Table with server pagination; filter, search and page in the URL via `useSearchParams`; configurable column defs and filter controls (select, boolean, date); a responsive card layout below 768 px; empty and loading states
-- [ ] T036 [P] Create `web/components/action-dialog.tsx` (a confirm dialog with `require?: "reason"|"note"|"reference"`, a zod textarea that must be non-blank and ≤ 500 characters, the server's `field_errors` shown inline) and `web/components/action-bar.tsx` (renders buttons from `allowed_actions` or a status map; marks the destructive ones)
-- [ ] T037 [P] Create `web/components/status-chip.tsx` (status → colour + translated label), `web/components/simulate-button.tsx` (renders only when `meta.console[flag]`; approve/decline menu) and `web/components/history-panel.tsx` (`audit/?object_type&object_id` list)
-- [ ] T038 [P] Create the MSW test harness `web/tests/msw/handlers.ts` (staff API fixtures per domain, added to by later stories) and `web/tests/render.tsx` (renders with providers, messages and meta)
-- [ ] T039 [P] Test the BFF in `web/tests/bff.test.ts`:
+- [X] T029 Create `web/middleware.ts`: next-intl locale routing (`en` default, `sw`) and a session gate that redirects any `/{locale}/…` page except `login` to `/{locale}/login?next=<path>` when neither session cookie is present; matcher excludes `/api`, `/_next` and static files
+- [X] T030 Set up next-intl in `web/i18n/request.ts` and `web/i18n/routing.ts`; create `web/messages/en.json` and `web/messages/sw.json` with the shell, login, common action, status and error keys; add `web/tests/messages.test.ts`, which fails if any key is missing from either file or any value is empty
+- [X] T031 [P] Create `web/lib/money.ts` (`formatTsh(n: number)` → `TSh 1,234,567`; throws on non-integers) and `web/lib/time.ts` (`formatDateTime`, `formatDate`, `formatTime` in `Africa/Dar_es_Salaam` via `Intl.DateTimeFormat` for the active locale), with `web/tests/format.test.ts`
+- [X] T032 Create `web/lib/query.tsx` (TanStack Query provider; `useStaffMutation(path, {method})`: on 409, toast the current status and invalidate the object; on 401, save the form values to `sessionStorage` under the current path and go to login) and `web/lib/api.client.ts` (`staffFetch` to `/api/staff/...`, which parses `{detail, code, field_errors}` into a typed `StaffApiError`)
+- [X] T033 Create `web/components/app-shell.tsx`: a sidebar of nav groups (Dashboard, Listings, Scouting, Viewings, Deposits, Deals, Signs, Rent, Bills, Moving, Financing, Settings, People, Audit) shown on desktop and as a `Sheet` drawer below 768 px; a top bar with the user name, an en/sw language switch and sign out (calls `/api/auth/logout`). Mount it in `web/app/[locale]/(staff)/layout.tsx`, which fetches `me/` and `meta/` on the server and provides `meta` through context (`web/lib/meta-context.tsx`)
+- [X] T034 Create the login page `web/app/[locale]/(auth)/login/page.tsx`: step 1 is the phone field (accepts `07…`/`+255…`), step 2 is a 6-digit code with a resend after 60 s. It shows the same neutral error for wrong code or not staff, and on success goes to `next` or the dashboard, restoring any saved form values
+- [X] T035 [P] Create `web/components/data-table.tsx`: TanStack Table with server pagination; filter, search and page in the URL via `useSearchParams`; configurable column defs and filter controls (select, boolean, date); a responsive card layout below 768 px; empty and loading states
+- [X] T036 [P] Create `web/components/action-dialog.tsx` (a confirm dialog with `require?: "reason"|"note"|"reference"`, a zod textarea that must be non-blank and ≤ 500 characters, the server's `field_errors` shown inline) and `web/components/action-bar.tsx` (renders buttons from `allowed_actions` or a status map; marks the destructive ones)
+- [X] T037 [P] Create `web/components/status-chip.tsx` (status → colour + translated label), `web/components/simulate-button.tsx` (renders only when `meta.console[flag]`; approve/decline menu) and `web/components/history-panel.tsx` (`audit/?object_type&object_id` list)
+- [X] T038 [P] Create the MSW test harness `web/tests/msw/handlers.ts` (staff API fixtures per domain, added to by later stories) and `web/tests/render.tsx` (renders with providers, messages and meta)
+- [X] T039 [P] Test the BFF in `web/tests/bff.test.ts`:
   - verify sets both httpOnly cookies and never returns tokens in the body;
   - the proxy refuses a foreign Origin;
   - the proxy retries once after a refresh;
   - a failed refresh clears the cookies and returns 401;
   - multipart is passed through;
   - logout clears the cookies.
-- [ ] T040 [P] Test the login page and shell in `web/tests/login.test.tsx` (two steps, neutral error, resend timer) and `web/tests/app-shell.test.tsx` (nav, drawer on narrow screens, language switch)
+- [X] T040 [P] Test the login page and shell in `web/tests/login.test.tsx` (two steps, neutral error, resend timer) and `web/tests/app-shell.test.tsx` (nav, drawer on narrow screens, language switch)
 
 **Checkpoint**: Foundation ready; user stories can start.
 
@@ -196,8 +196,8 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ### Backend for US1
 
-- [ ] T041 [US1] Move the visiting-window overlap rule from `VisitingWindowFormSet.clean` into `viewings.services.validate_windows(windows)` and `replace_windows(listing, windows, staff)` (validate, then delete and recreate in one transaction; raise `ValidationError("Visiting windows on the same day must not overlap.")`) in `backend/viewings/services.py`; make the formset call `validate_windows` in `backend/viewings/inlines.py`
-- [ ] T042 [US1] Create the dashboard view in `backend/staff/views/dashboard.py`. It returns every count in contracts/api.md:
+- [X] T041 [US1] Move the visiting-window overlap rule from `VisitingWindowFormSet.clean` into `viewings.services.validate_windows(windows)` and `replace_windows(listing, windows, staff)` (validate, then delete and recreate in one transaction; raise `ValidationError("Visiting windows on the same day must not overlap.")`) in `backend/viewings/services.py`; make the formset call `validate_windows` in `backend/viewings/inlines.py`
+- [X] T042 [US1] Create the dashboard view in `backend/staff/views/dashboard.py`. It returns every count in contracts/api.md:
   - `listings_draft`, `visits_submitted`, `requests_new`, `viewings_today` (EAT day);
   - `deals_requested`, `deals_awaiting_landlord` (`paid`);
   - `payouts_failed`/`payouts_needs_details` (deals, rent, moving, with `by_app`);
@@ -205,7 +205,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `rent_overdue`, `moves_to_quote`, `financing_awaiting_decision`, `commissions_owed`.
 
   Use `.count()` on status filters only.
-- [ ] T043 [P] [US1] Create the serializers in `backend/staff/serializers/listings.py`:
+- [X] T043 [P] [US1] Create the serializers in `backend/staff/serializers/listings.py`:
   - `NeighbourhoodSerializer`;
   - `LandlordSerializer` (phones through `normalize_tz_phone`) with a nested read-only `payout_account`;
   - `PayoutAccountSerializer` (`deals.LandlordPayoutAccount` fields and validation);
@@ -214,7 +214,7 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - `ListingWriteSerializer` (`location` lat −90…90, lng −180…180, else `invalid_location`);
   - `MediaSerializer`: photos "JPEG/PNG/WebP ≤ 15 MB", videos "MP4 ≤ 200 MB with a poster"; calls `full_clean()`;
   - `WindowSerializer`, `BlockedDateSerializer`.
-- [ ] T044 [US1] Create the listing views in `backend/staff/views/listings.py` and route them per contracts/api.md:
+- [X] T044 [US1] Create the listing views in `backend/staff/views/listings.py` and route them per contracts/api.md:
   - neighbourhood and landlord list/create/detail/patch, and the landlord payout-account PUT;
   - listing list (filters `status`, `neighbourhood`, `landlord`, `source`, `not_as_advertised`, `has_media`; search; ordering), create (draft), detail and patch;
   - media POST/PATCH/DELETE;
@@ -223,12 +223,12 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
   - favourites list (read-only).
 
   Every write calls `audit.record`, with `changes` from `diff`.
-- [ ] T045 [US1] Add the listing actions to `backend/staff/views/listings.py` with `action_view`:
+- [X] T045 [US1] Add the listing actions to `backend/staff/views/listings.py` with `action_view`:
   - `mark-verified` → `listing.mark_verified(request.user)`: no media → 400 `no_media`; a scout-sourced listing → 409 `scout_listing` (mirror the check in `backend/listings/admin.py` `action_mark_verified`);
   - `mark-rented` → `mark_rented()`, and `unpublish` → `unpublish()`, each with `warnings` from `upcoming_for_listing`;
   - `create-sign` → `signs.services.create_sign(listing, request.user)` (`ActionRefused` → 409).
-- [ ] T046 [P] [US1] Test in `backend/tests/test_staff_dashboard.py` that each count matches seeded fixtures and that `viewings_today` uses the EAT day
-- [ ] T047 [P] [US1] Test in `backend/tests/test_staff_listings.py`:
+- [X] T046 [P] [US1] Test in `backend/tests/test_staff_dashboard.py` that each count matches seeded fixtures and that `viewings_today` uses the EAT day
+- [X] T047 [P] [US1] Test in `backend/tests/test_staff_listings.py`:
   - CRUD and the payout account;
   - media: a photo gets a thumbnail; a video without a poster → 400; oversize → 400;
   - overlapping windows → 400, with replace in one transaction;
@@ -242,27 +242,27 @@ Each milestone ends with its verification passing and its tasks marked `[X]`. Th
 
 ### Web for US1
 
-- [ ] T048 [P] [US1] Create the dashboard `web/app/[locale]/(staff)/dashboard/page.tsx`: queue cards (count + link to the filtered list, e.g. `/listings?status=draft`) grouped by area, with a "by app" breakdown for failed payouts and refunds
-- [ ] T049 [P] [US1] Create `web/components/map-pin.tsx`: react-leaflet with OSM tiles, loaded through `next/dynamic` with `ssr: false`, centred on `-6.7924, 39.2083` at zoom 13 (the admin's `DAR_MAP`); click or drag sets `{lat, lng}` rounded to 6 decimals; a read-only mode with several markers (used by US2)
-- [ ] T050 [US1] Create the listings list `web/app/[locale]/(staff)/listings/page.tsx` (DataTable with columns title, neighbourhood, rent, status, media, source, NAA; filters per contracts/api.md; a "New listing" button)
-- [ ] T051 [US1] Create `web/components/listings/listing-form.tsx` (react-hook-form + zod: title, description, type, rent as integer TSh, neighbourhood select, landlord select with search, the other listing fields, `MapPin`) and the pages `web/app/[locale]/(staff)/listings/new/page.tsx` and the edit tab in `listings/[id]/page.tsx`
-- [ ] T052 [US1] Create `web/components/listings/media-manager.tsx`:
+- [X] T048 [P] [US1] Create the dashboard `web/app/[locale]/(staff)/dashboard/page.tsx`: queue cards (count + link to the filtered list, e.g. `/listings?status=draft`) grouped by area, with a "by app" breakdown for failed payouts and refunds
+- [X] T049 [P] [US1] Create `web/components/map-pin.tsx`: react-leaflet with OSM tiles, loaded through `next/dynamic` with `ssr: false`, centred on `-6.7924, 39.2083` at zoom 13 (the admin's `DAR_MAP`); click or drag sets `{lat, lng}` rounded to 6 decimals; a read-only mode with several markers (used by US2)
+- [X] T050 [US1] Create the listings list `web/app/[locale]/(staff)/listings/page.tsx` (DataTable with columns title, neighbourhood, rent, status, media, source, NAA; filters per contracts/api.md; a "New listing" button)
+- [X] T051 [US1] Create `web/components/listings/listing-form.tsx` (react-hook-form + zod: title, description, type, rent as integer TSh, neighbourhood select, landlord select with search, the other listing fields, `MapPin`) and the pages `web/app/[locale]/(staff)/listings/new/page.tsx` and the edit tab in `listings/[id]/page.tsx`
+- [X] T052 [US1] Create `web/components/listings/media-manager.tsx`:
   - multipart upload through `/api/staff/listings/<id>/media/` with progress;
   - a photo grid of thumbnails, and video + poster pairs;
   - reorder (drag → PATCH order) and delete;
   - client-side limits matching the server ("JPEG/PNG/WebP ≤ 15 MB", "MP4 ≤ 200 MB with a poster").
-- [ ] T053 [US1] Create `web/components/listings/windows-editor.tsx` (weekday + start/end rows, saved with PUT; the overlap error shown from the server) and `web/components/listings/blocked-dates-editor.tsx` (date + reason rows; the warnings banner lists bookings with a link to `/viewings?listing=<id>`)
-- [ ] T054 [US1] Create the listing detail `web/app/[locale]/(staff)/listings/[id]/page.tsx`: tabs Details (edit form), Media, Windows, Blocked dates, Signs (list, with a create-sign button and a link to print) and History; the ActionBar has Mark verified, Mark rented and Unpublish, with warnings shown in a toast
-- [ ] T055 [P] [US1] Create the landlord pages `web/app/[locale]/(staff)/listings/landlords/page.tsx` and `listings/landlords/[id]/page.tsx` (the form with name, phone, caretaker phone, channel, language, note; a payout-account card with a wallet/bank form; the landlord's listings)
-- [ ] T056 [P] [US1] Create the neighbourhoods page `web/app/[locale]/(staff)/listings/neighbourhoods/page.tsx` (inline create and edit) and the favourites page `listings/favourites/page.tsx` (read-only DataTable)
-- [ ] T057 [P] [US1] Add the US1 message keys (dashboard, listings, landlords, neighbourhoods, media, windows) to `web/messages/en.json` and `web/messages/sw.json`
-- [ ] T058 [P] [US1] Add the MSW handlers for dashboard, listings, landlords and neighbourhoods to `web/tests/msw/handlers.ts`
-- [ ] T059 [P] [US1] Test the dashboard in `web/tests/dashboard.test.tsx` (cards render the counts; links carry the filters)
-- [ ] T060 [P] [US1] Test the listing form in `web/tests/listing-form.test.tsx` (validation, integer rent, the pin required, server `field_errors` shown)
-- [ ] T061 [P] [US1] Test the media manager in `web/tests/media-manager.test.tsx` (an oversize file is refused client-side; a video needs a poster; reorder sends PATCH)
-- [ ] T062 [P] [US1] Test the listing detail in `web/tests/listing-detail.test.tsx` (mark verified calls the action; a 409 `scout_listing` shows the reason; warnings toast; the History panel loads)
-- [ ] T063 [P] [US1] Test the windows editor in `web/tests/windows-editor.test.tsx` (an overlap error is shown; save sends the whole list)
-- [ ] T064 [US1] Run quickstart §2 (security) and §3 (US1) and record the results in `specs/008-staff-web/quickstart.md`
+- [X] T053 [US1] Create `web/components/listings/windows-editor.tsx` (weekday + start/end rows, saved with PUT; the overlap error shown from the server) and `web/components/listings/blocked-dates-editor.tsx` (date + reason rows; the warnings banner lists bookings with a link to `/viewings?listing=<id>`)
+- [X] T054 [US1] Create the listing detail `web/app/[locale]/(staff)/listings/[id]/page.tsx`: tabs Details (edit form), Media, Windows, Blocked dates, Signs (list, with a create-sign button and a link to print) and History; the ActionBar has Mark verified, Mark rented and Unpublish, with warnings shown in a toast
+- [X] T055 [P] [US1] Create the landlord pages `web/app/[locale]/(staff)/listings/landlords/page.tsx` and `listings/landlords/[id]/page.tsx` (the form with name, phone, caretaker phone, channel, language, note; a payout-account card with a wallet/bank form; the landlord's listings)
+- [X] T056 [P] [US1] Create the neighbourhoods page `web/app/[locale]/(staff)/listings/neighbourhoods/page.tsx` (inline create and edit) and the favourites page `listings/favourites/page.tsx` (read-only DataTable)
+- [X] T057 [P] [US1] Add the US1 message keys (dashboard, listings, landlords, neighbourhoods, media, windows) to `web/messages/en.json` and `web/messages/sw.json`
+- [X] T058 [P] [US1] Add the MSW handlers for dashboard, listings, landlords and neighbourhoods to `web/tests/msw/handlers.ts`
+- [X] T059 [P] [US1] Test the dashboard in `web/tests/dashboard.test.tsx` (cards render the counts; links carry the filters)
+- [X] T060 [P] [US1] Test the listing form in `web/tests/listing-form.test.tsx` (validation, integer rent, the pin required, server `field_errors` shown)
+- [X] T061 [P] [US1] Test the media manager in `web/tests/media-manager.test.tsx` (an oversize file is refused client-side; a video needs a poster; reorder sends PATCH)
+- [X] T062 [P] [US1] Test the listing detail in `web/tests/listing-detail.test.tsx` (mark verified calls the action; a 409 `scout_listing` shows the reason; warnings toast; the History panel loads)
+- [X] T063 [P] [US1] Test the windows editor in `web/tests/windows-editor.test.tsx` (an overlap error is shown; save sends the whole list)
+- [X] T064 [US1] Run quickstart §2 (security) and §3 (US1) and record the results in `specs/008-staff-web/quickstart.md`
 
 **Checkpoint**: The MVP. Staff can sign in and publish listings without the admin.
 

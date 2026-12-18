@@ -38,6 +38,16 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    build: ./web
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      COOKIE_SECURE: "false"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
 volumes:
   pgdata:
   media:

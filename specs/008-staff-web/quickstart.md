@@ -140,4 +140,28 @@ Tick each row after doing it in the staff web. The admin is removed only when ev
 
 ## Results
 
-_To be recorded during the walk-throughs (date, tester, pass/fail per section)._
+### 2026-12-18 — MVP (M1–M3: setup, foundation, US1), Claude Code, local docker compose
+
+Automated: the full backend suite passes (`pytest`, including `test_staff_auth`, `_permissions`, `_audit`, `_meta`, `_dashboard`, `_listings`, `test_seed_demo`). Web: `npm run lint` (0 errors; 2 intended warnings for full-page navigation on sign-out and on a 401), `npm run typecheck`, `npm test` (10 files, 50 tests) and `npm run build` pass. `docker compose up -d --build web` serves on :3000.
+
+§2 and §3 were driven over HTTP through the web's BFF (`curl` with a cookie jar and the web's `Origin`), the same path the browser takes:
+
+| # | Result |
+|---|---|
+| 2.1 / 2.2 | Pass: a non-staff number gets `{"sent": true}` and no SMS is logged; verify answers `invalid_code` |
+| 2.3 | Pass: an app token for the staff phone → 403 `not_staff` |
+| 2.4 | Pass: 401 with no token; a page without a session → 307 to `/api/auth/refresh?next=…`, then login |
+| 2.5 | Not run (consent slips belong to US2) |
+| 2.6 | Pass by construction: both cookies are `HttpOnly; SameSite=strict` (access `Path=/`, refresh `Path=/api`); not checked in a browser's dev tools |
+| 2.7 | Covered by `test_staff_permissions.py` (demoted token → 403); not run in a browser |
+| 2.8 | Covered by `test_staff_permissions.py` (admin is superuser-only); not run in a browser |
+| extra | Pass: a cross-origin `POST` through the proxy → 403 `bad_origin`; logout → 204 and the next call → 401 |
+| 3.1 | Pass: the draft card (4) equals the draft list total (4) |
+| 3.2 | Partly: a PNG upload streamed through the proxy → 201, the thumbnail is served at `/media/…` through the web (200 `image/jpeg`). The form, the map pin and the video/poster rules were checked in the web tests, not in a browser |
+| 3.3 | Pass: overlapping Monday windows → 400 with the overlap message; fixed windows → 200; a blocked date saved (no bookings affected, so no warnings) |
+| 3.4 | Pass: mark verified → `verified`, `X-Staff-Action` set; a second try → 409 `conflict` with `status`; `GET /api/v1/listings/747/` shows it with no `landlord` or `location` |
+| 3.5 | Pass: a scout-sourced listing → 409 `scout_listing` with the reason |
+| 3.6 | Partly: create gate sign → active sign `K96X-YWMS`. Printing and scanning the QR wait for the signs pages (US5) |
+| 3.7 | Pass: the audit trail for the listing shows `listings.media_add`, `mark_verified`, `windows`, `blocked_dates` and `create_sign` with the demo staff user as the actor |
+
+Still to do by hand in a browser: the §3 form walk-through (map pin, two photos, a video with and without a poster) on a desktop and a phone width.

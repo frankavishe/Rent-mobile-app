@@ -2,7 +2,7 @@
 
 ## Pages
 
-All pages sit under `/{locale}/` (`en` default, `sw`). Every page except `login` requires a session. `middleware.ts` redirects to `/{locale}/login?next=<path>` when there is no `dd_staff_access` or `dd_staff_refresh` cookie, and the server layout re-checks with `GET /staff/me/`.
+All pages sit under `/{locale}/` (`en` default, `sw`). Every page except `login` requires a session. `proxy.ts` (Next 16's name for middleware) sends a page request without a `dd_staff_access` cookie to `GET /api/auth/refresh?next=<path>`, which renews the session from the refresh cookie and redirects back, or goes to `/{locale}/login?next=<path>`. The server layout re-checks with `GET /staff/me/`; a 401 there goes the same way.
 
 | Path | Screen | API used |
 |---|---|---|
@@ -43,8 +43,11 @@ All pages sit under `/{locale}/` (`en` default, `sw`). Every page except `login`
 |---|---|---|
 | POST | `/api/auth/request` | `{phone}` → forwards to `staff/auth/otp/request/`. Rate limit: 10 per IP per 10 min (in-memory) → 429 |
 | POST | `/api/auth/verify` | `{phone, code}` → forwards to `staff/auth/otp/verify/`. On 200 sets the `dd_staff_access` and `dd_staff_refresh` cookies and returns `{user}` (never the tokens) |
-| POST | `/api/auth/refresh` | Uses the refresh cookie → sets new cookies; 401 clears them |
+| POST | `/api/auth/refresh` | Uses the refresh cookie → sets new cookies (204); 401 clears them |
+| GET | `/api/auth/refresh?next=` | As POST, then redirects to `next` (same-origin paths only), or to login when the refresh fails |
 | POST | `/api/auth/logout` | Clears both cookies → 204 |
-| ANY | `/api/staff/[...path]` | Forwards method, query and body (streamed, including multipart) to `API_INTERNAL_URL/api/v1/staff/<path>` with the bearer token. On 401 it refreshes once and retries. It passes through status, JSON, `Content-Type`, `Content-Disposition`, `Cache-Control` and `X-Staff-Action`. It refuses requests whose `Origin` is not the web's own origin (403) |
+| GET | `/api/auth/logout` | Clears both cookies and redirects to login |
+| GET | `/media/[...path]` | Streams listing media from `API_INTERNAL_URL/media/` at request time (passes `Range`) |
+| ANY | `/api/staff/[...path]` | Forwards method, query and body (streamed, including multipart) to `API_INTERNAL_URL/api/v1/staff/<path>` with the bearer token. It refreshes first when the access token has under 30 s left (a streamed body can't be replayed); on a 401 for a buffered request it refreshes once and retries. It passes through status, JSON, `Content-Type`, `Content-Disposition`, `Cache-Control` and `X-Staff-Action`. It refuses requests whose `Origin` is not the web's own origin (403) |
 
 **Environment**: `API_INTERNAL_URL` (e.g. `http://api:8000`), `COOKIE_SECURE` (default `true`; `false` for local http), `NEXT_PUBLIC_DEFAULT_LOCALE=en`.

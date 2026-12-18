@@ -48,19 +48,19 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET/POST | `listings/neighbourhoods/` | CRUD (name, ward, slug) |
+| GET/POST | `listings/neighbourhoods/` | CRUD (`name`, `slug`, `ward`, `district`, `center: {lat, lng}`); rows carry `listing_count` |
 | GET/PATCH | `listings/neighbourhoods/<id>/` | |
-| GET/POST | `listings/landlords/` | search name or phone; `{name, phone, caretaker_phone?, channel, language, note?}` |
+| GET/POST | `listings/landlords/` | search name or phone; `{full_name, phone, channel, language, caretaker_name?, caretaker_phone?, caretaker_channel?, caretaker_language?, notes?}` (the `Landlord` field names) |
 | GET/PATCH | `listings/landlords/<id>/` | includes `payout_account` |
-| PUT | `listings/landlords/<id>/payout-account/` | `{kind: wallet\|bank, provider?, wallet_phone?, bank_name?, account_name?, account_number?}` (deals `LandlordPayoutAccount` validation) |
+| PUT | `listings/landlords/<id>/payout-account/` | `{kind: wallet\|bank, wallet_provider?, wallet_phone?, bank_name?, account_name?, account_number?}` (deals `LandlordPayoutAccount` validation; the other kind's fields are cleared); returns the account with `masked` |
 | GET | `listings/` | filters `status`, `neighbourhood`, `landlord`, `source` (`staff`/`scout`), `not_as_advertised` (bool), `has_media`; search title or landlord; ordering `created_at`, `rent_tsh`, `verified_at` |
 | POST | `listings/` | `{title, description, listing_type, rent_tsh, neighbourhood, landlord, location: {lat, lng}, …listing fields}`; creates a draft |
-| GET/PATCH | `listings/<id>/` | detail includes exact `location`, landlord, media, windows, blocked dates, signs, `verified_by/at`, `verified_scout`, `media_count`, `not_as_advertised_count` |
-| POST | `listings/<id>/media/` | multipart `kind` (photo\|video), `file`, `thumbnail` (needed for video), `order`; `full_clean()` |
-| PATCH/DELETE | `listings/<id>/media/<mid>/` | `{order}` / remove |
+| GET/PATCH | `listings/<id>/` | detail includes exact `location`, landlord, media, windows, blocked dates, signs, `verified_by/at`, `verified_scout`, `media_count`, `not_as_advertised_count`, `allowed_actions` (`mark_verified` unless verified or scout-sourced, `mark_rented` unless rented, `unpublish` unless draft, `create_sign` when verified with no active sign). Write field `neighbourhood` maps to `Listing.neighborhood` |
+| POST | `listings/<id>/media/` | multipart `kind` (photo\|video), `file`, `thumbnail` (needed for video), `order`; photos JPEG/PNG/WebP ≤ 10 MB (the `ListingMedia` limit), videos MP4 ≤ 200 MB; `full_clean()`. Media `file_url`/`thumbnail_url` are relative (`/media/…`): the web serves them through its `/media/[...path]` route |
+| PATCH/DELETE | `listings/<id>/media/<mid>/` | `{order}` / remove (400 `no_media` when it is the last item of a verified listing) |
 | PUT | `listings/<id>/windows/` | `{"windows": [{weekday, start_time, end_time}]}` replaces all; 400 if any overlap (`viewings.services.replace_windows`) |
-| PUT | `listings/<id>/blocked-dates/` | `{"dates": [{date, reason?}]}` replaces all; `warnings` lists upcoming bookings on those dates |
-| POST | `listings/<id>/mark-verified/` | `Listing.mark_verified(staff)`; 400 `no_media`; 409 `scout_listing` for scout-sourced listings |
+| PUT | `listings/<id>/blocked-dates/` | `{"dates": [{date, note?}]}` replaces all (the `BlockedDate.note` field); `warnings` lists upcoming bookings on those dates |
+| POST | `listings/<id>/mark-verified/` | `Listing.mark_verified(staff)`; 400 `no_media`; 409 `scout_listing` for scout-sourced listings; 409 `conflict` with `status` when already verified |
 | POST | `listings/<id>/mark-rented/` | `mark_rented()`; `warnings` lists upcoming bookings |
 | POST | `listings/<id>/unpublish/` | `unpublish()`; `warnings` as above |
 | POST | `listings/<id>/create-sign/` | `signs.services.create_sign`; 409 if an active sign exists or the listing is not verified |
