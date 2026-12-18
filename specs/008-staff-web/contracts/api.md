@@ -38,7 +38,7 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `people/users/` | filters `role`, `is_staff`, `is_active`; search phone or name; ordering `date_joined`, `full_name` |
+| GET | `people/users/` | filters `role`, `is_staff`, `is_active`; search phone or name; ordering `date_joined`, `full_name`. Rows `{id, phone, full_name, role, is_staff, is_active, date_joined}`. Live since US2 (the scout select uses `?role=scout&is_active=true`) |
 | GET | `people/users/<id>/` | |
 | PATCH | `people/users/<id>/` | `{role?, is_staff?, is_active?, full_name?}`. Removing the scout role releases assignments (existing signal). A staff member can't remove their own staff access (400 `action_refused`). Audited `people.update` with changes |
 | POST | `people/users/` | `{phone, full_name, role, is_staff}` creates a user (as the admin "add" did; it never happens through login). 400 `invalid_phone`, 409 `conflict` if the phone exists |
@@ -48,19 +48,19 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET/POST | `listings/neighbourhoods/` | CRUD (name, ward, slug) |
+| GET/POST | `listings/neighbourhoods/` | CRUD (`name`, `slug`, `ward`, `district`, `center: {lat, lng}`); rows carry `listing_count` |
 | GET/PATCH | `listings/neighbourhoods/<id>/` | |
-| GET/POST | `listings/landlords/` | search name or phone; `{name, phone, caretaker_phone?, channel, language, note?}` |
+| GET/POST | `listings/landlords/` | search name or phone; `{full_name, phone, channel, language, caretaker_name?, caretaker_phone?, caretaker_channel?, caretaker_language?, notes?}` (the `Landlord` field names) |
 | GET/PATCH | `listings/landlords/<id>/` | includes `payout_account` |
-| PUT | `listings/landlords/<id>/payout-account/` | `{kind: wallet\|bank, provider?, wallet_phone?, bank_name?, account_name?, account_number?}` (deals `LandlordPayoutAccount` validation) |
+| PUT | `listings/landlords/<id>/payout-account/` | `{kind: wallet\|bank, wallet_provider?, wallet_phone?, bank_name?, account_name?, account_number?}` (deals `LandlordPayoutAccount` validation; the other kind's fields are cleared); returns the account with `masked` |
 | GET | `listings/` | filters `status`, `neighbourhood`, `landlord`, `source` (`staff`/`scout`), `not_as_advertised` (bool), `has_media`; search title or landlord; ordering `created_at`, `rent_tsh`, `verified_at` |
 | POST | `listings/` | `{title, description, listing_type, rent_tsh, neighbourhood, landlord, location: {lat, lng}, …listing fields}`; creates a draft |
-| GET/PATCH | `listings/<id>/` | detail includes exact `location`, landlord, media, windows, blocked dates, signs, `verified_by/at`, `verified_scout`, `media_count`, `not_as_advertised_count` |
-| POST | `listings/<id>/media/` | multipart `kind` (photo\|video), `file`, `thumbnail` (needed for video), `order`; `full_clean()` |
-| PATCH/DELETE | `listings/<id>/media/<mid>/` | `{order}` / remove |
+| GET/PATCH | `listings/<id>/` | detail includes exact `location`, landlord, media, windows, blocked dates, signs, `verified_by/at`, `verified_scout`, `media_count`, `not_as_advertised_count`, `allowed_actions` (`mark_verified` unless verified or scout-sourced, `mark_rented` unless rented, `unpublish` unless draft, `create_sign` when verified with no active sign). Write field `neighbourhood` maps to `Listing.neighborhood` |
+| POST | `listings/<id>/media/` | multipart `kind` (photo\|video), `file`, `thumbnail` (needed for video), `order`; photos JPEG/PNG/WebP ≤ 10 MB (the `ListingMedia` limit), videos MP4 ≤ 200 MB; `full_clean()`. Media `file_url`/`thumbnail_url` are relative (`/media/…`): the web serves them through its `/media/[...path]` route |
+| PATCH/DELETE | `listings/<id>/media/<mid>/` | `{order}` / remove (400 `no_media` when it is the last item of a verified listing) |
 | PUT | `listings/<id>/windows/` | `{"windows": [{weekday, start_time, end_time}]}` replaces all; 400 if any overlap (`viewings.services.replace_windows`) |
-| PUT | `listings/<id>/blocked-dates/` | `{"dates": [{date, reason?}]}` replaces all; `warnings` lists upcoming bookings on those dates |
-| POST | `listings/<id>/mark-verified/` | `Listing.mark_verified(staff)`; 400 `no_media`; 409 `scout_listing` for scout-sourced listings |
+| PUT | `listings/<id>/blocked-dates/` | `{"dates": [{date, note?}]}` replaces all (the `BlockedDate.note` field); `warnings` lists upcoming bookings on those dates |
+| POST | `listings/<id>/mark-verified/` | `Listing.mark_verified(staff)`; 400 `no_media`; 409 `scout_listing` for scout-sourced listings; 409 `conflict` with `status` when already verified |
 | POST | `listings/<id>/mark-rented/` | `mark_rented()`; `warnings` lists upcoming bookings |
 | POST | `listings/<id>/unpublish/` | `unpublish()`; `warnings` as above |
 | POST | `listings/<id>/create-sign/` | `signs.services.create_sign`; 409 if an active sign exists or the listing is not verified |
@@ -70,19 +70,19 @@ Base: `/api/v1/staff/`. JSON unless noted. Only the staff web's BFF calls this A
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `scouting/requests/` | filters `status`, `assigned_scout`, `possible_duplicate`; search contact phone |
-| GET | `scouting/requests/<id>/` | includes the pin and requester |
-| POST | `scouting/requests/<id>/assign/` | `{scout}` → `assign_scout`; 400 `not_scout`; 409 on a closed or submitted request |
-| POST | `scouting/requests/<id>/close-rejected/` | **R** → `close_as_rejected` |
-| GET | `scouting/visits/` | filters `status`, `scout`, `mismatch`; ordering `submitted_at` |
-| GET | `scouting/visits/<id>/` | media, checklist, `distance_m`, `mismatch`, consent (`method`, `verified_at`, `slip_available`) |
-| POST | `scouting/visits/<id>/approve/` | `approve_visit` |
+| GET | `scouting/requests/` | filters `status`, `assigned_scout`, `possible_duplicate`, `closed`; search contact phone, requester phone, note; ordering `created_at`, `assigned_at` |
+| GET | `scouting/requests/<id>/` | `pin {lat,lng}`, `requester {id, full_name, phone}`, `contact_phone`, `assigned_scout`, `visit_id`, `allowed_actions` (`assign`, `close_rejected`) |
+| POST | `scouting/requests/<id>/assign/` | `{scout}` → `assign_scout`; 400 `not_scout` (not an active scout, or no such user); 409 `conflict` on a closed or past-`assigned` request |
+| POST | `scouting/requests/<id>/close-rejected/` | **R** → `close_as_rejected`; 409 on an approved or already closed request |
+| GET | `scouting/visits/` | filters `status`, `scout`, `mismatch`; search contact phone, scout phone, listing title; ordering `received_at`, `distance_m` |
+| GET | `scouting/visits/<id>/` | `media`, `pin`, `capture_point`, `capture_accuracy_m`, `captured_at`, `distance_m`, `mismatch`/`location_mismatch`, `match_radius_m`, `mismatch_explanation`, `checklist` (the captured listing fields + landlord name), consent (`consent_id`, `method`, `collected_at`, `verified_at`, `slip_available`, `needs_confirmation`), `allowed_actions` (`approve`, `reject`, `confirm_consent`) |
+| POST | `scouting/visits/<id>/approve/` | `approve_visit`; 409 if not submitted (or the consent slip is unconfirmed) |
 | POST | `scouting/visits/<id>/reject/` | **R** → `reject_visit` |
-| POST | `scouting/consents/<id>/confirm/` | `confirm_manual_consent` |
-| GET | `scouting/consents/<id>/slip/` | streams the image; `Cache-Control: no-store, private`; 404 if there is no slip |
-| GET | `scouting/payouts/` | filters `status`, `scout` |
-| POST | `scouting/payouts/mark-paid/` | `{"ids": [..]}` → `mark_paid(entries, staff)` (bulk, one audit row per payout) |
-| POST | `scouting/payouts/<id>/revert/` | **R** → `revert_payout` |
+| POST | `scouting/consents/<id>/confirm/` | `confirm_manual_consent`; audited on the consent; the response is the visit detail |
+| GET | `scouting/consents/<id>/slip/` | streams the image; `Cache-Control: no-store, private`, `X-Content-Type-Options: nosniff`, `Content-Disposition: inline`; 404 if there is no slip |
+| GET | `scouting/payouts/` | filters `status`, `scout`; search scout phone/name, listing title; ordering `created_at`, `paid_at`, `amount_tsh` |
+| POST | `scouting/payouts/mark-paid/` | `{"ids": [..]}` (1–100) → `mark_paid(entries, staff)`; one audit row per payout that changed. → `{"updated": [payout…], "skipped": [ids not pending or not found]}`; `X-Staff-Action` lists the audit ids comma-separated |
+| POST | `scouting/payouts/<id>/revert/` | **R** → `revert_payout`; 409 if not paid |
 
 ## Viewings
 

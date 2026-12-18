@@ -27,7 +27,7 @@ One change made through the staff web. Append-only.
 
 ## OTPCode (`accounts_otpcode`), changed
 
-- `Purpose` gains `STAFF_LOGIN = "staff_login"`. The migration only changes the field's choices.
+- `Purpose` gains `STAFF_LOGIN = "staff_login"`. `"staff_login"` is 11 characters, so migration `accounts/0005` also widens `purpose` from `max_length=10` to 16.
 - Codes with this purpose are issued only for existing, active `is_staff` users and checked only by the staff verify endpoint. Expiry, attempt limits and rate limits are per (phone, purpose), as today, so they are separate from the app-login and consent limits.
 - SMS text (sw/en): `Dalali Staff: msimbo wako wa kuingia ni {code}. Your staff sign-in code is {code}.`
 
@@ -47,7 +47,7 @@ These live in the BFF's cookies only:
 | Cookie | Content | Flags |
 |---|---|---|
 | `dd_staff_access` | Staff access JWT | httpOnly, Secure*, SameSite=Strict, Path=/, Max-Age 15 min |
-| `dd_staff_refresh` | Staff refresh JWT | httpOnly, Secure*, SameSite=Strict, Path=/api/auth, Max-Age 12 h |
+| `dd_staff_refresh` | Staff refresh JWT | httpOnly, Secure*, SameSite=Strict, Path=/api (the auth routes and the `/api/staff` proxy, never a page), Max-Age 12 h |
 | `NEXT_LOCALE` | `en` / `sw` | SameSite=Lax |
 
 \* Not set on `http://localhost` in development.
@@ -77,4 +77,4 @@ The views and serializers live in `backend/staff/`; the domain apps own the mode
 - Phones go through `normalize_tz_phone` → 400 `invalid_phone`.
 - Money fields are positive integers → 400 `invalid_amount`.
 - Exact pins need a valid latitude (−90…90) and longitude (−180…180) → 400 `invalid_location`. The admin has no area check, and adding one would be a new rule (FR-010); the map picker opens centred on Dar es Salaam (the admin's `DAR_MAP` centre).
-- Media: photos JPEG/PNG/WebP ≤ 15 MB; videos MP4 ≤ 200 MB with a poster (`ListingMedia.clean`).
+- Media: photos JPEG/PNG/WebP ≤ 10 MB (the `ListingMedia` limit); videos MP4 ≤ 200 MB with a poster (`ListingMedia.clean`).

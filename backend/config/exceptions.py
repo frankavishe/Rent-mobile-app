@@ -9,4 +9,7 @@ def api_exception_handler(exc, context):
         if "detail" in response.data and "code" not in response.data:
             codes = exc.get_codes()
             response.data["code"] = codes if isinstance(codes, str) else "error"
+        # Staff API errors carry extra keys (`status` on a 409, `field_errors` on a 400).
+        for key, value in getattr(exc, "extra", {}).items():
+            response.data.setdefault(key, value)
     return response

@@ -173,7 +173,9 @@ def test_admin_assigning_scout_sets_status(rf, staff, make_request, scout):
     class Form:
         changed_data = ["assigned_scout"]
 
-    model_admin.save_model(rf.post("/"), req, Form(), change=True)
+    request = rf.post("/")
+    request.user = staff
+    model_admin.save_model(request, req, Form(), change=True)
     req.refresh_from_db()
     assert req.status == LandlordRequest.Status.ASSIGNED
     assert req.assigned_at is not None
@@ -202,3 +204,32 @@ def test_admin_close_as_rejected_asks_for_reason(staff_client, make_request):
     assert req.closed
     assert req.status == LandlordRequest.Status.REJECTED
     assert req.rejection_reason == "Landlord withdrew"
+
+
+def test_admin_assign_goes_through_assign_scout(staff_client, make_request, scout):
+    """T069: the admin change form assigns through `services.assign_scout`."""
+    req = make_request()
+    url = f"{REQ_CHANGELIST}{req.pk}/change/"
+    form = {
+        "contact_phone": req.contact_phone, "listing_type": req.listing_type, "note": "",
+        "pin": req.pin.geojson, "assigned_scout": scout.pk,
+    }
+    res = staff_client.post(url, form, follow=True)
+    assert res.status_code == 200
+    req.refresh_from_db()
+    assert req.assigned_scout == scout
+    assert req.status == LandlordRequest.Status.ASSIGNED
+    assert req.assigned_at is not None
+
+
+def test_admin_assign_on_a_closed_request_is_refused(staff_client, make_request, scout):
+    req = make_request(closed=True, status=LandlordRequest.Status.REJECTED)
+    url = f"{REQ_CHANGELIST}{req.pk}/change/"
+    form = {
+        "contact_phone": req.contact_phone, "listing_type": req.listing_type, "note": "",
+        "pin": req.pin.geojson, "assigned_scout": scout.pk,
+    }
+    res = staff_client.post(url, form, follow=True)
+    assert any("Scout not assigned" in str(m) for m in res.context["messages"])
+    req.refresh_from_db()
+    assert req.assigned_scout is None and req.status == LandlordRequest.Status.REJECTED

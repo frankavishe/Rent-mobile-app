@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "bills",
     "moving",
     "financing",
+    "staff",
 ]
 
 MIDDLEWARE = [
@@ -118,6 +119,10 @@ SIMPLE_JWT = {
     "ROTATE_REFRESH_TOKENS": True,
     "USER_ID_FIELD": "id",
 }
+
+# Staff web (Phase 8): staff-scoped JWTs (staff.tokens) with their own short lifetimes.
+STAFF_ACCESS_TOKEN_LIFETIME = timedelta(minutes=env.int("STAFF_ACCESS_MINUTES", 15))
+STAFF_REFRESH_TOKEN_LIFETIME = timedelta(hours=env.int("STAFF_REFRESH_HOURS", 12))
 
 SMS_BACKEND = env("SMS_BACKEND")
 # Viewing alerts (Phase 3): WhatsApp channel of the messaging gateway (viewings.messaging).

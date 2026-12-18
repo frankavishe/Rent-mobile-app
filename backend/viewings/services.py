@@ -8,6 +8,7 @@ import logging
 from datetime import datetime, timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -544,3 +545,46 @@ def upcoming_for_listing(listing, dates=None, now=None):
         dates = set(dates)
         bookings = [b for b in bookings if timezone.localdate(b.starts_at) in dates]
     return bookings
+
+
+# --- Visiting windows (Phase 8, R4b: shared by the admin inline and the staff API) ------------
+
+WINDOW_OVERLAP = "Visiting windows on the same day must not overlap."
+
+
+def validate_windows(windows):
+    """`windows` is an iterable of (weekday, start_time, end_time). Raises ValidationError."""
+    seen = []
+    for weekday, start, end in windows:
+        if start is None or end is None or weekday is None:
+            continue
+        if start >= end:
+            raise ValidationError("The window must end after it starts.")
+        for other_day, other_start, other_end in seen:
+            if other_day == weekday and start < other_end and other_start < end:
+                raise ValidationError(WINDOW_OVERLAP)
+        seen.append((weekday, start, end))
+
+
+def replace_windows(listing, windows, staff=None):
+    """Validate, then replace all of a listing's visiting windows in one transaction."""
+    windows = [(w["weekday"], w["start_time"], w["end_time"]) for w in windows]
+    validate_windows(windows)
+    with transaction.atomic():
+        VisitingWindow.objects.filter(listing=listing).delete()
+        VisitingWindow.objects.bulk_create([
+            VisitingWindow(listing=listing, weekday=d, start_time=s, end_time=e)
+            for d, s, e in windows
+        ])
+    return list(listing.visiting_windows.all())
+
+
+def replace_blocked_dates(listing, dates, staff=None):
+    """Replace a listing's blocked dates; returns the upcoming bookings on those dates."""
+    with transaction.atomic():
+        BlockedDate.objects.filter(listing=listing).delete()
+        BlockedDate.objects.bulk_create([
+            BlockedDate(listing=listing, date=d["date"], note=d.get("note", "") or "")
+            for d in dates
+        ])
+    return upcoming_for_listing(listing, [d["date"] for d in dates])
