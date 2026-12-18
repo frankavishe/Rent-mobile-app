@@ -1,6 +1,6 @@
-"""Demo data for local development (T033, T057): neighborhoods, landlords, listings with placeholder photos,
-and Phase 2 scouting data (a demo scout, landlord requests, the payout settings row), and Phase 3
-viewing windows on every verified listing."""
+"""Demo data for local development: neighborhoods, landlords, listings with placeholder photos, scouting data
+(Phase 2), viewing windows (Phase 3), deposits (Phase 4), deals (Phase 5), a gate sign and rent management (Phase 6)
+and the Phase 7 add-ons (settings, partner movers, Demo Lender, a saved LUKU meter, a second offered deal)."""
 import random
 from datetime import datetime, time, timedelta
 from io import BytesIO
@@ -13,6 +13,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from accounts.models import User
+from deals.models import DealSettings
 from deposits.models import Deposit, DepositSettings, PaymentAttempt, RentCredit
 from listings.models import Landlord, Listing, ListingMedia, Neighborhood
 from scouting.models import LandlordRequest, ScoutSettings
@@ -51,6 +52,16 @@ TYPES = [
     (Listing.ListingType.MASTER, "Master room", (120_000, 250_000)),
     (Listing.ListingType.SELF_CONTAINED, "Self-contained", (200_000, 450_000)),
     (Listing.ListingType.HOUSE, "Whole house", (450_000, 1_200_000)),
+]
+
+# Phase 7 add-ons.
+SEED_LENDER = "Demo Lender"
+SEED_METER = "01712345678"  # 11 digits; not 0000… (not found) and not …9999 (delivery fails first)
+SEED_METER_NICKNAME = "Nyumbani"
+MOVERS = [
+    # name, phone (job sheets), sizes, M-Pesa wallet (payouts)
+    ("Demo Kirikuu Movers", "+255765100001", ["kirikuu"], "+255765100001"),
+    ("Demo Canter Movers", "+255765100002", ["kirikuu", "canter"], "+255765100002"),
 ]
 
 # Viewing windows of every verified demo listing, Monday–Saturday (Dar es Salaam time).
@@ -112,6 +123,12 @@ class Command(BaseCommand):
             ManagedTenancy.objects.filter(**on_tenancy).delete()  # months and payouts cascade
             SignScan.objects.filter(sign__listing__landlord__in=demo_landlords).delete()
             GateSign.objects.filter(listing__landlord__in=demo_landlords).delete()
+
+            # Phase 7: financing applications and their commissions protect deals.
+            from financing.models import FinancingApplication, ReferralCommission
+
+            ReferralCommission.objects.filter(application__deal__listing__landlord__in=demo_landlords).delete()
+            FinancingApplication.objects.filter(deal__listing__landlord__in=demo_landlords).delete()
 
             RentCredit.objects.filter(**on_demo).update(deal=None, used_at=None)
             Deal.objects.filter(**on_demo).delete()
@@ -196,6 +213,7 @@ class Command(BaseCommand):
         self.seed_deals(staff)
         sign = self.seed_signs(staff)
         self.seed_rent(staff)
+        movers = self.seed_addons(staff)
 
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(hoods)} neighborhoods, {len(landlords)} landlords, "
@@ -206,7 +224,13 @@ class Command(BaseCommand):
             f"demo tenant {SEED_TENANT_PHONE} with a held and a credited deposit and an offered deal; "
             f"demo landlords get an M-Pesa payout account; "
             f"gate sign {sign.display_code} ({sign.link}); "
-            f"a managed tenancy for {SEED_TENANT_PHONE} with one month 8 days overdue."
+            f"a managed tenancy for {SEED_TENANT_PHONE} with one month 8 days overdue; "
+            f"add-ons: bill and moving settings, {movers} partner movers, financing with {SEED_LENDER}, "
+            f"a saved LUKU meter \"{SEED_METER_NICKNAME}\" and a second offered deal for financing."
+        ))
+        hours = DealSettings.current().offer_window_hours
+        self.stdout.write(self.style.WARNING(
+            f"The two offered deals expire in {hours} h: run the financing walk-through before then or reseed."
         ))
 
     def seed_scouting(self) -> int:
@@ -345,3 +369,55 @@ class Command(BaseCommand):
         )
         rent_services._build_months(tenancy, now)
 
+    def seed_addons(self, staff) -> int:
+        """Phase 7: add-on settings, partner movers, Demo Lender, a saved meter and a second offered deal.
+
+        Returns the number of active demo movers. Upserts, so reruns never duplicate."""
+        from bills.models import BillSettings, Kind, SavedAccount
+        from deals import services as deal_services
+        from deals.models import Deal
+        from financing.models import FinancingSettings
+        from moving.models import MoverPartner, MovingSettings
+
+        BillSettings.current()
+        MovingSettings.current()
+        financing = FinancingSettings.current()
+        financing.active = True
+        financing.lender_name = SEED_LENDER
+        financing.save()
+
+        for name, phone, sizes, wallet in MOVERS:
+            MoverPartner.objects.update_or_create(
+                phone=phone,
+                defaults={"name": name, "sizes": sizes, "wallet_provider": "mpesa", "wallet_phone": wallet,
+                          "active": True},
+            )
+
+        tenant = User.objects.get(phone=SEED_TENANT_PHONE)
+        SavedAccount.objects.update_or_create(
+            user=tenant, kind=Kind.LUKU, number=SEED_METER,
+            defaults={"nickname": SEED_METER_NICKNAME, "customer_name": f"DEMO CUSTOMER {SEED_METER[-4:]}"},
+        )
+
+        # A second offered deal, so quickstart §6.5 (cancel a lender-funded deal) and §6.6 (pay by
+        # wallet, the application is withdrawn) each have their own deal.
+        used = set(Deal.objects.values_list("listing_id", flat=True)) | set(
+            ViewingBooking.objects.filter(tenant=tenant).values_list("listing_id", flat=True)
+        )
+        listing = (
+            Listing.verified.filter(landlord__notes=SEED_TAG).exclude(pk__in=used)
+            .exclude(signs__status="active").order_by("id").first()
+        )
+        tz = timezone.get_current_timezone()
+        start = datetime.combine(timezone.localdate() - timedelta(days=3), time(10), tzinfo=tz)
+        booking = ViewingBooking.objects.create(
+            tenant=tenant, listing=listing, starts_at=start,
+            ends_at=start + timedelta(minutes=ViewingSettings.current().slot_minutes),
+            status=ViewingBooking.Status.ATTENDED,
+        )
+        deal = deal_services.request_deal(tenant, booking)
+        deal_services.issue_offer(
+            deal, staff, move_in_date=timezone.localdate() + timedelta(days=21),
+            advance_months=listing.advance_months, rent_tsh=listing.rent_tsh,
+        )
+        return MoverPartner.objects.filter(phone__in=[m[1] for m in MOVERS], active=True).count()

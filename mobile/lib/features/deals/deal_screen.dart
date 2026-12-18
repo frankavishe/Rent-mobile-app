@@ -199,6 +199,8 @@ class _DealBody extends ConsumerWidget {
             title: t.dealPaidTitle,
             body: deal.landlordSignBy == null
                 ? null
+                : deal.fundedByLender
+                ? t.dealPaidBodyLender(formatViewingWhen(deal.landlordSignBy!, locale), deal.lenderName)
                 : t.dealPaidBody(formatViewingWhen(deal.landlordSignBy!, locale)),
           ),
           if (deal.fundedByLender) ...[

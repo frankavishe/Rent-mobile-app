@@ -263,8 +263,15 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('sign-check-nida')));
       await tester.pumpAndSettle();
       expect(find.textContaining('NIDA confirmed: Asha Mwinyi'), findsOneWidget);
+      final submit = find.byKey(const ValueKey('sign-submit'));
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull); // no code yet
+      await tester.enterText(find.byKey(const ValueKey('sign-code')), '12345');
+      await tester.pump();
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull); // 5 digits
       await tester.enterText(find.byKey(const ValueKey('sign-code')), '123456');
-      await tester.tap(find.byKey(const ValueKey('sign-submit')));
+      await tester.pump();
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      await tester.tap(submit);
       await tester.pumpAndSettle();
       expect(find.byType(DealScreen), findsOneWidget);
       expect(find.text('Signed by you'), findsOneWidget);
@@ -295,6 +302,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('sign-check-nida')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('sign-code')), '000000');
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('sign-submit')));
       await tester.pumpAndSettle();
       expect(find.text('Wrong code. Please try again'), findsOneWidget);

@@ -27,13 +27,56 @@ String financingErrorText(AppLocalizations t, Object error) {
 
 /// Rent-split financing on a deal that can still be paid (plugged in through
 /// `dealPaymentExtraProvider`). Hidden unless financing is available or the tenant applied.
-class FinancingPanel extends ConsumerWidget {
+///
+/// The deal screen passes a new [Deal] whenever it reloads the deal (pull to refresh, signing,
+/// payment polling), and the panel then reloads its financing too, so a lender decision or the
+/// tenant's signature shows without leaving the screen. `deals` never imports `financing`.
+class FinancingPanel extends ConsumerStatefulWidget {
   const FinancingPanel({super.key, required this.deal});
 
   final Deal deal;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FinancingPanel> createState() => _FinancingPanelState();
+}
+
+class _FinancingPanelState extends ConsumerState<FinancingPanel> {
+  bool _mountChecked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mountChecked) return;
+    _mountChecked = true;
+    // A status change (e.g. signing) makes the deal screen build a new panel in the same frame,
+    // which would inherit the previous panel's cached financing: reload it.
+    final lang = Localizations.localeOf(context).languageCode;
+    if (ref.read(financingProvider((widget.deal.id, lang)).exists)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reload();
+      });
+    }
+  }
+
+  void _reload() {
+    final lang = Localizations.localeOf(context).languageCode;
+    ref.invalidate(financingProvider((widget.deal.id, lang)));
+  }
+
+  @override
+  void didUpdateWidget(FinancingPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.deal, widget.deal)) {
+      // Not during build: invalidate once this frame is done.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reload();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deal = widget.deal;
     final lang = Localizations.localeOf(context).languageCode;
     final financing = ref.watch(financingProvider((deal.id, lang)));
     return financing.maybeWhen(

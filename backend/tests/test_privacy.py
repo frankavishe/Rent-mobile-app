@@ -260,3 +260,110 @@ def test_rent_endpoints_are_private(managed_tenancy, landlord, run_commits):
     assert landlord_logs.exists()
     for log in landlord_logs:
         assert tenant.phone[4:] not in log.body and PAYER_PHONE[4:] not in log.body
+
+
+# --- Phase 7: add-on services ---
+
+# A move's cancel reason and mover phone are shown to its tenant (contracts/api.md).
+ADDON_FORBIDDEN = (FORBIDDEN_KEYS - {"phone", "cancel_reason"}) | {
+    "listing", "listing_id", "deal", "deal_id", "provider_ref", "request_id", "wallet_phone",
+    "payer_phone", "commission_tsh", "commission_percent", "mover_share_tsh", "landlord_tsh",
+    "consent_text", "income_band", "income_source", "employer", "lender_ref",
+}
+
+
+def assert_addon_private(payload, landlord, *, own_point=False):
+    """No landlord data or listing fields; ``own_point`` allows the tenant's own home as a bare point."""
+    data = json.loads(json.dumps(payload, default=str))
+    body = json.dumps(data)
+    assert not ADDON_FORBIDDEN & set(walk_keys(data))
+    assert landlord.full_name not in body and landlord.phone[4:] not in body
+    assert "788111222" not in body
+    if not own_point:
+        assert "6.776543" not in body and "39.224987" not in body
+
+
+@pytest.fixture
+def caretaker(landlord):
+    landlord.caretaker_name = "Bi Mwanaisha"
+    landlord.caretaker_phone = "+255788111222"
+    landlord.save()
+    return landlord
+
+
+def test_bill_endpoints_are_private(named_client, paid_purchase, caretaker):
+    payloads = [
+        named_client.get("/api/v1/me/bills/purchases/").json(),
+        named_client.get(f"/api/v1/me/bills/purchases/{paid_purchase.pk}/").json(),
+        named_client.post("/api/v1/me/bills/lookup/", {"kind": "luku", "number": "01234567890"}, format="json").json(),
+        named_client.get("/api/v1/me/bills/accounts/").json(),
+    ]
+    for payload in payloads:
+        assert_addon_private(payload, caretaker)
+        assert "754123456" not in json.dumps(payload)
+
+
+def test_move_endpoints_and_job_sheet_are_private(named_client, closed_deal, completed_move, caretaker):
+    from accounts.sms import LocmemSmsBackend
+
+    from .conftest import MOVER_PHONE
+
+    defaults = named_client.get("/api/v1/me/moves/defaults/").json()
+    assert set(defaults["destination"]) == {"lat", "lng"}
+    assert_addon_private(defaults, caretaker, own_point=True)
+    for payload in (
+        named_client.get("/api/v1/me/moves/").json(),
+        named_client.get(f"/api/v1/me/moves/{completed_move.pk}/").json(),
+    ):
+        assert_addon_private(payload, caretaker)
+    job = [text for phone, text in LocmemSmsBackend.outbox if phone == MOVER_PHONE and "KAZI" in text]
+    assert job
+    for text in job:
+        assert caretaker.full_name not in text and caretaker.phone[4:] not in text
+        assert "788111222" not in text and "Bi Mwanaisha" not in text
+
+
+def test_financing_endpoints_and_lender_payload_are_private(named_client, approved_application, caretaker):
+    from financing.lender import LocmemLenderBackend
+
+    deal = approved_application.deal
+    payloads = [
+        named_client.get(f"/api/v1/me/deals/{deal.pk}/financing/").json(),
+        named_client.post(f"/api/v1/me/financing/{approved_application.pk}/withdraw/").json(),
+    ]
+    for payload in payloads:
+        data = dict(payload)
+        data.pop("consent_text", None)  # the exact text the tenant agrees to (names the lender only)
+        assert_addon_private(data, caretaker)
+    assert LocmemLenderBackend.submitted
+    for _, submitted in LocmemLenderBackend.submitted:
+        text = json.dumps(submitted, default=str)
+        keys = set(walk_keys(submitted))
+        assert not {"landlord", "location", "listing", "caretaker_phone", "approx_lat", "approx_lng"} & keys
+        assert caretaker.full_name not in text and caretaker.phone[4:] not in text
+        assert "6.776543" not in text and "39.224987" not in text
+
+
+def test_lender_funded_deal_still_hides_landlord(named_client, approved_application, caretaker, run_commits):
+    from financing import services as financing_services
+
+    from .conftest import settle_deal, sign_as_tenant_directly
+
+    deal = approved_application.deal
+    sign_as_tenant_directly(deal)
+    approved_application.refresh_from_db()
+    financing_services.accept_offer(approved_application, approved_application.user)
+    approved_application.refresh_from_db()
+    assert settle_deal(approved_application.funding_payment) == "applied"
+    for payload in (named_client.get("/api/v1/me/deals/").data, named_client.get(f"/api/v1/me/deals/{deal.pk}/").data):
+        data = json.loads(json.dumps(payload, default=str))
+        if "results" in data:
+            assert data["results"][0]["funded_by"] == "lender"
+        else:
+            assert data["funded_by"] == "lender"
+        lease = data.get("lease") or {}
+        for key in ("body_sw", "body_en", "signatures"):
+            lease.pop(key, None)
+        data.pop("cancel_reason", None)
+        assert_private(data, caretaker)
+        assert "788111222" not in json.dumps(data)

@@ -277,6 +277,7 @@
   "dealPaymentContinue": "Angalia malipo",
   "dealPaidTitle": "Tunasubiri mwenye nyumba asaini",
   "dealPaidBody": "Mwenye nyumba atasaini kabla ya {when}. Asiposaini, utarudishiwa pesa zako zote.",
+  "dealPaidBodyLender": "Mwenye nyumba atasaini kabla ya {when}. Asiposaini, tutarudisha pesa zote kwa {lender}.",
   "dealClosedTitle": "Chumba ni chako",
   "dealReference": "Kumbukumbu: {reference}",
   "dealAmountPaid": "Umelipa: {amount}",
