@@ -1,10 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: (template) → 1.0.0
-- Principles added: I. Trust First; II. Landlord Privacy; III. Local-First Experience;
-  IV. Small Vertical Phases; V. Test-Backed Delivery; VI. Provider Abstraction
-- Sections added: Technology & Platform Constraints; Development Workflow; Governance
+- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance on staff tooling)
+- Modified principles: none
+- Modified sections: Technology & Platform Constraints ("Admin operations use the Django admin
+  until a dedicated tool is justified" → Next.js staff web + `/api/v1/staff/**`, staff OTP login,
+  audit log, admin kept only as a superuser fallback until the Phase 8 parity checklist passes)
+- Added sections: none
 - Removed sections: none
+- Templates: plan/spec/tasks templates read the constitution at runtime; no changes needed
 - Deferred TODOs: none
 -->
 # Digital Dalali Constitution
@@ -61,7 +64,20 @@ Rationale: "Privacy Shield — no spam calls" is a core landlord promise.
   (phone number + OTP login, no passwords for end users); versioned API under `/api/v1/`.
 - Mobile: Flutter, Android as the primary target; Riverpod for state, dio for HTTP,
   go_router for navigation, flutter_localizations with ARB files (en, sw).
-- Admin operations use the Django admin until a dedicated tool is justified.
+- Staff operations run in a dedicated staff web (`web/`): Next.js (App Router) + TypeScript.
+  It talks only to a staff API under `/api/v1/staff/**`. Every staff view MUST require
+  `is_staff`, MUST stay thin by calling the owning app's `services.py` (no business rule is
+  reimplemented in a view or in the web), and every staff mutation MUST be recorded in an audit
+  log (who, what, object, reason, when).
+- Staff sign in with phone + OTP (purpose `staff_login`), with no passwords. Staff login MUST
+  accept only existing `is_staff` users and MUST NEVER create a user. The web's server side (BFF)
+  holds staff tokens in httpOnly cookies; browser JavaScript never sees them.
+- Staff-facing strings go through localization (en, sw), as in the app.
+- The Django admin remains only as a superuser fallback until the Phase 8 parity checklist
+  passes, and is retired after that.
+
+Rationale: the Django admin cannot be localized, made usable on phones for field staff, or
+audited per action, and staff workflows now span twelve apps.
 
 ## Development Workflow
 
@@ -78,4 +94,4 @@ Rationale: "Privacy Shield — no spam calls" is a core landlord promise.
   the version (MAJOR: principle removed/redefined; MINOR: principle/section added; PATCH: wording).
 - Reviews verify privacy (Principle II) and verified-only visibility (Principle I) on every phase.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-04
+**Version**: 1.1.0 | **Ratified**: 2026-12-04 | **Last Amended**: 2026-12-18
