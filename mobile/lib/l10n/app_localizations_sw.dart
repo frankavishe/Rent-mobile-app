@@ -955,6 +955,11 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
+  String dealPaidBodyLender(String when, String lender) {
+    return 'Mwenye nyumba atasaini kabla ya $when. Asiposaini, tutarudisha pesa zote kwa $lender.';
+  }
+
+  @override
   String get dealClosedTitle => 'Chumba ni chako';
 
   @override
@@ -1661,4 +1666,159 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get errorMoveNotCancellable => 'Safari hii haiwezi kusitishwa.';
+
+  @override
+  String get financingTitle => 'Gawa kodi ya awali';
+
+  @override
+  String financingIntro(String lender) {
+    return '$lender inaweza kulipa mkataba huu sasa na ukailipa kwa awamu.';
+  }
+
+  @override
+  String financingDisclaimer(String lender) {
+    return '$lender ndiye mkopeshaji, si Digital Dalali. Takwimu za mpango zinatoka $lender.';
+  }
+
+  @override
+  String financingApply(String lender) {
+    return 'Omba kwa $lender';
+  }
+
+  @override
+  String financingSentTitle(String lender) {
+    return 'Ombi lako limetumwa kwa $lender.';
+  }
+
+  @override
+  String financingSentBody(String lender) {
+    return '$lender hujibu ndani ya saa 48. Bado unaweza kulipa kawaida.';
+  }
+
+  @override
+  String financingOfferTitle(String lender) {
+    return 'Ofa kutoka $lender';
+  }
+
+  @override
+  String financingPlanInstalments(int count, String amount) {
+    return 'Awamu $count za $amount';
+  }
+
+  @override
+  String financingPlanTotal(String lender, String amount) {
+    return 'Jumla ya kulipa $lender: $amount';
+  }
+
+  @override
+  String get financingAccept => 'Kubali mpango';
+
+  @override
+  String get financingDecline => 'Kataa';
+
+  @override
+  String get financingSignFirstTitle => 'Saini mkataba kwanza';
+
+  @override
+  String get financingSignFirst =>
+      'Soma na usaini mkataba, kisha urudi kukubali mpango.';
+
+  @override
+  String financingAcceptedTitle(String lender) {
+    return 'Tunasubiri $lender ilipe';
+  }
+
+  @override
+  String financingAcceptedBody(String lender, String amount) {
+    return '$lender imeombwa kulipa $amount. Tutakujulisha malipo yakifika.';
+  }
+
+  @override
+  String financingFundedTitle(String lender) {
+    return 'Imelipwa na $lender';
+  }
+
+  @override
+  String financingDeclinedTitle(String lender) {
+    return '$lender imekataa ombi lako.';
+  }
+
+  @override
+  String get financingClosedTitle => 'Ombi hili limefungwa.';
+
+  @override
+  String get financingPayNormally => 'Bado unaweza kulipa mkataba kawaida.';
+
+  @override
+  String get financingWithdraw => 'Ondoa ombi';
+
+  @override
+  String get financingIncomeBand => 'Kipato cha mwezi';
+
+  @override
+  String get financingIncomeSource => 'Chanzo kikuu cha kipato';
+
+  @override
+  String get financingEmployer => 'Mwajiri au biashara (si lazima)';
+
+  @override
+  String get financingConsentAgree => 'Ninakubali';
+
+  @override
+  String get financingSubmit => 'Tuma ombi';
+
+  @override
+  String get incomeBandLt300k => 'Chini ya TSh 300,000';
+
+  @override
+  String get incomeBand300k700k => 'TSh 300,000–700,000';
+
+  @override
+  String get incomeBand700k1500k => 'TSh 700,000–1,500,000';
+
+  @override
+  String get incomeBandGt1500k => 'Zaidi ya TSh 1,500,000';
+
+  @override
+  String get incomeSourceSalaried => 'Mshahara';
+
+  @override
+  String get incomeSourceBusiness => 'Biashara';
+
+  @override
+  String get incomeSourceCasual => 'Vibarua';
+
+  @override
+  String get incomeSourceOther => 'Nyingine';
+
+  @override
+  String dealPaidByLender(String lender) {
+    return 'Imelipwa na $lender. Utailipa $lender kwa masharti yao.';
+  }
+
+  @override
+  String get dealLenderPaymentPending => 'Tunasubiri mkopeshaji alipe.';
+
+  @override
+  String get errorFinancingUnavailable =>
+      'Mkopo wa kugawa kodi haupatikani kwa mkataba huu.';
+
+  @override
+  String get errorFinancingConsentRequired =>
+      'Kubali kwanza kushiriki taarifa zako na mkopeshaji.';
+
+  @override
+  String get errorApplicationOpen =>
+      'Tayari una ombi lililo wazi kwa mkataba huu.';
+
+  @override
+  String get errorLenderUnavailable =>
+      'Mkopeshaji hapatikani sasa. Jaribu tena baadaye.';
+
+  @override
+  String get errorFinancingNotAcceptable =>
+      'Mpango huu hauwezi kukubaliwa tena.';
+
+  @override
+  String get errorFinancingNotWithdrawable => 'Ombi hili tayari limefungwa.';
 }

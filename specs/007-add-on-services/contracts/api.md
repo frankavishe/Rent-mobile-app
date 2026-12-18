@@ -11,6 +11,8 @@ Common payment errors (all pay endpoints):
 | 409 | `payment_pending` | a collect for this item is pending and younger than 5 minutes |
 | 503 | `payment_unavailable` | the mobile-money provider could not be reached; nothing saved |
 
+A body that fails field validation (missing field, a bill `kind`, `income_band` or `income_source` outside its choices) is the standard DRF **400** with per-field errors.
+
 ## Bill pay
 
 ### GET /me/bills/settings/
@@ -108,6 +110,7 @@ Body: `{"provider": "mpesa", "payer_phone": "+255712345678"}` → **200** `Move`
 ## Rent-split financing
 
 ### GET /me/deals/{deal_id}/financing/
+Query: `lang=sw|en` (default: the user's language) picks the consent text; apply with the same `language`.
 → **200**
 ```json
 {"available": true,
@@ -117,7 +120,8 @@ Body: `{"provider": "mpesa", "payer_phone": "+255712345678"}` → **200** `Move`
  "amount_tsh": 812500,
  "application": null}
 ```
-- `available`: financing active, the caller owns the deal, deal `offered` or `tenant_signed`, offer not expired, no succeeded collect.
+- `available`: financing active, the caller owns the deal, deal `offered` or `tenant_signed`, offer not expired, total above zero, no succeeded collect.
+- When `available` is false, `consent_text` and `consent_version` are `""`, and `lender_name` is `""` unless an application exists. Another tenant's deal is 404.
 - `application`: the newest application on this deal or `null`:
 ```json
 {"id": 9, "status": "approved", "lender_name": "Demo Lender", "amount_tsh": 812500,
@@ -152,7 +156,7 @@ Server-to-server, no JWT. `X-Dalali-Signature` = hex HMAC-SHA256 of the raw body
  "plan": {"instalments": 6, "instalment_tsh": 152000, "total_repayable_tsh": 912000},
  "lender_ref": "LN-88812", "reason": ""}
 ```
-→ **200** `{"result": "applied" | "duplicate" | "ignored"}` (`ignored`: the application is no longer `sent`). 403 `bad_signature`; 404 unknown `application_ref`; 400 when `approved` has no complete plan.
+→ **200** `{"result": "applied" | "duplicate" | "ignored"}` (`ignored`: the application is no longer `sent`). 403 `bad_signature`; 404 `not_found` for an unknown `application_ref`; 400 `invalid` when `approved` has no complete plan.
 
 ### Funding confirmation
 The lender confirms funding through the existing `POST /payments/callback/` with the deal payment's `request_id` (sent to the lender in `request_funding`). Same body and signature as Phase 4.
@@ -160,7 +164,8 @@ The lender confirms funding through the existing `POST /payments/callback/` with
 ## Changes to existing endpoints
 
 - `POST /payments/callback/`: also resolves `BillPayment`, `MovePayment` and `MovePayoutAttempt` request ids (order: deposits → deals → rent → bills → moving). Deal payments with `method=lender` follow the normal deal rules; their refunds are recorded by staff.
-- `GET /me/deals/` and `/me/deals/{id}/`: + `funded_by` (`"tenant"` | `"lender"` | `null` until paid) and `lender_name` (`""` unless lender-funded). Payment `method` may be `lender`.
+- `GET /me/deals/` and `/me/deals/{id}/`: + `funded_by` (`"tenant"` | `"lender"` | `null` until paid) and `lender_name` (`""` unless lender-funded). Payment `method` may be `lender`. `refund` stays `null` when the refund goes to the lender (the tenant is owed nothing), and the tenant's cancellation SMS then carries no refund line.
+- `POST /me/deals/{id}/pay/`: `method=lender` is refused with 400 `invalid_provider` (only the lender flow creates lender collects).
 - No other Phase 1–6 response changes.
 
 ## Back-office (Django admin, staff only)

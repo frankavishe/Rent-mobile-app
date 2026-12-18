@@ -955,6 +955,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dealPaidBodyLender(String when, String lender) {
+    return 'The landlord signs by $when. If they don\'t, we return all the money to $lender.';
+  }
+
+  @override
   String get dealClosedTitle => 'The room is yours';
 
   @override
@@ -1660,4 +1665,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMoveNotCancellable => 'This move can\'t be cancelled.';
+
+  @override
+  String get financingTitle => 'Split your advance rent';
+
+  @override
+  String financingIntro(String lender) {
+    return '$lender can pay this deal now and you repay them in instalments.';
+  }
+
+  @override
+  String financingDisclaimer(String lender) {
+    return '$lender is the lender, not Digital Dalali. The plan\'s figures come from $lender.';
+  }
+
+  @override
+  String financingApply(String lender) {
+    return 'Apply with $lender';
+  }
+
+  @override
+  String financingSentTitle(String lender) {
+    return 'Your application was sent to $lender.';
+  }
+
+  @override
+  String financingSentBody(String lender) {
+    return '$lender usually replies within 48 hours. You can still pay normally.';
+  }
+
+  @override
+  String financingOfferTitle(String lender) {
+    return 'Offer from $lender';
+  }
+
+  @override
+  String financingPlanInstalments(int count, String amount) {
+    return '$count instalments of $amount';
+  }
+
+  @override
+  String financingPlanTotal(String lender, String amount) {
+    return 'Total to repay $lender: $amount';
+  }
+
+  @override
+  String get financingAccept => 'Accept plan';
+
+  @override
+  String get financingDecline => 'Decline';
+
+  @override
+  String get financingSignFirstTitle => 'Sign the lease first';
+
+  @override
+  String get financingSignFirst =>
+      'Read and sign the lease, then come back to accept the plan.';
+
+  @override
+  String financingAcceptedTitle(String lender) {
+    return 'Waiting for $lender to pay';
+  }
+
+  @override
+  String financingAcceptedBody(String lender, String amount) {
+    return '$lender has been asked to pay $amount. We\'ll tell you when it arrives.';
+  }
+
+  @override
+  String financingFundedTitle(String lender) {
+    return 'Paid by $lender';
+  }
+
+  @override
+  String financingDeclinedTitle(String lender) {
+    return '$lender declined your application.';
+  }
+
+  @override
+  String get financingClosedTitle => 'This application is closed.';
+
+  @override
+  String get financingPayNormally => 'You can still pay the deal normally.';
+
+  @override
+  String get financingWithdraw => 'Withdraw application';
+
+  @override
+  String get financingIncomeBand => 'Monthly income';
+
+  @override
+  String get financingIncomeSource => 'Main source of income';
+
+  @override
+  String get financingEmployer => 'Employer or business (optional)';
+
+  @override
+  String get financingConsentAgree => 'I agree';
+
+  @override
+  String get financingSubmit => 'Send application';
+
+  @override
+  String get incomeBandLt300k => 'Below TSh 300,000';
+
+  @override
+  String get incomeBand300k700k => 'TSh 300,000–700,000';
+
+  @override
+  String get incomeBand700k1500k => 'TSh 700,000–1,500,000';
+
+  @override
+  String get incomeBandGt1500k => 'Above TSh 1,500,000';
+
+  @override
+  String get incomeSourceSalaried => 'Salary';
+
+  @override
+  String get incomeSourceBusiness => 'Business';
+
+  @override
+  String get incomeSourceCasual => 'Casual work';
+
+  @override
+  String get incomeSourceOther => 'Other';
+
+  @override
+  String dealPaidByLender(String lender) {
+    return 'Paid by $lender. You repay $lender on their terms.';
+  }
+
+  @override
+  String get dealLenderPaymentPending =>
+      'Waiting for the partner lender to pay.';
+
+  @override
+  String get errorFinancingUnavailable =>
+      'Rent-split financing isn\'t available for this deal.';
+
+  @override
+  String get errorFinancingConsentRequired =>
+      'Agree to share your details with the lender first.';
+
+  @override
+  String get errorApplicationOpen =>
+      'You already have an open application for this deal.';
+
+  @override
+  String get errorLenderUnavailable =>
+      'The lender can\'t be reached right now. Try again later.';
+
+  @override
+  String get errorFinancingNotAcceptable =>
+      'This plan can\'t be accepted any more.';
+
+  @override
+  String get errorFinancingNotWithdrawable =>
+      'This application is already closed.';
 }

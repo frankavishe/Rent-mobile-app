@@ -123,11 +123,15 @@ class _SignSheetState extends ConsumerState<SignSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            FilledButton(
-              key: const ValueKey('sign-submit'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              onPressed: _busy ? null : _sign,
-              child: Text(t.signSubmit),
+            // Enabled only once the full 6-digit code is in.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _code,
+              builder: (context, value, _) => FilledButton(
+                key: const ValueKey('sign-submit'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                onPressed: _busy || value.text.trim().length != 6 ? null : _sign,
+                child: Text(t.signSubmit),
+              ),
             ),
           ],
         ],

@@ -27,7 +27,7 @@ from viewings import messaging
 from viewings.messages import lang_or_default
 from viewings.models import NotificationLog, ViewingBooking
 
-from . import bank, identity, messages, payouts
+from . import bank, identity, messages, payouts, signals
 from . import lease as lease_doc
 from .models import (
     OPEN_STATUSES,
@@ -56,6 +56,8 @@ CLOSED_PREFIX = "Closed by platform: "
 # A pending wallet collect can be replaced by a new attempt after this long (the tenant may
 # have ignored the PIN prompt); a pending bank transfer can be replaced at once.
 REPLACEABLE_AFTER = timedelta(minutes=5)
+# Refunds that do not go through the mobile-money gateway: staff make them and record the reference.
+MANUAL_REFUND_METHODS = (M.BANK, M.LENDER)
 
 
 # --- Errors (codes match contracts/api.md) ----------------------------------------------------
@@ -451,10 +453,40 @@ def _close_pending(payment, reason, now):
     payment.save(update_fields=["status", "error", "resolved_at"])
 
 
+def _open_for_collect(deal, now):
+    """Lock tenant + deal, check the deal can take a collect and close replaceable pending ones.
+
+    A pending bank or lender collect on this deal can be replaced at once; a pending wallet
+    collect only after ``REPLACEABLE_AFTER`` (the tenant may still be entering their PIN).
+    """
+    User.objects.select_for_update().get(pk=deal.tenant_id)
+    deal = _lock(deal)
+    if deal.status == S.OFFERED:
+        raise NotSigned()
+    if deal.status != S.TENANT_SIGNED:
+        raise InvalidState()
+    if deal.offer_expires_at and deal.offer_expires_at <= now:
+        raise OfferExpired()
+    pending = list(
+        DealPayment.objects.select_for_update().filter(
+            deal__tenant_id=deal.tenant_id, direction=D.COLLECT, status=PS.PENDING
+        )
+    )
+    for p in pending:
+        replaceable = p.deal_id == deal.pk and (
+            p.method in (M.BANK, M.LENDER) or p.created_at <= now - REPLACEABLE_AFTER
+        )
+        if not replaceable:
+            raise PaymentInProgress()
+    for p in pending:
+        _close_pending(p, "replaced by a new payment", now)
+    return deal
+
+
 def start_payment(deal, method, payer_phone="", now=None):
     """Collect the offer total. Wallets get a PIN prompt; bank transfer gets instructions."""
     now = _now(now)
-    if method not in M.values:
+    if method not in M.values or method == M.LENDER:
         raise InvalidProvider()
     phone = ""
     if method != M.BANK:
@@ -463,27 +495,7 @@ def start_payment(deal, method, payer_phone="", now=None):
         except _BadPhone as exc:
             raise InvalidPhone() from exc
     with transaction.atomic():
-        User.objects.select_for_update().get(pk=deal.tenant_id)
-        deal = _lock(deal)
-        if deal.status == S.OFFERED:
-            raise NotSigned()
-        if deal.status != S.TENANT_SIGNED:
-            raise InvalidState()
-        if deal.offer_expires_at and deal.offer_expires_at <= now:
-            raise OfferExpired()
-        pending = list(
-            DealPayment.objects.select_for_update().filter(
-                deal__tenant_id=deal.tenant_id, direction=D.COLLECT, status=PS.PENDING
-            )
-        )
-        for p in pending:
-            replaceable = p.deal_id == deal.pk and (
-                p.method == M.BANK or p.created_at <= now - REPLACEABLE_AFTER
-            )
-            if not replaceable:
-                raise PaymentInProgress()
-        for p in pending:
-            _close_pending(p, "replaced by a new payment", now)
+        deal = _open_for_collect(deal, now)
         if deal.total_tsh == 0:
             _mark_paid(deal, now)
             return deal
@@ -506,7 +518,31 @@ def start_payment(deal, method, payer_phone="", now=None):
     return deal
 
 
-def _mark_paid(deal, now):
+def start_lender_funding(deal, lender_name, now=None):
+    """The partner lender pays the offer total (Phase 7, R7). No phone and no gateway call: the
+    lender is asked to fund by ``financing`` and confirms on the payment callback."""
+    now = _now(now)
+    with transaction.atomic():
+        deal = _open_for_collect(deal, now)
+        if deal.total_tsh == 0:
+            raise DealActionRefused("Nothing to fund: the deal total is zero.")
+        return DealPayment.objects.create(
+            deal=deal, direction=D.COLLECT, method=M.LENDER, payer_name=(lender_name or "")[:80],
+            amount_tsh=deal.total_tsh,
+        )
+
+
+def close_lender_collect(payment, reason, now=None):
+    """Close a pending lender collect (the tenant withdrew). A late success is then refunded."""
+    now = _now(now)
+    with transaction.atomic():
+        payment = DealPayment.objects.select_for_update().get(pk=payment.pk)
+        if payment.method == M.LENDER and payment.direction == D.COLLECT and payment.status == PS.PENDING:
+            _close_pending(payment, reason, now)
+    return payment
+
+
+def _mark_paid(deal, now, payment=None):
     settings_ = DealSettings.current()
     deal.status = S.PAID
     deal.paid_at = now
@@ -514,15 +550,35 @@ def _mark_paid(deal, now):
     deal.save(update_fields=["status", "paid_at", "landlord_sign_by", "updated_at"])
     RentCredit.objects.filter(deal=deal, used_at__isnull=True).update(used_at=now)
     _tell_tenant(deal, "payment_received", K.DEAL_PAID, amount_tsh=deal.total_tsh)
+    _send_signal(signals.deal_paid, deal.pk, payment=payment.pk if payment else None)
+
+
+def _send_signal(signal, deal_id, **kwargs):
+    """Send a deals signal on commit with fresh rows; receivers must not break the deal flow."""
+
+    def send():
+        deal = Deal.objects.get(pk=deal_id)
+        if "payment" in kwargs:
+            pk = kwargs["payment"]
+            extra = {"payment": DealPayment.objects.get(pk=pk) if pk else None}
+        else:
+            extra = kwargs
+        for receiver, result in signal.send_robust(sender=Deal, deal=deal, **extra):
+            if isinstance(result, Exception):
+                logger.error("Deal signal receiver %s failed: %r", receiver, result, exc_info=result)
+
+    transaction.on_commit(send)
 
 
 def _refund(deal, collect, amount):
-    """Refund ``amount`` to wherever ``collect`` came from. Bank refunds are completed by staff."""
+    """Refund ``amount`` to wherever ``collect`` came from (the lender's money to the lender).
+
+    Bank and lender refunds stay pending until staff record them; wallets go to the gateway."""
     refund = DealPayment.objects.create(
         deal=deal, direction=D.REFUND, method=collect.method, payer_phone=collect.payer_phone,
-        bank_reference=collect.bank_reference, amount_tsh=amount,
+        payer_name=collect.payer_name, bank_reference=collect.bank_reference, amount_tsh=amount,
     )
-    if refund.method != M.BANK:
+    if refund.method not in MANUAL_REFUND_METHODS:
         transaction.on_commit(lambda: _send_refund(refund.pk))
     return refund
 
@@ -543,21 +599,24 @@ def retry_refund(payment, staff):
     """A failed wallet refund: send the same amount again."""
     with transaction.atomic():
         payment = DealPayment.objects.select_for_update().get(pk=payment.pk)
-        if payment.direction != D.REFUND or payment.status != PS.FAILED or payment.method == M.BANK:
+        if payment.direction != D.REFUND or payment.status != PS.FAILED or payment.method in MANUAL_REFUND_METHODS:
             raise DealActionRefused("Only failed mobile-money refunds can be retried.")
         return _refund(payment.deal, payment, payment.amount_tsh)
 
 
 def mark_refunded_manually(payment, staff, reference, now=None):
-    """Bank refunds: staff record the transfer they made, with its bank reference."""
+    """Bank and lender refunds: staff record the transfer they made, with its reference."""
     now = _now(now)
     reference = (reference or "").strip()
     if not reference:
-        raise DealActionRefused("Enter the bank reference of the refund.")
+        raise DealActionRefused("Enter the bank or lender reference of the refund.")
     with transaction.atomic():
         payment = DealPayment.objects.select_for_update().get(pk=payment.pk)
-        if payment.direction != D.REFUND or payment.method != M.BANK or payment.status != PS.PENDING:
-            raise DealActionRefused("Only pending bank-transfer refunds can be marked as refunded.")
+        if (
+            payment.direction != D.REFUND or payment.method not in MANUAL_REFUND_METHODS
+            or payment.status != PS.PENDING
+        ):
+            raise DealActionRefused("Only pending bank-transfer or lender refunds can be marked as refunded.")
         payment.status = PS.MANUAL
         payment.provider_ref = reference[:64]
         payment.resolved_at = now
@@ -623,7 +682,7 @@ def _payment_result(deal_id, request_id, ok, provider_ref, amount_tsh, error, no
             if received:
                 _refund(deal, payment, received)
             return "applied"
-        _mark_paid(deal, now)
+        _mark_paid(deal, now, payment)
     return "applied"
 
 
@@ -763,7 +822,9 @@ def cancel_deal(deal, staff, reason, *, automatic=False, room_taken=False, expec
             collect = deal.payments.filter(direction=D.COLLECT, status=PS.SUCCEEDED).order_by("-resolved_at").first()
             if collect is not None and collect.received_amount_tsh:
                 _refund(deal, collect, collect.received_amount_tsh)
-                refund_tsh = collect.received_amount_tsh
+                # Lender money goes back to the lender: the tenant is not told of a refund.
+                if collect.method != M.LENDER:
+                    refund_tsh = collect.received_amount_tsh
         for pending in deal.payments.select_for_update().filter(direction=D.COLLECT, status=PS.PENDING):
             _close_pending(pending, "deal cancelled", now)
         RentCredit.objects.filter(deal=deal).update(deal=None, used_at=None)
@@ -783,6 +844,7 @@ def cancel_deal(deal, staff, reason, *, automatic=False, room_taken=False, expec
             _tell_tenant(deal, "room_taken", K.ROOM_TAKEN, refund_tsh=refund_tsh)
         else:
             _tell_tenant(deal, "deal_cancelled", K.DEAL_CANCELLED, reason=reason, refund_tsh=refund_tsh)
+        _send_signal(signals.deal_ended, deal.pk, status=S.CANCELLED)
     return deal
 
 
@@ -820,6 +882,7 @@ def process_deadlines(now=None):
             deal.status = S.EXPIRED
             deal.save(update_fields=["status", "updated_at"])
             _tell_tenant(deal, "offer_expired", K.DEAL_EXPIRED)
+            _send_signal(signals.deal_ended, deal.pk, status=S.EXPIRED)
             expired += 1
     cancelled = 0
     overdue = Deal.objects.filter(status=S.PAID, landlord_sign_by__lte=now).values_list("pk", flat=True)

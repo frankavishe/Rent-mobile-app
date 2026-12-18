@@ -164,7 +164,15 @@ class _DealBody extends ConsumerWidget {
               t.dealOfferExpires(formatViewingWhen(deal.offerExpiresAt!, locale)),
               style: muted,
             ),
-          if (payment != null && payment.isPending) ...[
+          if (payment != null && payment.isPending && payment.isLender) ...[
+            const SizedBox(height: 8),
+            Text(
+              t.dealLenderPaymentPending,
+              key: const ValueKey('deal-lender-pending'),
+              style: muted,
+            ),
+          ],
+          if (payment != null && payment.isPending && !payment.isLender) ...[
             const SizedBox(height: 8),
             Text(t.dealPaymentPending, style: muted),
             TextButton(
@@ -191,8 +199,14 @@ class _DealBody extends ConsumerWidget {
             title: t.dealPaidTitle,
             body: deal.landlordSignBy == null
                 ? null
+                : deal.fundedByLender
+                ? t.dealPaidBodyLender(formatViewingWhen(deal.landlordSignBy!, locale), deal.lenderName)
                 : t.dealPaidBody(formatViewingWhen(deal.landlordSignBy!, locale)),
           ),
+          if (deal.fundedByLender) ...[
+            const SizedBox(height: 12),
+            _PaidByLender(deal: deal),
+          ],
           const SizedBox(height: 12),
           _Summary(deal: deal),
         ]);
@@ -213,6 +227,10 @@ class _DealBody extends ConsumerWidget {
             key: const ValueKey('deal-amount-paid'),
             style: theme.textTheme.titleMedium,
           ),
+          if (deal.fundedByLender) ...[
+            const SizedBox(height: 8),
+            _PaidByLender(deal: deal),
+          ],
           const SizedBox(height: 12),
           _Summary(deal: deal),
           if (lease != null) ...[
@@ -311,6 +329,27 @@ class _Summary extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Paid by `lender`" on a lender-funded deal (Phase 7, from `funded_by`).
+class _PaidByLender extends StatelessWidget {
+  const _PaidByLender({required this.deal});
+
+  final Deal deal;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Icon(Icons.account_balance_outlined, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(t.dealPaidByLender(deal.lenderName), key: const ValueKey('deal-paid-by-lender')),
+        ),
+      ],
     );
   }
 }

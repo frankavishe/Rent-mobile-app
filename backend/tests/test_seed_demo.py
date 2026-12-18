@@ -85,12 +85,14 @@ def test_seed_demo_deals_and_reset():
     from deposits.models import RentCredit
 
     call_command("seed_demo")
-    deal = Deal.objects.get(status="offered")  # the other demo deal is the closed, managed one
-    assert deal.status == "offered" and deal.tenant.phone == "+255700000097"
+    # The others are the closed, managed deal and the Phase 7 offered deal (no credit) for financing.
+    deal = Deal.objects.get(status="offered", credit_tsh__gt=0)
+    assert deal.tenant.phone == "+255700000097"
     assert deal.credit_tsh == 5000 and RentCredit.objects.get().deal == deal
     assert LandlordPayoutAccount.objects.count() == Landlord.objects.count()
     call_command("seed_demo", reset=True)
-    assert Deal.objects.count() == 2 and RentCredit.objects.get().deal == Deal.objects.get(status="offered")
+    assert Deal.objects.count() == 3
+    assert RentCredit.objects.get().deal == Deal.objects.get(status="offered", credit_tsh__gt=0)
     assert counts() == {"verified": 19, "draft": 3, "rented": 2}
 
 
@@ -113,4 +115,32 @@ def test_seed_demo_signs_and_rent_and_reset(client):
     assert tenancy.months.count() >= 3
     call_command("seed_demo", reset=True)
     assert GateSign.objects.count() == 1 and ManagedTenancy.objects.count() == 1
+    assert counts() == {"verified": 19, "draft": 3, "rented": 2}
+
+
+def test_seed_demo_addons_and_reset():
+    from bills.models import BillSettings, SavedAccount
+    from deals.models import Deal
+    from financing import services as financing_services
+    from financing.models import FinancingApplication
+    from moving.models import MoverPartner, MovingSettings
+    from tests.conftest import apply_for_financing
+
+    call_command("seed_demo")
+    assert BillSettings.objects.count() == 1 and MovingSettings.objects.count() == 1
+    movers = {m.name: sorted(m.sizes) for m in MoverPartner.objects.filter(active=True)}
+    assert movers == {"Demo Kirikuu Movers": ["kirikuu"], "Demo Canter Movers": ["canter", "kirikuu"]}
+    meter = SavedAccount.objects.get()
+    assert meter.nickname == "Nyumbani" and meter.user.phone == "+255700000097" and meter.kind == "luku"
+    offered = Deal.objects.filter(status="offered")
+    assert offered.count() == 2
+    for deal in offered:
+        assert financing_services.availability(deal, deal.tenant)
+    assert financing_services.consent_for("en")[0].count("Demo Lender") >= 1
+
+    apply_for_financing(offered.first())  # a financing application protects its deal; reset must clear it
+    call_command("seed_demo", reset=True)
+    assert FinancingApplication.objects.count() == 0
+    assert MoverPartner.objects.count() == 2 and SavedAccount.objects.count() == 1
+    assert Deal.objects.filter(status="offered").count() == 2
     assert counts() == {"verified": 19, "draft": 3, "rented": 2}

@@ -1760,6 +1760,12 @@ abstract class AppLocalizations {
   /// **'The landlord signs by {when}. If they don\'t, you get all your money back.'**
   String dealPaidBody(String when);
 
+  /// No description provided for @dealPaidBodyLender.
+  ///
+  /// In en, this message translates to:
+  /// **'The landlord signs by {when}. If they don\'t, we return all the money to {lender}.'**
+  String dealPaidBodyLender(String when, String lender);
+
   /// No description provided for @dealClosedTitle.
   ///
   /// In en, this message translates to:
@@ -2989,6 +2995,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This move can\'t be cancelled.'**
   String get errorMoveNotCancellable;
+
+  /// No description provided for @financingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split your advance rent'**
+  String get financingTitle;
+
+  /// No description provided for @financingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{lender} can pay this deal now and you repay them in instalments.'**
+  String financingIntro(String lender);
+
+  /// No description provided for @financingDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'{lender} is the lender, not Digital Dalali. The plan\'s figures come from {lender}.'**
+  String financingDisclaimer(String lender);
+
+  /// No description provided for @financingApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply with {lender}'**
+  String financingApply(String lender);
+
+  /// No description provided for @financingSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application was sent to {lender}.'**
+  String financingSentTitle(String lender);
+
+  /// No description provided for @financingSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{lender} usually replies within 48 hours. You can still pay normally.'**
+  String financingSentBody(String lender);
+
+  /// No description provided for @financingOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer from {lender}'**
+  String financingOfferTitle(String lender);
+
+  /// No description provided for @financingPlanInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} instalments of {amount}'**
+  String financingPlanInstalments(int count, String amount);
+
+  /// No description provided for @financingPlanTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total to repay {lender}: {amount}'**
+  String financingPlanTotal(String lender, String amount);
+
+  /// No description provided for @financingAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept plan'**
+  String get financingAccept;
+
+  /// No description provided for @financingDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get financingDecline;
+
+  /// No description provided for @financingSignFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign the lease first'**
+  String get financingSignFirstTitle;
+
+  /// No description provided for @financingSignFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and sign the lease, then come back to accept the plan.'**
+  String get financingSignFirst;
+
+  /// No description provided for @financingAcceptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {lender} to pay'**
+  String financingAcceptedTitle(String lender);
+
+  /// No description provided for @financingAcceptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{lender} has been asked to pay {amount}. We\'ll tell you when it arrives.'**
+  String financingAcceptedBody(String lender, String amount);
+
+  /// No description provided for @financingFundedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {lender}'**
+  String financingFundedTitle(String lender);
+
+  /// No description provided for @financingDeclinedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{lender} declined your application.'**
+  String financingDeclinedTitle(String lender);
+
+  /// No description provided for @financingClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This application is closed.'**
+  String get financingClosedTitle;
+
+  /// No description provided for @financingPayNormally.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still pay the deal normally.'**
+  String get financingPayNormally;
+
+  /// No description provided for @financingWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw application'**
+  String get financingWithdraw;
+
+  /// No description provided for @financingIncomeBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income'**
+  String get financingIncomeBand;
+
+  /// No description provided for @financingIncomeSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Main source of income'**
+  String get financingIncomeSource;
+
+  /// No description provided for @financingEmployer.
+  ///
+  /// In en, this message translates to:
+  /// **'Employer or business (optional)'**
+  String get financingEmployer;
+
+  /// No description provided for @financingConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get financingConsentAgree;
+
+  /// No description provided for @financingSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send application'**
+  String get financingSubmit;
+
+  /// No description provided for @incomeBandLt300k.
+  ///
+  /// In en, this message translates to:
+  /// **'Below TSh 300,000'**
+  String get incomeBandLt300k;
+
+  /// No description provided for @incomeBand300k700k.
+  ///
+  /// In en, this message translates to:
+  /// **'TSh 300,000–700,000'**
+  String get incomeBand300k700k;
+
+  /// No description provided for @incomeBand700k1500k.
+  ///
+  /// In en, this message translates to:
+  /// **'TSh 700,000–1,500,000'**
+  String get incomeBand700k1500k;
+
+  /// No description provided for @incomeBandGt1500k.
+  ///
+  /// In en, this message translates to:
+  /// **'Above TSh 1,500,000'**
+  String get incomeBandGt1500k;
+
+  /// No description provided for @incomeSourceSalaried.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get incomeSourceSalaried;
+
+  /// No description provided for @incomeSourceBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get incomeSourceBusiness;
+
+  /// No description provided for @incomeSourceCasual.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual work'**
+  String get incomeSourceCasual;
+
+  /// No description provided for @incomeSourceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get incomeSourceOther;
+
+  /// No description provided for @dealPaidByLender.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {lender}. You repay {lender} on their terms.'**
+  String dealPaidByLender(String lender);
+
+  /// No description provided for @dealLenderPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the partner lender to pay.'**
+  String get dealLenderPaymentPending;
+
+  /// No description provided for @errorFinancingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent-split financing isn\'t available for this deal.'**
+  String get errorFinancingUnavailable;
+
+  /// No description provided for @errorFinancingConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to share your details with the lender first.'**
+  String get errorFinancingConsentRequired;
+
+  /// No description provided for @errorApplicationOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open application for this deal.'**
+  String get errorApplicationOpen;
+
+  /// No description provided for @errorLenderUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The lender can\'t be reached right now. Try again later.'**
+  String get errorLenderUnavailable;
+
+  /// No description provided for @errorFinancingNotAcceptable.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan can\'t be accepted any more.'**
+  String get errorFinancingNotAcceptable;
+
+  /// No description provided for @errorFinancingNotWithdrawable.
+  ///
+  /// In en, this message translates to:
+  /// **'This application is already closed.'**
+  String get errorFinancingNotWithdrawable;
 }
 
 class _AppLocalizationsDelegate
